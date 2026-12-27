@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev --port 3000",
-    "build": "node scripts/build-sw.mjs && next build",
+    "build": "node scripts/build-sw.mjs && SWC_NATIVE_BINDING_CACHE_SKIP_SECURITY_CHECK=$WORKERS_CI next build",
     "content": "content-collections build",
     "postinstall": "content-collections build",
     "start": "next start",
