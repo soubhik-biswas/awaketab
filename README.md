@@ -59,7 +59,7 @@ The status pill only ever reports what the browser confirmed. A running countdow
 
 Everything is free, with no account, no ads on the awake screen and no tracking.
 
-[![Twelve of the forty-six clock faces, from analog rings to flip digits and a moon phase](docs/launch/product-hunt/ph-03.png)](https://awaketab.com/)
+[![Twelve of the seventy-five clock faces, from analog rings to flip digits and a moon phase](docs/launch/product-hunt/ph-03.png)](https://awaketab.com/)
 
 | Area | Included |
 | --- | --- |

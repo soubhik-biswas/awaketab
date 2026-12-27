@@ -76,7 +76,7 @@ export function Ph03() {
         eyebrowY={98}
         headline={
           <>
-            Forty-six clocks. <Accent>Zero paywalls.</Accent>
+            Seventy-five clocks. <Accent>Zero paywalls.</Accent>
           </>
         }
         headlineY={154}

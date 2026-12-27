@@ -40,7 +40,7 @@ export function Og03() {
       <OgText
         tone="dark"
         eyebrow="75 faces · all free"
-        line1="Forty-six clocks."
+        line1="Seventy-five clocks."
         line2={<Accent>Zero paywalls.</Accent>}
         footer="Analog, digital, ambient"
       />
