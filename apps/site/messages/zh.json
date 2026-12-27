@@ -59,7 +59,7 @@
     },
     "home": {
       "title": "AwakeTab — 让这块屏幕保持常亮",
-      "description": "一键让屏幕保持常亮，安静的时钟显示剩余时间。46 款表盘、6 种动态背景，全部免费；无需安装，也无需注册账户，时间一到，屏幕便会恢复正常休眠。",
+      "description": "一键让屏幕保持常亮，安静的时钟显示剩余时间。75 款表盘、6 种动态背景，全部免费；无需安装，也无需注册账户，时间一到，屏幕便会恢复正常休眠。",
       "ogAlt": "显示剩余 38:12 的 AwakeTab 时钟"
     }
   },
@@ -917,6 +917,7 @@
         "none": "没有叫“{q}”的表盘。",
         "filter": {
           "featured": "精选",
+          "motion": "数字动效",
           "digital": "数字",
           "analog": "指针",
           "ambient": "氛围",
@@ -2234,7 +2235,36 @@
       "blob": "流体",
       "hud": "HUD",
       "constellation": "星座",
-      "halo": "光环"
+      "halo": "光环",
+      "countup": "递增",
+      "slot": "老虎机",
+      "digitroll": "数字滚动",
+      "scramble": "乱码",
+      "blur": "动态模糊",
+      "push": "上推",
+      "pop": "弹出",
+      "retype": "重新输入",
+      "stagger": "错落",
+      "dotmatrix": "点阵",
+      "progress": "进度",
+      "stopwatch": "秒表",
+      "pricedrop": "降价",
+      "delta": "变化徽章",
+      "barlabels": "带数字的柱状图",
+      "sparkline": "迷你走势",
+      "bigcount": "大数字",
+      "stepper": "步进器",
+      "like": "点赞",
+      "badge": "铃铛角标",
+      "rating": "评分",
+      "dice": "骰子",
+      "abacus": "算盘",
+      "tally": "正字计数",
+      "scoreboard": "记分牌",
+      "calendar": "日历",
+      "elevator": "电梯",
+      "dial": "保险柜转盘",
+      "particles": "粒子"
     },
     "blurb": {
       "ring": "招牌表盘。指示灯沿弧线末端移动，锁一暂停就变成琥珀色。",
@@ -2605,7 +2635,7 @@
     "story": {
       "cue": "向下滚动：它有什么不同",
       "faces": {
-        "eyebrow": "46 款表盘 · 全部免费",
+        "eyebrow": "75 款表盘 · 全部免费",
         "h": "你工作的每个房间，",
         "accent": "都有一只合适的时钟。",
         "lead": "像挑壁纸一样挑一款。它们只在屏幕常亮时才会动，开启减少动态效果时保持静止。"

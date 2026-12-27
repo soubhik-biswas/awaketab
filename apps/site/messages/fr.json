@@ -59,7 +59,7 @@
     },
     "home": {
       "title": "AwakeTab — Gardez cet écran allumé",
-      "description": "Gardez l’écran allumé en un clic. Une horloge calme affiche le temps restant. 46 cadrans, six fonds animés, gratuit : rien à installer, aucun compte.",
+      "description": "Gardez l’écran allumé en un clic. Une horloge calme affiche le temps restant. 75 cadrans, six fonds animés, gratuit : rien à installer, aucun compte.",
       "ogAlt": "Horloge AwakeTab affichant 38:12 restantes"
     }
   },
@@ -917,6 +917,7 @@
         "none": "Aucun cadran nommé « {q} ».",
         "filter": {
           "featured": "À la une",
+          "motion": "Chiffres",
           "digital": "Numériques",
           "analog": "Analogiques",
           "ambient": "Ambiance",
@@ -2234,7 +2235,36 @@
       "blob": "Fluide",
       "hud": "HUD",
       "constellation": "Constellation",
-      "halo": "Halo"
+      "halo": "Halo",
+      "countup": "Compteur",
+      "slot": "Machine à sous",
+      "digitroll": "Chiffres roulants",
+      "scramble": "Brouillage",
+      "blur": "Flou de mouvement",
+      "push": "Poussée",
+      "pop": "Pop",
+      "retype": "Retape",
+      "stagger": "Escalier",
+      "dotmatrix": "Matrice de points",
+      "progress": "Progression",
+      "stopwatch": "Chronomètre",
+      "pricedrop": "Prix en baisse",
+      "delta": "Écart",
+      "barlabels": "Barres chiffrées",
+      "sparkline": "Mini-courbe",
+      "bigcount": "Grand nombre",
+      "stepper": "Pas à pas",
+      "like": "J’aime",
+      "badge": "Cloche",
+      "rating": "Note",
+      "dice": "Dés",
+      "abacus": "Boulier",
+      "tally": "Bâtonnets",
+      "scoreboard": "Tableau des scores",
+      "calendar": "Calendrier",
+      "elevator": "Ascenseur",
+      "dial": "Molette",
+      "particles": "Particules"
     },
     "blurb": {
       "ring": "Le cadran emblématique. La lampe suit le bout de l’arc et passe à l’ambre dès que le verrou se met en pause.",
@@ -2605,7 +2635,7 @@
     "story": {
       "cue": "Faites défiler : ce qui le rend différent",
       "faces": {
-        "eyebrow": "46 CADRANS · TOUS GRATUITS",
+        "eyebrow": "75 CADRANS · TOUS GRATUITS",
         "h": "Une horloge pour chaque pièce",
         "accent": "où vous travaillez.",
         "lead": "Choisissez-en un comme un fond d’écran. Ils ne bougent que tant que l’écran est allumé, et restent immobiles avec le mouvement réduit."

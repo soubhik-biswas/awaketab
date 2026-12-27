@@ -89,4 +89,4 @@ Paused is only the person's own Pause. A hidden tab that lost the lock needs a t
 
 ## 8. Living backgrounds, faces, screens
 
-Six vibes (Aurora, Night sky, Rain on glass, Sunset, Lava lamp, Calm) with Still, Calm and Lively motion; 46 clock faces, all free, each in light, dark and OLED. A face is not clipped to a rectangle, so its glow and hands are drawn whole, and a reading of ten hours or more uses smaller numerals so it stays inside its dial or card. Screens, panels and their copy are in the brief (§3–§9) and specified for code in `docs/05-frontend-spec.md`.
+Six vibes (Aurora, Night sky, Rain on glass, Sunset, Lava lamp, Calm) with Still, Calm and Lively motion; 75 clock faces, all free, each in light, dark and OLED. A face is not clipped to a rectangle, so its glow and hands are drawn whole, and a reading of ten hours or more uses smaller numerals so it stays inside its dial or card. Screens, panels and their copy are in the brief (§3–§9) and specified for code in `docs/05-frontend-spec.md`.

@@ -1,47 +1,76 @@
+import type { CSSProperties } from 'react';
 import { BLACK, NAVY, WHITE } from '../art';
-import { f1, pad, ticks } from '../geometry';
-import { card, D, DISPLAY, type IDrawProps, L, lmin, MONO, PLATE } from '../kit';
+import { crossFade, moves, parts, pushUp, Status, Swap } from '../change';
+import { f1, ticks } from '../geometry';
+import { card, D, DISPLAY, EndLine, type IDrawProps, PLATE, sweep } from '../kit';
 import type { TFaceTheme } from '../model';
 
-// Printed paper by day; at night the same print on deep ink, and on true black for OLED.
-const ART: Readonly<
-  Record<TFaceTheme, { ground: string; disc: string; square: string; semi: string; ink: string; light: string }>
-> = {
+interface IArt {
+  ground: string;
+  disc: string;
+  ink: string;
+  light: string;
+  // The minutes' block, its corner shape and the seconds' block, each with the colour printed on it.
+  a: string;
+  aInk: string;
+  aShape: string;
+  b: string;
+  bInk: string;
+  half: string;
+  halfGround: string;
+  rule: string;
+}
+
+// Three flat inks on paper by day and on deep ink at night; OLED keeps the ground black and colours the figures.
+const ART: Readonly<Record<TFaceTheme, IArt>> = {
   light: {
     ground: '#F3EEE3',
     disc: '#1A1C24',
-    square: '#6633F5',
-    semi: '#E8B931',
     ink: '#1A1C24',
     light: `radial-gradient(110% 90% at 0% 0%, ${WHITE(0.55)}, transparent 60%), linear-gradient(135deg, transparent 55%, ${NAVY(0.04)})`,
+    a: '#EFBE33',
+    aInk: '#14161F',
+    aShape: '#DDA41C',
+    b: '#6633F5',
+    bInk: '#FFFFFF',
+    half: '#EFBE33',
+    halfGround: '#4F22CF',
+    rule: 'transparent',
   },
   dark: {
     ground: '#14161F',
     disc: '#2A2F42',
-    square: '#9F7BFF',
-    semi: '#F2BE3A',
     ink: '#F1F1F5',
     light: `radial-gradient(110% 90% at 0% 0%, ${WHITE(0.045)}, transparent 60%), linear-gradient(135deg, transparent 55%, ${BLACK(0.25)})`,
+    a: '#EDB932',
+    aInk: '#14161F',
+    aShape: '#D69C18',
+    b: '#5B2CE0',
+    bInk: '#FFFFFF',
+    half: '#EDB932',
+    halfGround: '#441BB5',
+    rule: 'transparent',
   },
   oled: {
     ground: '#000000',
     disc: '#1C2030',
-    square: '#9F7BFF',
-    semi: '#F2BE3A',
     ink: '#F1F1F5',
     light: 'none',
+    a: '#000000',
+    aInk: '#F2BE3A',
+    aShape: '#F2BE3A',
+    b: '#000000',
+    bInk: '#9F7BFF',
+    half: '#9F7BFF',
+    halfGround: '#1C2030',
+    rule: '#262B3B',
   },
 };
-// Each shape is a cut-out laid on the paper, so it casts a small shadow down and right.
-const LIFT: Readonly<Record<TFaceTheme, string | undefined>> = {
-  light: `drop-shadow(1px 2px 1.5px ${NAVY(0.16)})`,
-  dark: `drop-shadow(1px 2px 2px ${BLACK(0.45)})`,
-  oled: undefined,
-};
 
-// The disc: r 88 around 112, 132 on the 332 × 282 card, with a 24 px margin to the left.
+// The pie is drawn with r 88 around 112, 132 and set on the left half of the 332 × 282 card at 0.84 of that size.
 const DX = 112;
 const DY = 132;
+const PIE = 'translate(3.9 -8.9) scale(.84)';
 const HOURS = ticks(72, 82, 12, () => true, DX, DY);
 const MINUTES = ticks(78, 82, 60, (i) => i % 5 !== 0, DX, DY);
 
@@ -53,14 +82,40 @@ export const bauhausPie = (deg: number): string => {
   return `M112 132 L112 44 A88 88 0 ${deg > 180 ? 1 : 0} 1 ${f1(112 + 88 * Math.cos(q))} ${f1(132 + 88 * Math.sin(q))} Z`;
 };
 
-// Circle, square, triangle and a pie of time left: a design object on the desk.
+// The two colour blocks on the right, split where the poster grid splits.
+const X = 188;
+const Y = 170;
+const PAD = 12;
+const CAP = 0.69;
+const HALF_D = 52;
+
+// One line of figures whose window is its cap height with a little air for round shapes.
+const line = (fs: number, stretch: string): CSSProperties => ({
+  position: 'absolute',
+  left: PAD,
+  height: Math.round(fs * CAP) + 8,
+  overflow: 'hidden',
+  fontFamily: DISPLAY,
+  fontStretch: stretch,
+  fontSize: fs,
+  fontWeight: 800,
+  letterSpacing: '-0.03em',
+  lineHeight: `${Math.round(fs * CAP) + 8}px`,
+  fontVariantNumeric: 'tabular-nums',
+  whiteSpace: 'nowrap',
+});
+
+// A poster in primary shapes, each with a job: the circle is the session, the square holds the minutes and a
+// half-disc turns once a minute beside the seconds.
 export default function Bauhaus({ m }: IDrawProps) {
   const a = ART[m.theme];
-  const unitA = m.h > 0 ? 'HR' : 'MIN';
-  const unitB = m.h > 0 ? 'MIN' : 'SEC';
-  // The readout has 100 px between x 216 and the card's edge; a digit advances about 0.62 em, the h about 0.6 em.
-  const em = m.h > 0 ? String(m.h).length * 0.62 + 0.6 : 1.24;
-  const fs = Math.min(m.h > 9 ? 48 : m.h > 0 ? 60 : 76, Math.floor(100 / em));
+  const on = moves(m);
+  const { a: min, b: sec } = parts(m);
+  // Hours take the narrow cut, so the reading keeps its height: 0.4 em a figure and 0.19 em for the colon.
+  const hours = min.includes(':');
+  const n = min.replace(/\D/gu, '').length;
+  const fs = !sec ? 104 : hours ? Math.min(88, Math.floor(124 / (n * 0.4 + 0.19))) : 114;
+  const cap = Math.round(fs * CAP);
   return (
     <div className={PLATE} style={card(m, { background: `${a.light === 'none' ? '' : `${a.light}, `}${a.ground}` })}>
       <svg
@@ -70,78 +125,70 @@ export default function Bauhaus({ m }: IDrawProps) {
         viewBox="0 0 332 282"
         aria-hidden="true"
       >
-        <g style={{ filter: LIFT[m.theme] }}>
+        <g transform={PIE}>
           <circle cx={DX} cy={DY} r="88" fill={a.disc} />
-          <path className="af-tr" d={bauhausPie(360 * m.ringFrac)} style={{ fill: m.accent }} />
-          <rect x="252" y="24" width="56" height="56" fill={a.square} />
-          <path d="M264 282 A44 44 0 0 1 352 282 Z" fill={a.semi} />
-          <path d="M104 28 H120 L112 41.9 Z" fill={a.ink} />
+          <path d={bauhausPie(360 * m.ringFrac)} style={{ fill: m.accent }} />
+          <path className={D} d={MINUTES} fill="none" stroke={a.ground} strokeOpacity=".32" strokeWidth="1" />
+          <path d={HOURS} fill="none" stroke={a.ground} strokeOpacity=".6" strokeWidth="2.6" />
+          <circle cx={DX} cy={DY} r="10" fill={a.ground} />
+          <circle cx={DX} cy={DY} r="3.5" fill={a.disc} />
         </g>
-        <path className={D} d={MINUTES} fill="none" stroke={a.ground} strokeOpacity=".32" strokeWidth="1" />
-        <path d={HOURS} fill="none" stroke={a.ground} strokeOpacity=".6" strokeWidth="2.4" />
-        <circle cx={DX} cy={DY} r="10" fill={a.ground} />
-        <circle cx={DX} cy={DY} r="3.5" fill={a.disc} />
+        <path d="M86 7 H110 L98 25 Z" fill={a.ink} />
+        <rect x="24" y="190" width="148" height="7" fill={a.ink} />
+        <rect x={X} y="0" width={332 - X} height={Y} fill={a.a} />
+        <path d="M332 0 H270 A62 62 0 0 0 332 62 Z" fill={a.aShape} />
+        <rect x={X} y={Y} width={332 - X} height={282 - Y} fill={a.b} />
+        <path d={`M${X} 0 V282 M${X} ${Y} H332`} fill="none" stroke={a.rule} strokeWidth="2" />
       </svg>
-      <div
-        style={{
-          position: 'absolute',
-          left: 216,
-          bottom: 62,
-          display: 'flex',
-          flexDirection: 'column',
-          color: a.ink,
-        }}
-      >
-        <span
+      <div style={{ position: 'absolute', left: X, top: 0, width: 332 - X, height: Y, color: a.aInk }}>
+        <div style={{ ...line(fs, hours ? '62%' : '87.5%'), top: Y - 16 - cap - 4 }}>
+          <Swap v={min} on={on} play={pushUp} />
+        </div>
+      </div>
+      <div style={{ position: 'absolute', left: X, top: Y, width: 332 - X, height: 282 - Y, color: a.bInk }}>
+        {sec && (
+          <div style={{ ...line(58, '87.5%'), top: 32 }}>
+            <Swap v={sec} on={on} play={crossFade} />
+          </div>
+        )}
+        <div
           style={{
-            fontFamily: DISPLAY,
-            fontStretch: '112%',
-            fontSize: fs,
-            fontWeight: 800,
-            letterSpacing: '-0.04em',
-            lineHeight: 0.86,
-            fontVariantNumeric: 'tabular-nums',
+            position: 'absolute',
+            left: 80,
+            top: 30,
+            width: HALF_D,
+            height: HALF_D,
+            borderRadius: '50%',
+            background: a.halfGround,
           }}
         >
-          {m.h > 0 ? `${m.h}h` : pad(m.m)}
-        </span>
-        <span
-          style={{
-            fontFamily: DISPLAY,
-            fontStretch: '112%',
-            fontSize: 40,
-            fontWeight: 300,
-            letterSpacing: '-0.03em',
-            lineHeight: 1,
-            color: m.accent,
-            fontVariantNumeric: 'tabular-nums',
-          }}
-        >
-          {m.h > 0 ? pad(m.m) : pad(m.s)}
-        </span>
-        <span
-          className={L}
-          style={{ fontFamily: MONO, fontSize: lmin(12), letterSpacing: '.14em', lineHeight: 1.2, marginTop: 8 }}
-        >
-          {unitA} · {unitB}
-        </span>
+          <div
+            className="afx-s"
+            style={{
+              ...sweep(m),
+              width: HALF_D,
+              height: HALF_D,
+              borderRadius: '50%',
+              background: `linear-gradient(90deg, transparent 50%, ${a.half} 50%)`,
+            }}
+          />
+        </div>
       </div>
       <div
         style={{
           position: 'absolute',
           left: 24,
-          bottom: 16,
-          width: 228,
+          top: 206,
+          width: 152,
           display: 'flex',
           flexDirection: 'column',
-          gap: 6,
-          color: a.ink,
+          alignItems: 'flex-start',
+          gap: 4,
+          lineHeight: 1.2,
         }}
       >
-        <span style={{ display: 'block', width: 176, height: 10, background: a.ink }} />
-        <span className={L} style={{ fontFamily: MONO, fontSize: lmin(12), lineHeight: 1.2 }}>
-          {m.endLine}
-        </span>
+        <Status m={m} style={{ justifyContent: 'flex-start' }} />
+        <EndLine m={m} px={14} style={{ color: a.ink, textWrap: 'balance' }} />
       </div>
     </div>
   );

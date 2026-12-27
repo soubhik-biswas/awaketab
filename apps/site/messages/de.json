@@ -59,7 +59,7 @@
     },
     "home": {
       "title": "AwakeTab — Dieser Bildschirm bleibt wach",
-      "description": "Ein Klick, und der Bildschirm bleibt an. Eine ruhige Uhr zeigt die Restzeit. 46 Ziffernblätter, sechs Hintergründe – gratis, ohne Installation, ohne Konto.",
+      "description": "Ein Klick, und der Bildschirm bleibt an. Eine ruhige Uhr zeigt die Restzeit. 75 Ziffernblätter, sechs Hintergründe – gratis, ohne Installation, ohne Konto.",
       "ogAlt": "AwakeTab-Uhr mit noch 38:12"
     }
   },
@@ -917,6 +917,7 @@
         "none": "Kein Ziffernblatt namens „{q}“.",
         "filter": {
           "featured": "Empfohlen",
+          "motion": "Zahlen",
           "digital": "Digital",
           "analog": "Analog",
           "ambient": "Ambient",
@@ -2234,7 +2235,36 @@
       "blob": "Fluid",
       "hud": "HUD",
       "constellation": "Sternbild",
-      "halo": "Halo"
+      "halo": "Halo",
+      "countup": "Hochzählen",
+      "slot": "Spielautomat",
+      "digitroll": "Ziffernrolle",
+      "scramble": "Zahlencode",
+      "blur": "Bewegungsunschärfe",
+      "push": "Nachschub",
+      "pop": "Pop",
+      "retype": "Neu getippt",
+      "stagger": "Staffel",
+      "dotmatrix": "Punktmatrix",
+      "progress": "Fortschritt",
+      "stopwatch": "Stoppuhr",
+      "pricedrop": "Preissturz",
+      "delta": "Differenz",
+      "barlabels": "Balken mit Zahlen",
+      "sparkline": "Sparkline",
+      "bigcount": "Große Zahl",
+      "stepper": "Schritt",
+      "like": "Gefällt mir",
+      "badge": "Glocke",
+      "rating": "Bewertung",
+      "dice": "Würfel",
+      "abacus": "Abakus",
+      "tally": "Strichliste",
+      "scoreboard": "Anzeigetafel",
+      "calendar": "Kalender",
+      "elevator": "Aufzug",
+      "dial": "Tresorrad",
+      "particles": "Partikel"
     },
     "blurb": {
       "ring": "Das Markenzeichen. Die Lampe sitzt am Ende des Bogens und wird bernsteinfarben, sobald die Sperre pausiert.",
@@ -2605,7 +2635,7 @@
     "story": {
       "cue": "Scrollen – was es anders macht",
       "faces": {
-        "eyebrow": "46 ZIFFERNBLÄTTER · ALLE GRATIS",
+        "eyebrow": "75 ZIFFERNBLÄTTER · ALLE GRATIS",
         "h": "Eine Uhr für jeden Raum,",
         "accent": "in dem Sie arbeiten.",
         "lead": "Suchen Sie sich eins aus wie ein Hintergrundbild. Sie bewegen sich nur, solange der Bildschirm wach ist, und stehen still bei reduzierter Bewegung."

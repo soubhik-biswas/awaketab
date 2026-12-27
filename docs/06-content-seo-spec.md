@@ -39,7 +39,7 @@ The English content total is 47 articles (14 + 11 + 7 + 7 + 8): 28 are indexable
 
 Every article shares: one `<h1>` matching the target intent; the answer in the first 100 words; the tool card with the page's preset; a 3–5 item FAQ; breadcrumbs; related links; the author line; a "Sources checked {date}" line where facts depend on software versions; and at most one ad slot, below the tool, drawn only while ads are enabled (`09-monetization-impl.md`).
 
-Whatever a page says about the tool must match the tool: the lengths (15 min, 30 min, 1 hour, 2 hours, No end), the button (Keep awake), the pill wording (`tool.glance.pill.*` in the message files, which the pills and lifecycle blocks read directly), the 46 faces and the shortcuts in `apps/site/components/tool/keys.ts`. A page never names a control the tool does not have.
+Whatever a page says about the tool must match the tool: the lengths (15 min, 30 min, 1 hour, 2 hours, No end), the button (Keep awake), the pill wording (`tool.glance.pill.*` in the message files, which the pills and lifecycle blocks read directly), the 75 faces and the shortcuts in `apps/site/components/tool/keys.ts`. A page never names a control the tool does not have.
 
 ### 2.1 One article order
 

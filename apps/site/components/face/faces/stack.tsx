@@ -1,142 +1,118 @@
 import type { CSSProperties } from 'react';
-import { BLACK, NAVY } from '../art';
-import { pad } from '../geometry';
-import { D, type IDrawProps, Kicker, L, lmin, MONO, Svg } from '../kit';
+import { EASE_OUT, moves, parts, Status, Swap, type TPlay } from '../change';
+import { DISPLAY, EndLine, type IDrawProps } from '../kit';
 
-// The gauge rail right of the stack: 6 × 230 from y 40, with a scale of twelfths and heavier quarters.
-const RX = 296;
-const RW = 6;
-const RT = 40;
-const RH = 230;
-const SCALE = Array.from({ length: 13 }, (_, i) => {
-  const y = (RT + (RH * i) / 12).toFixed(1);
-  return `M${RX + 12} ${y}H${RX + (i % 3 === 0 ? 19 : 16)}`;
-}).join('');
-// Inter's line box is 1.21 em, its baseline 0.969 em down and its capitals 0.727 em tall.
-const ASC = 0.969;
-const CAP = 0.727;
-const BOX = 1.21;
-const r1 = (n: number): number => Math.round(n * 10) / 10;
+const W = 304;
+// Archivo at its widest, tracked in: a black figure nets 0.765 em, the colon 0.32 em, and both stand 0.69 em tall.
+const ADV = 0.765;
+const COLON = 0.32;
+const CAP = 0.69;
+const SEC = 74;
+// The sheets of the pile from the figures up: each shows only its top edge, thinner the further back it lies.
+const SHEETS = [7, 6.5, 6, 5.5, 5, 4.5, 4, 3.5] as const;
+const GAP = 2.5;
+const PILE = 62;
 
-// Minutes over seconds in a tight editorial stack, the state word as a running head and the end time underneath.
+// Every sheet is pushed up a moment after the one in front of it, so a new minute climbs through the pile.
+const climb: TPlay = (now, old, i) => {
+  const o: KeyframeAnimationOptions = { duration: 560, delay: i * 55, easing: EASE_OUT, fill: 'backwards' };
+  now.animate([{ transform: 'translateY(104%)' }, { transform: 'translateY(0)' }], o);
+  old.animate(
+    [
+      { transform: 'translateY(0)', opacity: 1 },
+      { transform: 'translateY(-104%)', opacity: 1 },
+    ],
+    o,
+  );
+};
+
+// Minutes over seconds. The minutes stand in front of a pile of their own copies, and the pile is the session: one
+// sheet goes with each eighth of the time.
 export default function Stack({ m }: IDrawProps) {
   const { t, accent } = m;
-  // Heavy digits advance about 0.58 em and the h 0.54 em; the column is 220 px wide before the rail.
-  const em = m.h > 0 ? String(m.h).length * 0.58 + 0.54 : 1.16;
-  const fs = Math.min(m.h > 9 ? 116 : 150, Math.floor(220 / em));
-  const lh = fs * 0.8;
-  // The column below is centred on y 159: two digit lines, the 14 + 2 + 8 px rule and the end line.
-  const endH = 1.25 * Math.max(14, m.LMIN);
-  const top = 159 - (2 * lh + 24 + endH) / 2;
-  const lead = (lh - BOX * fs) / 2;
-  const capTop = top + lead + (ASC - CAP) * fs;
-  const baseline = top + lh + lead + ASC * fs;
-  const level = RT + RH * (1 - m.frac);
-  const line = (weight: number, color?: string): CSSProperties => ({
-    fontSize: fs,
+  const on = moves(m);
+  const { a, b } = parts(m);
+  const n = a.replace(/\D/gu, '').length;
+  const fs = b ? Math.min(174, Math.floor(W / (n * ADV + (a.includes(':') ? COLON : 0)))) : 210;
+  const cap = Math.round(fs * CAP);
+  const secCap = Math.round(SEC * CAP);
+  // Hours make the figures shorter; the pile takes up part of the room they leave.
+  const k = Math.min(1.5, (PILE + 120 - cap) / PILE);
+  const lit = m.indef ? SHEETS.length : Math.ceil(m.ringFrac * SHEETS.length);
+  const line = (size: number, height: number, weight: number): CSSProperties => ({
+    // A little air above and below, so round figures keep their overshoot inside the window.
+    padding: '3px 0',
+    marginTop: -3,
+    marginBottom: -3,
+    height: height + 6,
+    overflow: 'hidden',
+    fontSize: size,
     fontWeight: weight,
-    letterSpacing: '-0.08em',
-    lineHeight: 0.8,
-    color,
-    fontVariantNumeric: 'tabular-nums',
-  });
-  const unit = (y: number): CSSProperties => ({
-    position: 'absolute',
-    left: RX + RW / 2,
-    top: y,
-    transform: 'translateX(-50%)',
-    whiteSpace: 'nowrap',
-    fontFamily: MONO,
-    fontSize: lmin(12),
-    color: t.ink2,
+    letterSpacing: '-0.05em',
+    lineHeight: `${height}px`,
   });
   return (
-    <>
-      <Kicker
-        m={m}
-        color={accent}
-        style={{
-          position: 'absolute',
-          left: 38,
-          top: r1(capTop),
-          height: r1(baseline - capTop),
-          display: 'block',
-          lineHeight: 1,
-          whiteSpace: 'nowrap',
-          writingMode: 'vertical-rl',
-          // Turned to read upwards from the seconds' baseline, like a book spine.
-          transform: 'rotate(180deg)',
-        }}
-      />
-      <div
-        style={{
-          position: 'absolute',
-          left: 70,
-          top: 14,
-          width: 220,
-          height: 290,
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center',
-        }}
-      >
-        <span style={line(800)}>{m.h > 0 ? `${m.h}h` : pad(m.m)}</span>
-        <span style={line(200, accent)}>{m.h > 0 ? pad(m.m) : pad(m.s)}</span>
-        <span style={{ display: 'block', width: 28, height: 2, marginTop: 14, background: accent }} />
-        <span
-          className={L}
-          style={{ marginTop: 8, fontSize: lmin(14), lineHeight: 1.25, color: t.ink2, textWrap: 'balance' }}
-        >
-          {m.endLine}
-        </span>
+    <div
+      style={{
+        position: 'absolute',
+        left: 28,
+        top: 0,
+        width: W,
+        height: 310,
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'center',
+        fontVariantNumeric: 'tabular-nums',
+        whiteSpace: 'nowrap',
+      }}
+    >
+      <Status m={m} style={{ justifyContent: 'flex-start', marginBottom: 12 }} />
+      {b && !m.thumb && (
+        <div style={{ display: 'flex', flexDirection: 'column-reverse', fontFamily: DISPLAY, fontStretch: '125%' }}>
+          {SHEETS.map((h, i) => (
+            <div
+              key={i}
+              style={{
+                height: Math.round(h * k * 10) / 10,
+                marginBottom: GAP,
+                paddingTop: 2,
+                overflow: 'hidden',
+                fontSize: fs,
+                fontWeight: 900,
+                letterSpacing: '-0.05em',
+                lineHeight: `${cap}px`,
+                color: i < lit ? accent : t.track,
+                opacity: i < lit ? 1 - i * 0.075 : 1,
+              }}
+            >
+              <Swap v={a} on={on} play={climb} i={i + 1} />
+            </div>
+          ))}
+        </div>
+      )}
+      <div style={{ ...line(fs, cap, 900), marginTop: -1, fontFamily: DISPLAY, fontStretch: '125%' }}>
+        <Swap v={a} on={on} play={climb} />
       </div>
-      <Svg>
-        <path className={D} d={SCALE} fill="none" stroke={t.ink2} strokeOpacity=".55" strokeWidth="1" />
-      </Svg>
-      <div
-        style={{
-          position: 'absolute',
-          left: RX,
-          top: RT,
-          width: RW,
-          height: RH,
-          borderRadius: RW / 2,
-          background: t.track,
-          boxShadow: `inset 0 1px 2px ${m.night ? BLACK(0.5) : NAVY(0.14)}`,
-          overflow: 'hidden',
-        }}
-      >
-        <div
-          className="af-tr"
-          style={{
-            position: 'absolute',
-            left: 0,
-            bottom: 0,
-            width: RW,
-            height: m.fracPct,
-            borderRadius: RW / 2,
-            background: accent,
-          }}
+      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, marginTop: 13 }}>
+        {b && (
+          <div
+            style={{
+              ...line(SEC, secCap, 300),
+              flex: 'none',
+              fontFamily: DISPLAY,
+              fontStretch: '125%',
+              color: accent,
+            }}
+          >
+            <Swap v={b} on={on} play={climb} />
+          </div>
+        )}
+        <EndLine
+          m={m}
+          px={15}
+          style={{ lineHeight: 1.2, textAlign: b ? 'right' : 'left', textWrap: 'balance', whiteSpace: 'normal' }}
         />
       </div>
-      <span
-        className="af-tr"
-        style={{
-          position: 'absolute',
-          left: RX - 4,
-          top: r1(level - 1),
-          width: RW + 8,
-          height: 2,
-          borderRadius: 1,
-          background: accent,
-        }}
-      />
-      <span className={L} style={unit(18)}>
-        {m.h > 0 ? 'HR' : 'MIN'}
-      </span>
-      <span className={L} style={unit(276)}>
-        {m.h > 0 ? 'MIN' : 'SEC'}
-      </span>
-    </>
+    </div>
   );
 }

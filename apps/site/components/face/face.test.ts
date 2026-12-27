@@ -20,6 +20,9 @@ import { clockHands, digitHands } from './faces/clocks';
 import { gridWords } from './faces/wordgrid';
 import { moonPath } from './faces/moon';
 import { sentence } from './faces/words';
+import { tallyUnit } from './faces/tally';
+import { fitSize, minuteAway } from './change';
+import { dotLayout } from './dot-font';
 
 vi.mock('./fonts', () => ({ SERIF: 'serif' }));
 
@@ -41,9 +44,9 @@ beforeAll(async () => {
 });
 
 describe('face list', () => {
-  it('is the 46 Glance faces, the same as the core ids, the board list and the lazy loaders', async () => {
+  it('is the 75 faces, the same as the core ids, the board list and the lazy loaders', async () => {
     const c = await core();
-    expect(FACE_IDS).toHaveLength(46);
+    expect(FACE_IDS).toHaveLength(75);
     expect([...FACE_IDS]).toEqual([...c.FACE_IDS]);
     expect(FACES.map((f) => f.id)).toEqual([...FACE_IDS]);
     expect(FACES.map((f) => f.num)).toEqual(FACE_IDS.map((_, i) => String(i + 1).padStart(2, '0')));
@@ -105,12 +108,46 @@ describe('collections', () => {
     );
   });
 
-  it('splits all 46 into Digital, Analog and Ambient, each matching the face kind', () => {
+  it('splits all 75 into Digital, Analog and Ambient, each matching the face kind', () => {
     const { digital, analog, ambient, all } = FACE_COLLECTIONS;
-    expect([digital.length, analog.length, ambient.length]).toEqual([15, 14, 17]);
+    expect([digital.length, analog.length, ambient.length]).toEqual([33, 17, 25]);
     expect([...digital, ...analog, ...ambient].sort()).toEqual([...FACE_IDS].sort());
     expect(all).toEqual([...FACE_IDS]);
     for (const f of FACES) expect(FACE_COLLECTIONS[f.kind]).toContain(f.id);
+  });
+});
+
+describe('number-motion faces', () => {
+  it('collects every new face with the six that already changed a figure in their own way', () => {
+    const { motion } = FACE_COLLECTIONS;
+    expect(motion).toHaveLength(35);
+    expect(new Set(motion).size).toBe(35);
+    expect(motion.slice(0, 29)).toEqual(FACE_IDS.slice(46));
+    expect(motion.slice(29)).toEqual(['rolling', 'flip', 'lcd', 'ring', 'gauge', 'tape']);
+  });
+
+  it('names the minutes on either side of the reading', () => {
+    expect(minuteAway(ring(), 1)).toBe('43');
+    expect(minuteAway(ring(), -1)).toBe('41');
+    expect(minuteAway(ring({ remain: 3599 }), 1)).toBe('1:00');
+    expect(minuteAway(ring({ remain: 30 }), -1)).toBe('');
+  });
+
+  it('counts at most sixty tally marks, whatever the length', () => {
+    for (const min of [15, 60, 61, 120, 300, 301, 1440])
+      expect(Math.ceil(min / tallyUnit(min))).toBeLessThanOrEqual(60);
+    expect(tallyUnit(60)).toBe(1);
+    expect(tallyUnit(120)).toBe(5);
+  });
+
+  it('sizes a longer reading down so it keeps its measure', () => {
+    expect(fitSize('42:18', 100)).toBe(100);
+    expect(fitSize('10:00:00', 100)).toBeLessThan(fitSize('1:00:00', 100));
+  });
+
+  it('lays a dot reading out with one column between characters', () => {
+    expect(dotLayout('42:18').cols).toBe(25);
+    expect(dotLayout('42:18').cells.map((c) => c.x)).toEqual([0, 6, 12, 14, 20]);
   });
 });
 
@@ -406,7 +443,7 @@ function strayText(markup: string, maxY: number): string[] {
 
 describe('every face at every size', () => {
   const SIZES = [44, 64, 96, 160, 300, 360, 640];
-  // Rolling's drums and Tape's ruler scroll past masked edges on purpose.
+  // Rolling's drums and Tape's blade run past masked edges on purpose.
   const MASKED: readonly TFaceId[] = ['rolling', 'tape'];
 
   it('keeps its text inside the 360 × 315 artboard in light, dark and OLED', () => {
@@ -427,6 +464,24 @@ describe('every face at every size', () => {
     for (const theme of THEMES) expect(strayText(html({ theme, size: 300 }), ART_W)).toEqual([]);
   });
 
+  it('draws every state, a long reading and a no-end session without a broken number', () => {
+    const sessions: Partial<IFaceProps>[] = [
+      ...(['idle', 'starting', 'fallback', 'paused', 'blocked', 'unsupported', 'up'] as const).map((state) => ({
+        state,
+      })),
+      { remain: 36_000, total: 36_000 },
+      { remain: 4365, total: 7200 },
+      { remain: 0, total: 0 },
+      { indef: true, state: 'idle' },
+      { indef: true, remain: 754 },
+    ];
+    for (const face of FACE_IDS)
+      for (const session of sessions) {
+        const out = html({ face, bare: true, motion: 'off', ...session });
+        expect(out, `${face} ${JSON.stringify(session)}`).not.toMatch(/NaN|undefined|Infinity/u);
+      }
+  }, 60_000);
+
   it('scales with one transform and never grows past its box', () => {
     for (const size of SIZES) {
       const out = html({ face: 'flip', size, bare: true });
@@ -438,12 +493,12 @@ describe('every face at every size', () => {
 });
 
 describe('<FaceGrid>', () => {
-  it('is a radio group of all 46 tiles with the selected face checked', () => {
+  it('is a radio group of all 75 tiles with the selected face checked', () => {
     const out = renderToStaticMarkup(
       createElement(FaceGrid, { selected: 'flip', onSelect: () => undefined, theme: 'dark' }),
     );
     expect(out).toContain('role="radiogroup"');
-    expect(out.match(/role="radio"/gu)).toHaveLength(46);
+    expect(out.match(/role="radio"/gu)).toHaveLength(75);
     expect(out).toMatch(/aria-checked="true"[^>]*data-face="flip"|data-face="flip"[^>]*aria-checked="true"/u);
     expect(out).toContain('Departure board');
     expect(out).toContain('2px solid #3DF58E');

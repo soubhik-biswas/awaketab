@@ -1,13 +1,11 @@
 import type { CSSProperties } from 'react';
 import { BLACK, NAVY, themed, type TThemed, WHITE } from '../art';
+import { moves, parts, Swap, type TPlay } from '../change';
 import { SERIF } from '../fonts';
-import { card, D, digitSize, fit, type IDrawProps, L, lmin, MONO, PLATE } from '../kit';
-import type { TFaceModel } from '../model';
+import { card, D, type IDrawProps, L, lmin, MONO, PLATE } from '../kit';
 
 const PAPER = '#E8E6DF';
 const INK = '#1E1E1C';
-const INK_SOFT = 'rgba(30,30,28,.4)';
-const INK_MID = 'rgba(30,30,28,.6)';
 
 // The reader's soft-touch case: warm grey by day, graphite at night, black in OLED; lit from the top left.
 const BEZEL: TThemed<CSSProperties> = {
@@ -50,76 +48,54 @@ const LOGO: TThemed<CSSProperties> = {
 const SX = 12;
 const SW = 308;
 const SH = 258;
-const MID = 106;
-const TICKS = [0, 25, 50, 75, 100] as const;
+const PAD = 18;
+const MID = 118;
+// Plex Serif Light: a figure nets 0.58 em with its tracking, the colon 0.25 em, and both stand 0.7 em tall.
+const ADV = 0.58;
+const COLON = 0.25;
+const CAP = 0.7;
+const BASE = 0.875;
+const SEC = 56;
 
-// The state in words (paper has no colour to spare): left, paused, not awake, starting.
-const line = (m: TFaceModel): string =>
-  m.st === 'up'
-    ? 'finished — the screen may sleep'
-    : m.st === 'idle'
-      ? `ready · ${m.endLine}`
-      : m.indef && m.awake
-        ? m.endLine
-        : `${m.topWord} · ${m.endLine}`;
+// One-bit tones: the panel has only ink and paper, so grey is a pattern of the two, half or a quarter ink.
+const tone = (half: boolean): CSSProperties => ({
+  backgroundImage: `${half ? 'repeating-conic-gradient' : 'conic-gradient'}(${INK} 0 25%, transparent 0 ${half ? 50 : 100}%)`,
+  backgroundSize: '4px 4px',
+});
 
-// A reader's progress rail: a hairline with end caps and quarter marks, the time left printed solid over it.
-function Rail({ m }: IDrawProps) {
-  return (
-    <div style={{ position: 'relative', flex: 1, height: 9 }}>
-      <div
-        style={{
-          position: 'absolute',
-          left: 0,
-          right: 0,
-          top: 4,
-          height: 1,
-          background: m.indef ? `repeating-linear-gradient(90deg, ${INK_MID} 0 3px, transparent 3px 6px)` : INK_SOFT,
-        }}
-      />
-      {!m.indef && (
-        <div style={{ position: 'absolute', left: 0, top: 3, height: 3, width: m.fracPct, background: INK }} />
-      )}
-      {TICKS.map((q) => {
-        const tall = q === 0 || q === 100 ? 9 : q === 50 ? 7 : 5;
-        return (
-          <div
-            key={q}
-            style={{
-              position: 'absolute',
-              left: `${q}%`,
-              top: (9 - tall) / 2,
-              width: 1,
-              height: tall,
-              marginLeft: -0.5,
-              background: INK_MID,
-            }}
-          />
-        );
-      })}
-    </div>
-  );
-}
+// A partial refresh: the new figure comes up through the panel's few grey levels and the old one leaves a trace, which
+// stays until the next change.
+const refresh: TPlay = (now, old) => {
+  const o: KeyframeAnimationOptions = { duration: 520, easing: 'steps(4, end)', fill: 'forwards' };
+  now.animate([{ opacity: 0 }, { opacity: 1 }], o);
+  old.animate([{ opacity: 1 }, { opacity: 0.09 }], o);
+};
 
-// Paper-like and calm, with serif digits and a faint ghost of the last refresh; dark themes turn it into night paper.
+// A reader's page: large serif minutes with italic seconds, traces of the last refresh and a dithered progress band.
+// Dark themes turn it into night paper.
 export default function Eink({ m }: IDrawProps) {
-  const size = fit(m, digitSize(m, 'big'), 58);
-  const digits: CSSProperties = {
+  const on = moves(m);
+  const { a, b } = parts(m);
+  const n = a.replace(/\D/gu, '').length;
+  const fs = b ? Math.min(168, Math.floor(198 / (n * ADV + (a.includes(':') ? COLON : 0)))) : 170;
+  const baseline = Math.round(MID + (CAP * fs) / 2);
+  const screen: CSSProperties = { position: 'absolute', left: SX, top: SX, width: SW, height: SH, borderRadius: 14 };
+  const filter = themed(m.theme, NIGHT_FILTER);
+  const figures: CSSProperties = {
     position: 'absolute',
-    left: 0,
-    width: SW,
-    // Centred between the header rule and the status line whatever the reading's size.
-    top: MID - size / 2,
-    textAlign: 'center',
+    top: Math.round(baseline - BASE * fs),
+    left: PAD - Math.round(fs * 0.05),
+    display: 'flex',
+    alignItems: 'baseline',
+    gap: 10,
     whiteSpace: 'nowrap',
     fontFamily: SERIF,
-    fontSize: size,
+    fontSize: fs,
     fontWeight: 300,
+    letterSpacing: '-0.02em',
     lineHeight: 1,
     fontVariantNumeric: 'tabular-nums lining-nums',
   };
-  const screen: CSSProperties = { position: 'absolute', left: SX, top: SX, width: SW, height: SH, borderRadius: 14 };
-  const filter = themed(m.theme, NIGHT_FILTER);
   return (
     <div className={PLATE} style={card(m, { borderRadius: 26, ...themed(m.theme, BEZEL) })}>
       <div
@@ -156,43 +132,45 @@ export default function Eink({ m }: IDrawProps) {
           <span>AwakeTab</span>
           <span>{m.nowShort}</span>
         </div>
-        <span style={{ ...digits, opacity: 0.06, transform: 'translate(3px, 2px)' }}>{m.digits}</span>
-        <span style={digits}>{m.digits}</span>
-        <span
-          className={L}
-          style={{
-            position: 'absolute',
-            left: 0,
-            width: SW,
-            top: 164,
-            textAlign: 'center',
-            fontFamily: SERIF,
-            fontStyle: 'italic',
-            fontWeight: 400,
-            whiteSpace: 'nowrap',
-            fontSize: lmin(15),
-          }}
-        >
-          {line(m)}
-        </span>
-        <div
-          className={L}
-          style={{
-            position: 'absolute',
-            left: 18,
-            right: 18,
-            bottom: 18,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 12,
-            fontFamily: MONO,
-            fontSize: lmin(12),
-          }}
-        >
-          <Rail m={m} />
-          <span style={{ flex: 'none', minWidth: 40, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
-            {m.indef ? 'no end' : m.pctLabel}
-          </span>
+        <div style={figures}>
+          <Swap v={a} on={on} play={refresh} />
+          {b && <Swap v={b} on={on} play={refresh} style={{ fontSize: SEC, fontStyle: 'italic', letterSpacing: 0 }} />}
+        </div>
+        <div style={{ position: 'absolute', left: PAD, right: PAD, bottom: 18 }}>
+          <div
+            className={L}
+            style={{
+              display: 'flex',
+              alignItems: 'baseline',
+              gap: 8,
+              marginBottom: 10,
+              fontFamily: SERIF,
+              fontStyle: 'italic',
+              fontWeight: 400,
+              fontSize: lmin(15),
+              lineHeight: 1.15,
+            }}
+          >
+            <span
+              style={{
+                flex: 'none',
+                width: 8,
+                height: 8,
+                borderRadius: '50%',
+                background: m.hollow ? 'transparent' : INK,
+                boxShadow: `inset 0 0 0 1.5px ${INK}`,
+              }}
+            />
+            <span
+              style={{ flex: 1 }}
+            >{`${m.topWord} · ${m.LMIN > 0 ? (m.endLine.split(' · ').at(-1) ?? '') : m.endLine}`}</span>
+            {!m.indef && <span style={{ flex: 'none', fontVariantNumeric: 'tabular-nums' }}>{m.pctLabel}</span>}
+          </div>
+          <div style={{ position: 'relative', height: 14, border: `1px solid ${INK}`, ...tone(m.indef) }}>
+            {!m.indef && (
+              <div style={{ position: 'absolute', left: 0, top: 0, height: 12, width: m.fracPct, background: INK }} />
+            )}
+          </div>
         </div>
       </div>
       <div style={{ ...screen, pointerEvents: 'none', ...themed(m.theme, GLASS) }} />

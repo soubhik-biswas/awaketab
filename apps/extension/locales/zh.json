@@ -1,6 +1,6 @@
 {
   "ext.name": "AwakeTab — Keep your screen awake",
-  "ext.description": "一键让屏幕保持亮着。安静的时钟显示剩余时间。46 款表盘，全部免费，无需账户，不做跟踪。",
+  "ext.description": "一键让屏幕保持亮着。安静的时钟显示剩余时间。75 款表盘，全部免费，无需账户，不做跟踪。",
   "ext.command.toggle": "开始或停止保持屏幕唤醒",
   "ext.pill.ready": "就绪",
   "ext.pill.awake": "唤醒中 · {minutes} 分钟",

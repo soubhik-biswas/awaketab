@@ -72,11 +72,11 @@ export function Ph03() {
     <>
       <CentredHeader
         tone="dark"
-        eyebrow="46 faces · all free"
+        eyebrow="75 faces · all free"
         eyebrowY={98}
         headline={
           <>
-            Forty-six clocks. <Accent>Zero paywalls.</Accent>
+            Seventy-five clocks. <Accent>Zero paywalls.</Accent>
           </>
         }
         headlineY={154}
@@ -238,7 +238,7 @@ export function Ph05() {
         eyebrow="Free · forever"
         title={['Everything on this', 'screen']}
         items={[
-          'All 46 faces and all six vibes',
+          'All 75 faces and all six vibes',
           'Any length, or no end at all',
           'Presets, history, face studio, sounds',
           'No account, no ads, no tracking',

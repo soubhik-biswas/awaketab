@@ -13,7 +13,7 @@ The launch images from the marketing board, used as exported, with their copy fr
 
 - **Name:** AwakeTab
 - **Tagline** (53 / 60): Keep your screen awake, with a clock worth looking at
-- **Description** (232 / 260): AwakeTab keeps your screen from sleeping while you cook, present or watch a dashboard. One click, a big calm clock with the time left, and honest status if your device says no. 46 faces and six living backgrounds — free, no account.
+- **Description** (232 / 260): AwakeTab keeps your screen from sleeping while you cook, present or watch a dashboard. One click, a big calm clock with the time left, and honest status if your device says no. 75 faces and six living backgrounds — free, no account.
 - **Topics:** Productivity, Web App, Open Source
 - **Links:** Website: https://awaketab.com · Source: https://github.com/soubhik-biswas/awaketab. Add the Chrome Web Store link once the extension is published.
 - **Thumbnail:** PH-THUMB (240 × 240). **Gallery:** PH-01 … PH-04 (1270 × 760), PH-01 first. Leave PH-05 out while the paid plan is switched off: it shows a price. Add a ≤ 60 s screen recording (Set → Glance → faces) as item 2 if you have one.
@@ -28,7 +28,7 @@ My laptop kept going dark while I had flour on my hands. Every "keep awake" tool
 So I built the opposite:
 • One click, and a big clock shows how long your screen will stay on
 • It's honest — if battery saver or the browser blocks it, you see that in words, with the fix
-• 46 clock faces and six living backgrounds, because you'll be looking at it
+• 75 clock faces and six living backgrounds, because you'll be looking at it
 • Everything is free, with no account, and the code is open source
 
 It runs in the browser with nothing to install. A Chrome extension for the toolbar is built and on its way to the store.

@@ -85,7 +85,7 @@ Components in `apps/site/components/ui` read the shadcn names directly (`--backg
 
 ## 2. The tool — structure and state
 
-The home page `/` is the tool: one screen-high frame, then the story. Code: `apps/site/components/tool` (UI), `apps/site/lib/tool` (state and helpers), `apps/site/lib/wake.ts` (the wake controller), `apps/site/components/face` (the 46 faces).
+The home page `/` is the tool: one screen-high frame, then the story. Code: `apps/site/components/tool` (UI), `apps/site/lib/tool` (state and helpers), `apps/site/lib/wake.ts` (the wake controller), `apps/site/components/face` (the 75 faces).
 
 - **Session.** A typed reducer (`lib/tool/session.ts`) with the nine session states of `00-conventions.md` §5.1. `lib/wake.ts` owns the side effects: asking for the lock, the video fallback, the one-second tick, persistence in `at.v1.session`, statistics and other tabs. UI state is derived from the browser's answers, never from the tap.
 - **Frame.** `Tool` measures its own box and lays out to one of four tiers by width (§4). Until it has measured, on the server and in the first paint, it renders Set mode at rest as plain markup (`components/tool/shell.tsx`): the headline `<h1>`, the start button and the skip link's target are in the HTML.
@@ -98,7 +98,7 @@ The home page `/` is the tool: one screen-high frame, then the story. Code: `app
 
 ### 3.1 Face
 
-`<Face face theme state remain total nowSec size … />` draws any of the 46 faces on a 360 × 315 artboard scaled with one transform. The face does not clip to its box: a glow, a hand or a halo that reaches past the artboard is drawn whole. A reading of ten hours or more is eight characters, so it takes a smaller numeral size and stays inside its dial or card. `lblTop`, `lblEnd` and `lblCap` replace the words inside and under the face with translated ones; `needs` marks a session that needs a tap, which is drawn like paused (amber) but never called paused. Motion runs only while awake and stops under reduced motion. Details: `00-conventions.md` §13.31.
+`<Face face theme state remain total nowSec size … />` draws any of the 75 faces on a 360 × 315 artboard scaled with one transform. The face does not clip to its box: a glow, a hand or a halo that reaches past the artboard is drawn whole. A reading of ten hours or more is eight characters, so it takes a smaller numeral size and stays inside its dial or card. `lblTop`, `lblEnd` and `lblCap` replace the words inside and under the face with translated ones; `needs` marks a session that needs a tap, which is drawn like paused (amber) but never called paused. Motion runs only while awake and stops under reduced motion. Details: `00-conventions.md` §13.31.
 
 ### 3.2 StatusPill
 
@@ -223,7 +223,7 @@ Read once on arrival by `readToolQuery` (`apps/site/lib/tool/share.ts`), then ta
 | `minutes=` | The length for `preset=custom` | a whole number, 1–10080 |
 | `autostart=` | `1` starts straight away; `0` or absent opens Set mode | exactly `1` or `0` |
 | `until=HH-MM` | Starts a session that ends at that local time (tomorrow if it has passed) | `^\d{2}-\d{2}$` |
-| `face=` | Chooses the face | one of the 46 ids |
+| `face=` | Chooses the face | one of the 75 ids |
 | `vibe=` | Chooses the living background | `aurora` · `night` · `rain` · `sunset` · `lava` · `calm` |
 | `chime=` | End chime on or off | `on` · `off` |
 | `open=` | Opens a panel | `feedback` · `settings` · `faces` · `vibes` · `recents` · `language` · `pro` |

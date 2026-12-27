@@ -30,7 +30,7 @@ rows:
     - title: "Every length"
       text: "15 minutes, 30 minutes, 1 hour, 2 hours, or no end until you stop it."
     - title: "Every face and background"
-      text: "All 46 clock faces and the six living backgrounds, in light, dark and OLED."
+      text: "All 75 clock faces and the six living backgrounds, in light, dark and OLED."
     - title: "Sound"
       text: "The chime at the end, and ambient sound: seventeen layers of nature, places, noise and music made live in your browser, with eight one-tap scenes."
     - title: "Presets and history"
@@ -106,7 +106,7 @@ Low Power Mode forces a 30-second Auto-Lock. Turn it off in Settings, then Batte
 
 ### How do I change the clock face?
 
-Tap **Faces** in the top bar, or the small face in the dock while a session runs, or press `F`. The gallery groups all 46 faces as Featured, Digital, Analog and Ambient, with a search field, and tapping a tile applies it straight away. Every face is free and has a light, a dark and an OLED version. With reduced motion turned on, faces update without flipping, rolling or sweeping.
+Tap **Faces** in the top bar, or the small face in the dock while a session runs, or press `F`. The gallery groups all 75 faces as Featured, Numbers, Digital, Analog and Ambient, with a search field, and tapping a tile applies it straight away. Every face is free and has a light, a dark and an OLED version. With reduced motion turned on, faces update without flipping, rolling or sweeping.
 
 ### Can I change the colours and the background?
 

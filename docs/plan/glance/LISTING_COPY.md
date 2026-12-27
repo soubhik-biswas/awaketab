@@ -46,7 +46,7 @@ Single source for every store and share surface. Board **G15** on the canvas sho
 ## Chrome Web Store
 
 - **Name** (33 / 75): AwakeTab — Keep your screen awake
-- **Summary** (115 / 132): Keep your screen on with one click. A calm clock shows the time left. 46 faces, all free — no account, no tracking.
+- **Summary** (115 / 132): Keep your screen on with one click. A calm clock shows the time left. 75 faces, all free — no account, no tracking.
 - **Category:** Productivity → Tools
 - **Language:** English (also German, Japanese, Chinese, Hindi)
 - **Screenshots:** CWS-01 … CWS-05 in that order (dark, light, dark, dark, light). **Small promo tile:** CWS-TILE. **Marquee:** CWS-MARQUEE. **Icon:** CWS-ICON (also `icons/extension-128.png`).
@@ -62,7 +62,7 @@ WHAT YOU GET — ALL FREE
 • One click from the toolbar: 15 min, 30 min, 1 hour, 2 hours or no end
 • Time left on the icon badge, so you never need to open anything
 • Works in any tab, and while you use other apps
-• 46 clock faces — analog, digital and ambient — and six living backgrounds
+• 75 clock faces — analog, digital and ambient — and six living backgrounds
 • Presets for the things you do every day (Kitchen, Slides, Night desk…)
 • Light, dark and OLED themes, 12- or 24-hour time, five languages
 • Keyboard shortcuts and full screen-reader support
@@ -113,7 +113,7 @@ Keeps the computer's display awake for a length of time the user chooses, and sh
 
 - **Name:** AwakeTab
 - **Tagline** (53 / 60): Keep your screen awake, with a clock worth looking at
-- **Description** (232 / 260): AwakeTab keeps your screen from sleeping while you cook, present or watch a dashboard. One click, a big calm clock with the time left, and honest status if your device says no. 46 faces and six living backgrounds — free, no account.
+- **Description** (232 / 260): AwakeTab keeps your screen from sleeping while you cook, present or watch a dashboard. One click, a big calm clock with the time left, and honest status if your device says no. 75 faces and six living backgrounds — free, no account.
 - **Topics:** Productivity, Chrome Extensions, Web App
 - **Links:** Website: awaketab.com · Chrome Web Store: [CHROME WEB STORE URL]
 - **Thumbnail:** PH-THUMB (240 × 240). **Gallery:** PH-01 … PH-05 (1270 × 760), PH-01 first. Add a ≤ 60 s screen recording (Set → Glance → faces) as item 2 if you have one.
@@ -128,7 +128,7 @@ My laptop kept going dark while I had flour on my hands. Every "keep awake" tool
 So we built the opposite:
 • One click, and a big clock shows how long your screen will stay on
 • It's honest — if battery saver or the browser blocks it, you see that in words, with the fix
-• 46 clock faces and six living backgrounds, because you'll be looking at it
+• 75 clock faces and six living backgrounds, because you'll be looking at it
 • Everything is free. Pro is optional and only for syncing many screens
 
 It runs in the browser with nothing to install, and as a Chrome extension if you want it in the toolbar.
@@ -141,7 +141,7 @@ What would you keep awake — and which face do you pick first? Feedback goes st
 | Tag | Value |
 |---|---|
 | `<title> (home)` | AwakeTab — Keep this screen awake |
-| `meta description (home)` | Keep your screen on with one click. A calm clock shows the time left. 46 faces, six living backgrounds, free — no install, no account. |
+| `meta description (home)` | Keep your screen on with one click. A calm clock shows the time left. 75 faces, six living backgrounds, free — no install, no account. |
 | `og:image / twitter:image` | /og/og-01.png (1200 × 630), og:image:alt "AwakeTab clock showing 38:12 left". Page templates OG-05, OG-06 and OG-07 are generated per page. |
 | `twitter:card` | summary_large_image |
 | `theme-color` | #05060A (dark, media="(prefers-color-scheme: dark)") · #F4F4F9 (light) |
@@ -153,10 +153,10 @@ What would you keep awake — and which face do you pick first? Feedback goes st
 
 ```html
 <title>AwakeTab — Keep this screen awake</title>
-<meta name="description" content="Keep your screen on with one click. A calm clock shows the time left. 46 faces, six living backgrounds, free — no install, no account.">
+<meta name="description" content="Keep your screen on with one click. A calm clock shows the time left. 75 faces, six living backgrounds, free — no install, no account.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="AwakeTab — Keep this screen awake">
-<meta property="og:description" content="Keep your screen on with one click. A calm clock shows the time left. 46 faces, six living backgrounds, free — no install, no account.">
+<meta property="og:description" content="Keep your screen on with one click. A calm clock shows the time left. 75 faces, six living backgrounds, free — no install, no account.">
 <meta property="og:image" content="https://awaketab.com/og/og-01.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -176,7 +176,7 @@ What would you keep awake — and which face do you pick first? Feedback goes st
 {
   "manifest_version": 3,
   "name": "AwakeTab — Keep your screen awake",
-  "description": "Keep your screen on with one click. A calm clock shows the time left. 46 faces, all free — no account, no tracking.",
+  "description": "Keep your screen on with one click. A calm clock shows the time left. 75 faces, all free — no account, no tracking.",
   "action": { "default_popup": "popup.html", "default_icon": { "16": "icons/extension-16.png", "32": "icons/extension-32.png" } },
   "icons": { "16": "icons/extension-16.png", "32": "icons/extension-32.png", "48": "icons/extension-48.png", "128": "icons/extension-128.png" },
   "permissions": ["power", "alarms", "storage", "offscreen", "activeTab"],

@@ -193,7 +193,7 @@ function Gallery({ title: Title, desc: Desc }: { title: TText; desc: TText }) {
                       pill
                     ) : (
                       <span className="font-mono text-[12px] whitespace-nowrap text-(--tg-t2)">
-                        {big
+                        {big && filter === 'featured'
                           ? t('faces.featuredTag', { tag: t(`faces.filter.${tagOf(k)}`) })
                           : t(`faces.filter.${tagOf(k)}`)}
                       </span>

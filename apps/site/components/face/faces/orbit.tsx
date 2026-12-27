@@ -1,160 +1,181 @@
-import { useId } from 'react';
-import { alpha, arc, dash, f1, P, ticks } from '../geometry';
-import { big, column, D, EndLine, fit, type IDrawProps, Kicker, Stars, type TStar, Svg, sweep } from '../kit';
+import { type CSSProperties, useId } from 'react';
+import { BLACK, NAVY, type TThemed, WHITE } from '../art';
+import { crossFade, fitSize, Reading } from '../change';
+import { alpha, CX, CY, f1, type TPoint } from '../geometry';
+import { column, D, EndLine, type IDrawProps, Kicker, Stars, type TStar, Svg } from '../kit';
 
-const C134 = 2 * Math.PI * 134;
-// Twelve fine marks outside the session orbit, like the rim of an orrery.
-const RIM = ticks(139.5, 143, 12);
-// Placed by angle and radius in the clear bands between the orbits (92 to 104 and 116 to 128), never on a line.
-const STARS: readonly TStar[] = (
-  [
-    [22, 122, 2],
-    [62, 98, 3],
-    [104, 124, 2],
-    [148, 97, 2],
-    [194, 122, 3],
-    [236, 98, 2],
-    [278, 123, 2],
-    [318, 96, 2],
-    [342, 125, 2],
-    [176, 100, 2],
-  ] as const
-).map(([deg, rr, d]) => {
-  const [x, y] = P(rr, deg);
-  return [Math.round(x - d / 2), Math.round(y - d / 2), d] as const;
-});
-const MOON_MASK = 'radial-gradient(circle, transparent 0 86px, #000 86.5px 89.5px, transparent 90px)';
+const RAD = Math.PI / 180;
+const TILT = 10 * RAD;
+const SESSION = { rx: 133, ry: 86 } as const;
+const MINUTE = { rx: 121, ry: 69 } as const;
+const MOON = { rx: 108, ry: 53 } as const;
+interface IPath {
+  rx: number;
+  ry: number;
+}
+
+// A place on an orbit seen at an angle: 0° is the far side, running clockwise, the whole system leaning to the left.
+const at = ({ rx, ry }: IPath, deg: number, off = 0): TPoint => {
+  const x = (rx + off) * Math.sin(deg * RAD);
+  const y = -(ry + off * 0.8) * Math.cos(deg * RAD);
+  return [CX + x * Math.cos(TILT) + y * Math.sin(TILT), CY - x * Math.sin(TILT) + y * Math.cos(TILT)];
+};
+// Bodies grow as they come round to the near side.
+const near = (deg: number): number => 1 - 0.28 * Math.cos(deg * RAD);
+
+const stops = (from: number, to: number): number[] =>
+  Array.from({ length: Math.ceil((to - from) / 5) + 1 }, (_, i) => Math.min(to, from + i * 5));
+const line = (o: IPath, from: number, to: number): string =>
+  `M${stops(from, to)
+    .map((deg) => at(o, deg).map(f1).join(' '))
+    .join('L')}`;
+
+// The way a body has still to go, drawn as a tail that widens toward it.
+const tail = (o: IPath, to: number, w: number): string => {
+  if (to <= 0) return '';
+  const side = (k: number) =>
+    stops(0, to).map((deg) =>
+      at(o, deg, k * (0.4 + w * (deg / to) * near(deg)))
+        .map(f1)
+        .join(' '),
+    );
+  return `M${side(1).join('L')}L${side(-1).reverse().join('L')}Z`;
+};
+
+const ORBITS = [SESSION, MINUTE, MOON].map((o) => ({ far: line(o, -90, 90), close: line(o, 90, 270) }));
+
+const STARS: readonly TStar[] = [
+  [128, 34, 2],
+  [152, 24, 3],
+  [214, 30, 2],
+  [246, 48, 2],
+  [88, 62, 3],
+  [282, 74, 2],
+  [62, 100, 2],
+  [72, 228, 2],
+  [96, 256, 3],
+  [276, 248, 2],
+  [298, 218, 3],
+];
+
+// The sky seen through the dial: deep at night, a pale morning by day.
+const SKY: TThemed<CSSProperties> = {
+  light: {
+    background: 'radial-gradient(circle at 50% 50%, #FFFFFF 0%, #EDF1FC 52%, #CFD9F2 100%)',
+    boxShadow: `inset 0 6px 18px ${NAVY(0.16)}`,
+  },
+  dark: {
+    background: 'radial-gradient(circle at 50% 50%, #1A2148 0%, #0C1026 52%, #05060F 100%)',
+    boxShadow: `inset 0 8px 24px ${BLACK(0.7)}, inset 0 0 0 1px ${WHITE(0.05)}`,
+  },
+  oled: { background: '#000000' },
+};
 
 // A sphere lit from the top left: a pale crown, the body colour, then its shaded side.
 function Sphere({ id, c }: { id: string; c: string }) {
   return (
-    <radialGradient id={id} cx="36%" cy="32%" r="74%">
-      <stop offset="0" style={{ stopColor: `color-mix(in srgb, ${c} 50%, #FFFFFF)` }} />
-      <stop offset=".55" style={{ stopColor: c }} />
-      <stop offset="1" style={{ stopColor: `color-mix(in srgb, ${c} 66%, #000000)` }} />
+    <radialGradient id={id} cx="34%" cy="30%" r="78%">
+      <stop offset="0" style={{ stopColor: `color-mix(in srgb, ${c} 40%, #FFFFFF)` }} />
+      <stop offset=".5" style={{ stopColor: c }} />
+      <stop offset="1" style={{ stopColor: `color-mix(in srgb, ${c} 45%, #000000)` }} />
     </radialGradient>
   );
 }
 
-// Three orbits: the session in green, minutes in sky, a violet moon sweeping the seconds.
+// A small planetary system leaning in space with the time at its heart: session, minutes and a moon for the seconds.
 export default function Orbit({ m }: IDrawProps) {
   const { t, mc1, mc2, mc3 } = m;
-  const id = useId().replace(/[^a-zA-Z0-9_-]/gu, '');
+  const id = `af-orbit${useId().replace(/[^a-zA-Z0-9_-]/gu, '')}`;
   const idle = m.st === 'idle';
   const halted = m.st === 'paused' || m.st === 'blocked' || m.st === 'unsupported';
-  const [px, py] = P(134, 360 * m.ringFrac);
-  const mAng = idle ? 359.9 : Math.min(359.9, ((m.m % 60) + m.s / 60) * 6);
-  const [ox, oy] = P(110, mAng);
-  const mc3a = alpha(mc3, 0xcc);
-  const sessionDash = m.st === 'starting' ? '10 16' : dash(C134, m.ringFrac);
-  const planet = `af-orbit-p${id}`;
-  const moon = `af-orbit-m${id}`;
+  const sDeg = 360 * m.ringFrac;
+  const mDeg = idle ? 360 : (m.m + m.s / 60) * 6;
+  const [px, py] = at(SESSION, sDeg);
+  const [ox, oy] = at(MINUTE, mDeg);
+  const [sx, sy] = at(MOON, m.secDeg);
+  const pr = 10 * near(sDeg);
+  const mr = 6.5 * near(mDeg);
+  // The planet's own ring, its near half drawn over the ball.
+  const rim = (sweepFlag: 0 | 1): string =>
+    `M${f1(px - pr * 1.75)} ${f1(py + pr * 0.45)}A${f1(pr * 1.8)} ${f1(pr * 0.5)} -14 0 ${sweepFlag} ${f1(px + pr * 1.75)} ${f1(py - pr * 0.45)}`;
   return (
     <>
+      <div
+        style={{
+          position: 'absolute',
+          left: 34,
+          top: 9,
+          width: 292,
+          height: 292,
+          borderRadius: '50%',
+          ...SKY[m.theme],
+        }}
+      />
+      <div
+        className={D}
+        style={{
+          position: 'absolute',
+          left: 60,
+          top: 75,
+          width: 240,
+          height: 160,
+          transform: 'rotate(-10deg)',
+          background: `radial-gradient(50% 50% at 50% 50%, ${alpha(mc3, m.night ? 0x4d : 0x26)}, ${alpha(mc2, m.night ? 0x1f : 0x14)} 55%, transparent)`,
+        }}
+      />
       <Stars pts={STARS} colors={[t.ink2, mc2, mc3, t.ink2]} />
       <Svg>
         <defs>
-          <Sphere id={planet} c={mc1} />
-          <Sphere id={moon} c={mc2} />
+          <Sphere id={`${id}p`} c={mc1} />
+          <Sphere id={`${id}m`} c={mc2} />
+          <Sphere id={`${id}s`} c={mc3} />
         </defs>
-        <path className={D} d={RIM} strokeWidth="1.2" strokeLinecap="round" opacity=".45" style={{ stroke: t.ink2 }} />
-        <circle cx="180" cy="155" r="134" fill="none" strokeWidth="1" style={{ stroke: t.line }} />
+        {ORBITS.map((o) => (
+          <g key={o.far} fill="none" style={{ stroke: t.ink2 }}>
+            <path d={o.far} strokeWidth=".8" opacity=".28" />
+            <path d={o.close} strokeWidth="1.3" opacity=".5" />
+          </g>
+        ))}
+        <path d={tail(SESSION, sDeg, 3)} opacity={idle ? 0.45 : m.st === 'starting' ? 0.55 : 1} style={{ fill: mc1 }} />
+        <path d={tail(MINUTE, mDeg, 1.7)} opacity={idle ? 0.35 : 0.85} style={{ fill: mc2 }} />
         <circle
-          cx="180"
-          cy="155"
-          r="110"
-          fill="none"
-          strokeWidth="1.2"
-          strokeDasharray="2 5"
-          style={{ stroke: t.line }}
+          cx={f1(ox)}
+          cy={f1(oy)}
+          r={f1(mr)}
+          strokeWidth="2.5"
+          style={m.hollow ? { fill: t.ground, stroke: mc2 } : { fill: `url(#${id}m)` }}
         />
-        <circle cx="180" cy="155" r="88" fill="none" strokeWidth="1" style={{ stroke: t.line }} />
-        {m.night && (
-          <circle
-            className={`af-tr ${D}`}
-            cx="180"
-            cy="155"
-            r="134"
-            fill="none"
-            strokeWidth="12"
-            strokeLinecap="round"
-            transform="rotate(-90 180 155)"
-            opacity={m.awake && m.ringFrac > 0 ? 0.13 : 0}
-            style={{ stroke: mc1, strokeDasharray: sessionDash }}
-          />
+        <circle className="afx-pulse" cx={f1(px)} cy={f1(py)} r="15" opacity={m.haloOp} style={{ fill: mc1 }} />
+        {m.hollow ? (
+          <circle cx={f1(px)} cy={f1(py)} r={f1(pr)} strokeWidth="3.5" style={{ fill: t.ground, stroke: mc1 }} />
+        ) : (
+          <>
+            <path className={D} d={rim(1)} fill="none" strokeWidth="1.6" opacity=".55" style={{ stroke: t.ink }} />
+            <circle cx={f1(px)} cy={f1(py)} r={f1(pr)} fill={`url(#${id}p)`} />
+            <path className={D} d={rim(0)} fill="none" strokeWidth="2" style={{ stroke: t.ink }} />
+          </>
         )}
-        <circle
-          className="af-tr"
-          cx="180"
-          cy="155"
-          r="134"
-          fill="none"
-          strokeWidth="4"
-          strokeLinecap="round"
-          transform="rotate(-90 180 155)"
-          opacity={idle ? 0.35 : m.ringFrac === 0 ? 0 : 1}
-          style={{ stroke: mc1, strokeDasharray: sessionDash }}
-        />
-        <path
-          d={arc(110, 0, mAng)}
-          fill="none"
-          strokeWidth="3"
-          strokeLinecap="round"
-          opacity=".7"
-          style={{ stroke: mc2 }}
-        />
-        <circle className="afx-pulse" cx={f1(px)} cy={f1(py)} r="14" opacity={m.haloOp} style={{ fill: mc1 }} />
-        <circle
-          cx={f1(px)}
-          cy={f1(py)}
-          r={m.hollow ? 7.5 : 9}
-          strokeWidth="3"
-          style={m.hollow ? { fill: t.panel, stroke: mc1 } : { fill: `url(#${planet})`, stroke: t.panel }}
-        />
-        <circle cx={f1(ox)} cy={f1(oy)} r="7" strokeWidth="2.5" style={{ fill: `url(#${moon})`, stroke: t.panel }} />
+        <g className="af-tr" opacity={m.liveOp} style={{ transform: `translate(${f1(sx)}px, ${f1(sy)}px)` }}>
+          <circle className={D} r="9" opacity=".22" style={{ fill: mc3 }} />
+          <circle r={f1(4.4 * near(m.secDeg))} fill={`url(#${id}s)`} />
+        </g>
       </Svg>
-      <div
-        className="afx-s"
-        style={{
-          position: 'absolute',
-          left: 90,
-          top: 65,
-          width: 180,
-          height: 180,
-          borderRadius: '50%',
-          opacity: m.liveOp,
-          ...sweep(m),
-        }}
-      >
-        <div
+      <div style={{ ...column(3), height: 296 }}>
+        <Kicker m={m} color={halted ? m.accent : t.ink2} style={{ lineHeight: 1.2 }} />
+        <Reading
+          m={m}
+          play={crossFade}
+          mark={mc2}
           style={{
-            position: 'absolute',
-            inset: 0,
-            borderRadius: '50%',
-            background: `conic-gradient(from 0deg, transparent 0deg 250deg, ${mc3a} 360deg)`,
-            WebkitMaskImage: MOON_MASK,
-            maskImage: MOON_MASK,
-          }}
-        />
-        <span
-          style={{
-            position: 'absolute',
-            left: 84,
-            top: -4,
-            width: 12,
-            height: 12,
-            borderRadius: '50%',
-            background: mc3,
-            boxShadow: `0 0 0 2.5px ${t.panel}, 0 0 12px 2px ${mc3a}`,
+            fontSize: fitSize(m.digits, 54, 150),
+            fontWeight: 600,
+            letterSpacing: '-0.045em',
+            color: m.st === 'up' ? t.ink2 : t.ink,
           }}
         />
       </div>
-      <div style={{ ...column(5), paddingBottom: 8 }}>
-        <Kicker m={m} color={halted ? m.accent : t.ink2} />
-        <span style={{ ...big(fit(m, m.long ? 36 : 48, 34)), ...(m.st === 'up' ? { color: t.ink2 } : {}) }}>
-          {m.digits}
-        </span>
-        <EndLine m={m} px={13} />
+      <div style={{ position: 'absolute', left: 95, top: 260, width: 170, textAlign: 'center', lineHeight: 1.1 }}>
+        <EndLine m={m} brief px={13} />
       </div>
     </>
   );

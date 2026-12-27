@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
   weight: ['400', '500', '700'],
   preload: false,
 });
-// Neon, Bauhaus, Poster and HUD keep Archivo, their own character type.
+// Loaded on demand: Archivo in its widths is the display type of the clock faces.
 const archivo = Archivo({ subsets: ['latin'], variable: '--font-archivo', axes: ['wdth'], preload: false });
 
 export const FONT_VARIABLES = [inter, bricolage, serif, geistMono, archivo].map((f) => f.variable).join(' ');

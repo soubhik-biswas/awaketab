@@ -99,7 +99,10 @@ function Stars({ sets, glow }: { sets: IStar[][]; glow: string }) {
 // fading strokes, cut into rays and softened once, so the moving layer is a flat picture the compositor slides.
 const A_EDGE1 = 'M-40 330C80 318 170 262 290 270S470 168 570 150S760 214 860 246S990 262 1040 236';
 const A_EDGE2 = 'M-40 190C120 228 250 120 400 136S620 86 760 120S930 170 1040 140';
-const A_LAYERS = Array.from({ length: 16 }, (_, i) => ({ y: -i * 12, o: 0.55 * Math.pow(1 - i / 16, 1.7) }));
+const A_LAYERS = Array.from({ length: 16 }, (_, i) => ({
+  y: -i * 12,
+  o: Number((0.55 * Math.pow(1 - i / 16, 1.7)).toFixed(3)),
+}));
 
 function rays(seed: number) {
   const r = rng(seed);

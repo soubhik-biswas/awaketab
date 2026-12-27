@@ -1,6 +1,6 @@
 {
   "ext.name": "AwakeTab — Keep your screen awake",
-  "ext.description": "Mantén la pantalla encendida con un clic. Un reloj tranquilo muestra el tiempo restante. 46 esferas, gratis — sin cuenta ni rastreo.",
+  "ext.description": "Mantén la pantalla encendida con un clic. Un reloj tranquilo muestra el tiempo restante. 75 esferas, gratis — sin cuenta ni rastreo.",
   "ext.command.toggle": "Iniciar o detener mantener la pantalla despierta",
   "ext.pill.ready": "Listo",
   "ext.pill.awake": "Despierta · {minutes} min",

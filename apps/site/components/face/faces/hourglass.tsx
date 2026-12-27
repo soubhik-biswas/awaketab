@@ -1,304 +1,363 @@
 import { Fragment, useId } from 'react';
 import { BLACK, NAVY, type TThemed, WHITE } from '../art';
-import { f1 } from '../geometry';
-import { big, D, fit, type IDrawProps, Kicker, L, lmin, MONO, Svg } from '../kit';
+import { EASE_OUT, fitSize, Reading, Status, type TPlay } from '../change';
+import { arc, f1 } from '../geometry';
+import { D, DISPLAY, type IDrawProps, L, lmin, MONO, Svg } from '../kit';
 
-const BULB =
-  'M66 42 H154 C154 98 117 126 114 155 C117 184 154 212 154 268 H66 C66 212 103 184 106 155 C103 126 66 98 66 42 Z';
-const TOP_CLIP = 'M66 42 H154 C154 98 117 126 114 155 H106 C103 126 66 98 66 42 Z';
-const BOTTOM_CLIP = 'M106 155 C103 184 66 212 66 268 H154 C154 212 117 184 114 155 Z';
-const CAP: TThemed<readonly [string, string, string]> = {
-  light: ['#FFFFFF', '#E2E3EC', '#C4C6D3'],
-  dark: ['#4C556E', '#2A3146', '#171B28'],
-  oled: ['#3A4257', '#1E2333', '#10131C'],
+// One piece of blown glass: two globes about y 84 and 226 on the axis CX, meeting in a neck at 155.
+const CX = 94;
+const R = 68;
+const UP_Y = 84;
+const LOW_Y = 226;
+const NECK = 155;
+const FOOT = 294;
+
+type TPt = readonly [number, number];
+type TCurve = readonly [TPt, TPt, TPt, TPt];
+// The upper globe's right side from pole to neck, as [distance from the axis, y], drawn t inside the glass.
+const profile = (t: number): readonly [TCurve, TCurve, TCurve] => [
+  [
+    [0, 16 + t],
+    [37.5 - 0.55 * t, 16 + t],
+    [R - t, 46.5 + 0.45 * t],
+    [R - t, UP_Y],
+  ],
+  [
+    [R - t, UP_Y],
+    [R - t, 121 - 0.45 * t],
+    [38 - 0.5 * t, 131 - 0.8 * t],
+    [15 - 0.6 * t, 143 - 0.7 * t],
+  ],
+  [
+    [15 - 0.6 * t, 143 - 0.7 * t],
+    [8 - 0.5 * t, 147 - 0.5 * t],
+    [4.6 - 0.4 * t, 150],
+    [4.6 - 0.4 * t, NECK],
+  ],
+];
+// The outline, mirrored left to right and then top to bottom.
+const outline = (t: number): string => {
+  const right = profile(t);
+  const at = ([c, y]: TPt, sx: number, low: boolean): string => `${f1(CX + sx * c)} ${f1(low ? 310 - y : y)}`;
+  const down = (sx: number, low: boolean): string =>
+    right.map(([, b, c, d]) => `C${at(b, sx, low)} ${at(c, sx, low)} ${at(d, sx, low)}`).join('');
+  const up = (sx: number, low: boolean): string =>
+    Array.from(right)
+      .reverse()
+      .map(([a, b, c]) => `C${at(c, sx, low)} ${at(b, sx, low)} ${at(a, sx, low)}`)
+      .join('');
+  return `M${f1(CX)} ${f1(16 + t)}${down(1, false)}${up(1, true)}${down(-1, true)}${up(-1, false)}Z`;
 };
-const ROD: TThemed<readonly [string, string, string]> = {
-  light: ['#BFC1CE', '#FFFFFF', '#C8CAD6'],
-  dark: ['#1C2130', '#5B6582', '#222736'],
-  oled: ['#151925', '#454E66', '#191D2A'],
-};
-const GLASS: TThemed<readonly [string, string, string]> = {
-  light: [NAVY(0.02), NAVY(0.035), NAVY(0.055)],
-  dark: [WHITE(0.065), WHITE(0.02), WHITE(0.04)],
-  oled: [WHITE(0.06), WHITE(0.015), WHITE(0.035)],
-};
-const GLASS_EDGE = { light: NAVY(0.3), night: 'rgba(220,230,255,.36)' };
+const OUTER = outline(0);
+const INNER = outline(4);
 
 const bez = (a: number, b: number, c: number, d: number, t: number): number =>
   (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d;
-const sample = (xs: readonly number[], ys: readonly number[]): (readonly [number, number])[] =>
-  Array.from({ length: 201 }, (_, i) => {
-    const t = i / 200;
-    return [
-      bez(xs[0] ?? 0, xs[1] ?? 0, xs[2] ?? 0, xs[3] ?? 0, t),
-      bez(ys[0] ?? 0, ys[1] ?? 0, ys[2] ?? 0, ys[3] ?? 0, t),
-    ];
-  });
-const lerpAt = (pts: readonly (readonly [number, number])[], x: number): number => {
+const sample = ([a, b, c, d]: TCurve): TPt[] =>
+  Array.from({ length: 101 }, (_, i) => [bez(a[0], b[0], c[0], d[0], i / 100), bez(a[1], b[1], c[1], d[1], i / 100)]);
+const yAt = (pts: readonly TPt[], x: number, none: number): number => {
   for (let i = 1; i < pts.length; i++) {
     const a = pts[i - 1];
     const b = pts[i];
-    if (!a || !b) continue;
-    const lo = Math.min(a[0], b[0]);
-    const hi = Math.max(a[0], b[0]);
-    if (x >= lo && x <= hi) return hi === lo ? a[1] : a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0]);
+    if (!a || !b || a[0] === b[0]) continue;
+    if (x >= Math.min(a[0], b[0]) && x <= Math.max(a[0], b[0]))
+      return a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0]);
   }
-  return pts[pts.length - 1]?.[1] ?? 0;
+  return none;
 };
-// The pile's left flank as x and height share: a cone steepening to the point the stream lands on.
-const FLANK_X = [58, 78, 100, 110] as const;
-const FLANK_K = [0.42, 0.58, 1.06, 1.15] as const;
-// The upper bulb's right wall as (half width, y).
-const WALL = sample([44, 44, 7, 4], [42, 98, 126, 155]);
-const FLANK = sample(FLANK_X, FLANK_K);
-// One column per pixel across the glass: where the upper bulb's wall ends and how high the pile stands.
-const COLS = Array.from({ length: 88 }, (_, i) => {
-  const x = 66.5 + i;
-  const c = Math.abs(x - 110);
-  return { u: (x - 60) / 100, wall: c <= 4 ? 155 : lerpAt(WALL, c), k: lerpAt(FLANK, Math.min(x, 220 - x)) };
-});
-// Sand area in the upper bulb under a surface at ys that dips d in the middle.
-const topArea = (ys: number, d: number): number =>
-  COLS.reduce((a, c) => a + Math.max(0, c.wall - Math.max(42, ys + 4 * d * c.u * (1 - c.u))), 0);
-// Sand area of a pile p tall in the lower bulb (the mirror of the upper one about y 155).
-const pileArea = (p: number): number =>
-  COLS.reduce((a, c) => a + Math.max(0, 268 - Math.max(310 - c.wall, 270 - p * c.k)), 0);
+const [DOME, SIDE, THROAT] = profile(4);
+const ROOF = sample(DOME);
+const FLOOR = [...sample(SIDE), ...sample(THROAT)];
+// One column per pixel out from the axis: the upper globe's roof and floor there. The lower one is its mirror.
+const COLS = Array.from({ length: R - 4 }, (_, i) => ({
+  c: i + 0.5,
+  roof: yAt(ROOF, i + 0.5, UP_Y),
+  floor: yAt(FLOOR, i + 0.5, i < 8 ? NECK : UP_Y),
+}));
+// The sand left opens in a funnel over the neck; the sand fallen stands in a cone with a rounded tip.
+const funnel = (c: number, y: number, dip: number): number => y + dip * Math.max(0, 1 - c / 40) ** 2;
+const cone = (c: number, tip: number): number => tip + 0.52 * (Math.sqrt(c * c + 49) - 7);
+const topArea = (y: number, dip: number): number =>
+  COLS.reduce((n, k) => n + Math.max(0, k.floor - Math.max(k.roof, funnel(k.c, y, dip))), 0);
+const pileArea = (tip: number): number =>
+  COLS.reduce((n, k) => n + Math.max(0, 310 - k.roof - Math.max(310 - k.floor, cone(k.c, tip))), 0);
+// The value between lo and hi at which a falling function comes down to target.
 const solve = (f: (v: number) => number, target: number, lo: number, hi: number): number => {
   let a = lo;
   let b = hi;
   for (let i = 0; i < 24; i++) {
     const mid = (a + b) / 2;
-    if (f(mid) < target) a = mid;
+    if (f(mid) > target) a = mid;
     else b = mid;
   }
   return (a + b) / 2;
 };
-// A full bulb lies flat; once sand runs, a funnel opens over the neck and deepens as the bulb empties.
-const dipOf = (ft: number): number => (ft >= 1 ? 0 : ft > 0.02 ? Math.min(16, 6 + 14 * (1 - ft)) : 0);
-const TOP_FULL = topArea(50, 0);
-const PILE_MAX = 96;
-const PILE_FULL = pileArea(PILE_MAX);
-// Grains settling where the stream lands: [dx, dy above the point, radius].
-const SETTLE = [
-  [-4.5, 2.5, 0.9],
-  [3.8, 1.6, 0.8],
-  [-1.2, 4.6, 0.7],
+const FULL_Y = 56;
+const FULL = topArea(FULL_Y, 0);
+// The funnel deepens as the globe empties and flattens again over the last grains in the throat.
+const dipOf = (ft: number): number => (ft >= 1 ? 0 : Math.min(20, 7 + 18 * (1 - ft)) * Math.min(1, ft * 8));
+// A surface drawn across the glass, from the left wall to the right.
+const surface = (f: (c: number) => number): string =>
+  Array.from({ length: 47 }, (_, i) => (i - 23) * 3)
+    .map((dx, i) => `${i ? 'L' : 'M'}${CX + dx} ${f1(f(Math.abs(dx)))}`)
+    .join('');
+
+const halton = (i: number, b: number): number => {
+  let f = 1;
+  let r = 0;
+  for (let n = i; n > 0; n = Math.floor(n / b)) {
+    f /= b;
+    r += f * (n % b);
+  }
+  return r;
+};
+// Loose grains, scattered evenly but never in rows.
+const grains = (from: number, n: number, r: number): string =>
+  Array.from({ length: n }, (_, i) => {
+    const x = CX - R + 2 * R * halton(from + i, 2);
+    const y = 20 + 270 * halton(from + i, 3);
+    return `M${f1(x)} ${f1(y)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+  }).join('');
+const DARK_GRAINS = grains(1, 110, 0.6);
+const LIGHT_GRAINS = grains(111, 90, 0.5);
+// Grains bouncing off the tip where the stream lands: [dx, dy above the tip, radius].
+const SPRAY = [
+  [-6, 3, 0.9],
+  [5, 2, 0.8],
+  [-2, 7, 0.7],
+  [8, 6, 0.6],
 ] as const;
+
+interface IGlass {
+  body: string;
+  rim: string;
+  edge: string;
+  shine: number;
+  round: string;
+  table: string;
+  glow: number;
+}
+const GLASS: TThemed<IGlass> = {
+  light: {
+    body: NAVY(0.03),
+    rim: NAVY(0.16),
+    edge: NAVY(0.34),
+    shine: 0.95,
+    round: NAVY(0.24),
+    table: NAVY(0.2),
+    glow: 0.16,
+  },
+  dark: {
+    body: WHITE(0.03),
+    rim: 'rgba(200,216,255,.2)',
+    edge: 'rgba(220,230,255,.42)',
+    shine: 0.5,
+    round: BLACK(0.42),
+    table: BLACK(0.6),
+    glow: 0.34,
+  },
+  oled: {
+    body: WHITE(0.02),
+    rim: 'rgba(200,216,255,.17)',
+    edge: 'rgba(220,230,255,.38)',
+    shine: 0.46,
+    round: BLACK(0.46),
+    table: BLACK(0),
+    glow: 0.3,
+  },
+};
 
 const mix = (c: string, pct: number, base: string): string => `color-mix(in srgb, ${c} ${pct}%, ${base})`;
 
-// Sand falls from top to bottom as the session runs; a fine stream moves while awake.
+// Each figure drops out of the line like the sand, and the next one falls into its place.
+const fall: TPlay = (now, old) => {
+  const o = { duration: 520, easing: EASE_OUT };
+  now.animate(
+    [
+      { transform: 'translateY(-45%)', opacity: 0 },
+      { transform: 'translateY(0)', opacity: 1 },
+    ],
+    o,
+  );
+  old.animate(
+    [
+      { transform: 'translateY(0)', opacity: 1 },
+      { transform: 'translateY(55%)', opacity: 0 },
+    ],
+    o,
+  );
+};
+
+// The sand is light: it runs from one globe to the other, and its glow goes down with it to the table.
 export default function Hourglass({ m }: IDrawProps) {
-  const id = useId().replace(/[^a-zA-Z0-9_-]/gu, '');
+  const id = `af-hg${useId().replace(/[^a-zA-Z0-9_-]/gu, '')}`;
   const { theme, night } = m;
+  const g = GLASS[theme];
   const ft = m.indef ? 1 : m.ringFrac;
   const hi = m.heat(ft);
   const dip = dipOf(ft);
-  // Levels are solved by area, so the sand shown in each bulb is the share of time it stands for.
-  const topY = ft >= 1 ? 50 : solve((v) => -topArea(v, dip), -ft * TOP_FULL, 42, 155);
-  const edge = `M60 ${f1(topY)} Q110 ${f1(topY + dip * 2)} 160 ${f1(topY)}`;
-  const pile = ft <= 0 ? PILE_MAX : solve(pileArea, (1 - ft) * PILE_FULL, 0, PILE_MAX);
-  const y = (k: number) => f1(270 - pile * k);
-  const [x0, x1, x2, x3] = FLANK_X;
-  const [k0, k1, k2, k3] = FLANK_K;
-  const peak = 270 - pile * k3;
-  const flank = `M${x0} ${y(k0)} C${x1} ${y(k1)} ${x2} ${y(k2)} ${x3} ${y(k3)} C${220 - x2} ${y(k2)} ${220 - x1} ${y(k1)} ${220 - x0} ${y(k0)}`;
-  const bottom = `M${x0} 270 V${y(k0)}${flank.slice(flank.indexOf(' C'))} V270 Z`;
-  const flowing = m.awake && !m.indef && ft > 0.01 && ft < 0.999;
-  const cap = CAP[theme];
-  const rod = ROD[theme];
-  const glass = GLASS[theme];
-  const sheen = (a: number): string => WHITE(night ? a : Math.min(1, a * 3.2));
-  const shade = night ? BLACK(0.32) : NAVY(0.12);
+  // Levels are solved by area, so the sand shown in each globe is the share of time it stands for.
+  const topY = ft >= 1 ? FULL_Y : solve((v) => topArea(v, dip), ft * FULL, 20, NECK);
+  const tip = solve(pileArea, (1 - ft) * FULL, NECK, 300);
+  const topEdge = surface((c) => funnel(c, topY, dip));
+  const pileEdge = surface((c) => cone(c, tip));
+  const above = ft > 0.004;
+  const below = ft < 0.996;
+  const flowing = m.awake && !m.indef && above && below;
+  const crest = mix(hi, night ? 45 : 60, '#FFFFFF');
+  const sand = [
+    { on: above, edge: topEdge, foot: NECK },
+    { on: below, edge: pileEdge, foot: FOOT },
+  ];
+  const glows = [
+    { cy: UP_Y + 14, o: g.glow * ft },
+    { cy: LOW_Y + 26, o: g.glow * (1 - ft) },
+  ];
   // The end line breaks only between its phrases, never inside a time.
   const phrases = m.endLine.split(' · ');
-  const ids = {
-    top: `af-hg-t${id}`,
-    bot: `af-hg-b${id}`,
-    sand: `af-hg-s${id}`,
-    grain: `af-hg-n${id}`,
-    glass: `af-hg-l${id}`,
-    cap: `af-hg-c${id}`,
-    brush: `af-hg-r${id}`,
-    rod: `af-hg-o${id}`,
-    foot: `af-hg-f${id}`,
-  };
-  const capAt = (top: number) => (
-    <>
-      <rect x="38" y={top} width="144" height="16" rx="5" fill={`url(#${ids.cap})`} />
-      <rect className={D} x="38" y={top} width="144" height="16" rx="5" fill={`url(#${ids.brush})`} />
-      <rect x="41" y={top + 0.5} width="138" height="1" rx=".5" fill={sheen(0.3)} />
-      <rect x="41" y={top + 14.5} width="138" height="1" rx=".5" fill={shade} />
-    </>
-  );
   return (
     <>
       <Svg>
         <defs>
-          <clipPath id={ids.top}>
-            <path d={TOP_CLIP} />
+          <clipPath id={`${id}c`}>
+            <path d={INNER} />
           </clipPath>
-          <clipPath id={ids.bot}>
-            <path d={BOTTOM_CLIP} />
-          </clipPath>
-          <linearGradient id={ids.sand} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" style={{ stopColor: mix(hi, 72, '#FFFFFF') }} />
-            <stop offset=".35" style={{ stopColor: hi }} />
-            <stop offset="1" style={{ stopColor: mix(hi, 70, '#000000') }} />
+          <radialGradient id={`${id}g`}>
+            <stop offset="0" style={{ stopColor: hi }} />
+            <stop offset=".5" style={{ stopColor: hi, stopOpacity: 0.36 }} />
+            <stop offset="1" style={{ stopColor: hi, stopOpacity: 0 }} />
+          </radialGradient>
+          <radialGradient id={`${id}t`}>
+            <stop offset="0" style={{ stopColor: g.table }} />
+            <stop offset="1" style={{ stopColor: g.table, stopOpacity: 0 }} />
+          </radialGradient>
+          <linearGradient id={`${id}s`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" style={{ stopColor: mix(hi, 74, '#FFFFFF') }} />
+            <stop offset=".3" style={{ stopColor: hi }} />
+            <stop offset="1" style={{ stopColor: mix(hi, night ? 58 : 76, '#000000') }} />
           </linearGradient>
-          <pattern id={ids.grain} width="5" height="5" patternUnits="userSpaceOnUse">
-            <circle cx="1" cy="1.2" r=".55" fill={BLACK(0.3)} />
-            <circle cx="3.6" cy="3.4" r=".5" fill={WHITE(0.22)} />
-            <circle cx="1.8" cy="4.2" r=".35" fill={BLACK(0.22)} />
-          </pattern>
-          <linearGradient id={ids.glass} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" style={{ stopColor: glass[0] }} />
-            <stop offset=".55" style={{ stopColor: glass[1] }} />
-            <stop offset="1" style={{ stopColor: glass[2] }} />
+          <linearGradient id={`${id}r`} gradientUnits="userSpaceOnUse" x1={CX - R} y1="0" x2={CX + R} y2="0">
+            <stop offset="0" style={{ stopColor: g.round }} />
+            <stop offset=".34" style={{ stopColor: g.round, stopOpacity: 0 }} />
+            <stop offset=".58" style={{ stopColor: g.round, stopOpacity: 0 }} />
+            <stop offset="1" style={{ stopColor: g.round }} />
           </linearGradient>
-          <linearGradient id={ids.cap} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" style={{ stopColor: cap[0] }} />
-            <stop offset=".5" style={{ stopColor: cap[1] }} />
-            <stop offset="1" style={{ stopColor: cap[2] }} />
-          </linearGradient>
-          <linearGradient id={ids.brush} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" style={{ stopColor: WHITE(0) }} />
-            <stop offset=".3" style={{ stopColor: WHITE(night ? 0.1 : 0.5) }} />
-            <stop offset=".5" style={{ stopColor: WHITE(0) }} />
-            <stop offset=".75" style={{ stopColor: WHITE(night ? 0.07 : 0.35) }} />
-            <stop offset="1" style={{ stopColor: WHITE(0) }} />
-          </linearGradient>
-          <linearGradient id={ids.rod} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" style={{ stopColor: rod[0] }} />
-            <stop offset=".35" style={{ stopColor: rod[1] }} />
-            <stop offset="1" style={{ stopColor: rod[2] }} />
-          </linearGradient>
-          <radialGradient id={ids.foot} cx="50%" cy="50%" r="50%">
-            <stop offset="0" style={{ stopColor: night ? BLACK(0.5) : NAVY(0.16) }} />
-            <stop offset="1" style={{ stopColor: night ? BLACK(0) : NAVY(0) }} />
+          <radialGradient id={`${id}e`}>
+            <stop offset=".74" style={{ stopColor: g.rim, stopOpacity: 0 }} />
+            <stop offset=".93" style={{ stopColor: g.rim, stopOpacity: 0.45 }} />
+            <stop offset="1" style={{ stopColor: g.rim }} />
           </radialGradient>
         </defs>
-        <ellipse className={D} cx="110" cy="290" rx="76" ry="4.5" fill={`url(#${ids.foot})`} />
-        <rect x="46" y="38" width="6" height="234" rx="3" fill={`url(#${ids.rod})`} />
-        <rect x="168" y="38" width="6" height="234" rx="3" fill={`url(#${ids.rod})`} />
-        <path d={BULB} fill={`url(#${ids.glass})`} />
-        <g clipPath={`url(#${ids.top})`}>
-          {ft > 0.01 && (
-            <>
-              <path d={`${edge} V160 H60 Z`} fill={`url(#${ids.sand})`} />
-              <path className={D} d={`${edge} V160 H60 Z`} fill={`url(#${ids.grain})`} />
-              <path d={edge} fill="none" strokeWidth="1.2" style={{ stroke: mix(hi, 55, '#FFFFFF') }} />
-            </>
-          )}
-        </g>
-        <g clipPath={`url(#${ids.bot})`}>
-          {pile > 1 && (
-            <>
-              <path d={bottom} fill={`url(#${ids.sand})`} />
-              <path className={D} d={bottom} fill={`url(#${ids.grain})`} />
-              <path d={flank} fill="none" strokeWidth="1" opacity=".8" style={{ stroke: mix(hi, 55, '#FFFFFF') }} />
-            </>
-          )}
-        </g>
-        {flowing && (
-          <>
-            <line x1="110" y1="153" x2="110" y2={f1(peak + 1)} strokeWidth="1.1" opacity=".55" style={{ stroke: hi }} />
-            <line
-              className="afx-stream"
-              x1="110"
-              y1="153"
-              x2="110"
-              y2={f1(peak + 1)}
-              strokeWidth="1.9"
-              strokeDasharray="1.6 4.4"
-              style={{ stroke: mix(hi, 72, '#FFFFFF') }}
-            />
-            <line
-              className={`afx-stream ${D}`}
-              x1="110.7"
-              y1="153"
-              x2="110.7"
-              y2={f1(peak)}
-              strokeWidth="1.3"
-              strokeDasharray="1 11"
-              opacity=".8"
-              style={{ stroke: hi }}
-            />
-            {SETTLE.map(([dx, dy, r], i) => (
-              <circle
-                key={dx}
-                className={`afx-twinkle ${D}`}
-                data-delay={(i * 0.7).toFixed(1)}
-                cx={f1(110 + dx)}
-                cy={f1(peak - dy)}
-                r={r}
-                opacity=".7"
-                style={{ fill: mix(hi, 72, '#FFFFFF') }}
-              />
-            ))}
-          </>
-        )}
-        <path d={BULB} fill="none" strokeWidth="5" strokeLinejoin="round" style={{ stroke: glass[2] }} />
-        <path
-          d={BULB}
-          fill="none"
-          strokeWidth="1.5"
-          strokeLinejoin="round"
-          style={{ stroke: night ? GLASS_EDGE.night : GLASS_EDGE.light }}
-        />
+        {glows.map(({ cy, o }) => (
+          <circle key={cy} cx={CX} cy={cy} r="108" fill={`url(#${id}g)`} opacity={o.toFixed(3)} />
+        ))}
+        <ellipse cx={CX} cy={FOOT + 1} rx="74" ry="7" fill={`url(#${id}t)`} />
         <ellipse
-          cx="110"
-          cy="155"
-          rx="5.5"
-          ry="1.6"
-          fill="none"
-          strokeWidth="1"
-          style={{ stroke: night ? GLASS_EDGE.night : GLASS_EDGE.light }}
+          cx={CX}
+          cy={FOOT + 2}
+          rx="92"
+          ry="11"
+          fill={`url(#${id}g)`}
+          opacity={((night ? 0.12 : 0.08) + (night ? 0.6 : 0.36) * (1 - ft)).toFixed(3)}
         />
-        <path d="M74 52 C76 92 96 118 104 140" fill="none" strokeWidth="3" strokeLinecap="round" stroke={sheen(0.28)} />
+        <path d={OUTER} style={{ fill: g.body }} />
+        <g clipPath={`url(#${id}c)`}>
+          {sand.map(
+            ({ on, edge, foot }) =>
+              on && (
+                <g key={foot}>
+                  <path d={`${edge}V${foot}H${CX - 69}Z`} fill={`url(#${id}s)`} />
+                  <path d={`${edge}V${foot}H${CX - 69}Z`} fill={`url(#${id}r)`} />
+                  <clipPath id={`${id}${foot}`}>
+                    <path d={`${edge}V${foot}H${CX - 69}Z`} />
+                  </clipPath>
+                  <g className={D} clipPath={`url(#${id}${foot})`}>
+                    <path d={DARK_GRAINS} fill={BLACK(0.3)} />
+                    <path d={LIGHT_GRAINS} fill={WHITE(0.5)} />
+                  </g>
+                  <path d={edge} fill="none" strokeWidth="1.6" strokeLinejoin="round" style={{ stroke: crest }} />
+                </g>
+              ),
+          )}
+          {flowing && (
+            <>
+              <path
+                d={`M${CX} ${NECK - 4}V${f1(tip + 1)}`}
+                strokeWidth="5"
+                strokeLinecap="round"
+                opacity=".22"
+                style={{ stroke: hi }}
+              />
+              <path d={`M${CX} ${NECK - 4}V${f1(tip + 1)}`} strokeWidth="1.4" opacity=".7" style={{ stroke: hi }} />
+              <path
+                className="afx-stream"
+                d={`M${CX} ${NECK - 4}V${f1(tip + 1)}`}
+                strokeWidth="2.2"
+                strokeDasharray="1.8 4.2"
+                style={{ stroke: crest }}
+              />
+              <g className={D}>
+                {SPRAY.map(([dx, dy, r], i) => (
+                  <circle
+                    key={dx}
+                    className="afx-twinkle"
+                    data-delay={(i * 0.6).toFixed(1)}
+                    cx={CX + dx}
+                    cy={f1(tip - dy)}
+                    r={r}
+                    style={{ fill: crest }}
+                  />
+                ))}
+              </g>
+            </>
+          )}
+        </g>
+        <circle cx={CX} cy={UP_Y} r={R} fill={`url(#${id}e)`} />
+        <circle cx={CX} cy={LOW_Y} r={R} fill={`url(#${id}e)`} />
+        <path d={OUTER} fill="none" strokeWidth="1.5" style={{ stroke: g.edge }} />
         <path
-          className={D}
-          d="M81 50 C83 84 98 110 105 127"
-          fill="none"
-          strokeWidth="1"
-          strokeLinecap="round"
-          stroke={sheen(0.14)}
-        />
-        <path
-          className={D}
-          d="M146 60 C145 80 136 100 126 116"
-          fill="none"
-          strokeWidth="1.2"
-          strokeLinecap="round"
-          stroke={sheen(0.1)}
-        />
-        <path
-          d="M76 258 C78 226 92 196 102 176"
+          d={`M${CX - 7} ${NECK - 1.5}Q${CX} ${NECK + 1.5} ${CX + 7} ${NECK - 1.5}`}
           fill="none"
           strokeWidth="3"
           strokeLinecap="round"
-          stroke={sheen(0.16)}
+          style={{ stroke: g.edge }}
         />
-        <rect x="64" y="42" width="92" height="2" rx="1" fill={shade} />
-        <rect x="64" y="266" width="92" height="2" rx="1" fill={shade} />
-        {capAt(26)}
-        {capAt(268)}
+        <g fill="none" strokeLinecap="round" stroke="#FFFFFF">
+          <path d={arc(57, 286, 326, CX, UP_Y)} strokeWidth="5" opacity={g.shine} />
+          <path d={arc(57, 333, 338, CX, UP_Y)} strokeWidth="5" opacity={g.shine * 0.8} />
+          <path d={arc(58, 284, 312, CX, LOW_Y)} strokeWidth="4" opacity={g.shine * 0.7} />
+          <g className={D}>
+            <path d={arc(61, 98, 140, CX, UP_Y)} strokeWidth="1.6" opacity={g.shine * 0.55} />
+            <path d={arc(61, 92, 146, CX, LOW_Y)} strokeWidth="1.6" opacity={g.shine * 0.55} />
+          </g>
+        </g>
       </Svg>
       <div
         style={{
           position: 'absolute',
-          left: 196,
+          left: 182,
           top: 0,
-          width: 158,
+          width: 174,
           height: 310,
           display: 'flex',
           flexDirection: 'column',
+          alignItems: 'flex-start',
           justifyContent: 'center',
-          gap: 6,
+          gap: 8,
         }}
       >
-        <Kicker m={m} />
-        <span style={{ ...big(fit(m, m.long ? 40 : 52, 34)), whiteSpace: 'nowrap' }}>{m.digits}</span>
+        <Status m={m} style={{ justifyContent: 'flex-start' }} />
+        <Reading
+          m={m}
+          play={fall}
+          style={{
+            fontFamily: DISPLAY,
+            fontStretch: '75%',
+            fontSize: fitSize(m.digits, 76, 170, 0.5),
+            fontWeight: 600,
+            letterSpacing: '-0.02em',
+          }}
+        />
         <span className={L} style={{ fontSize: lmin(14), color: m.t.ink2 }}>
           {phrases.map((p, i) => (
             <Fragment key={p}>
@@ -308,8 +367,8 @@ export default function Hourglass({ m }: IDrawProps) {
           ))}
         </span>
         {!m.indef && (
-          <span className={L} style={{ marginTop: 8, fontFamily: MONO, fontSize: lmin(12), color: m.heatT(ft) }}>
-            {m.pctLabel} sand left
+          <span className={L} style={{ fontFamily: MONO, fontSize: lmin(12), color: m.heatT(ft) }}>
+            {m.pctLabel}
           </span>
         )}
       </div>

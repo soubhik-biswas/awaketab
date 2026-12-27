@@ -34,6 +34,7 @@ const CASELESS: ReadonlySet<TFaceId> = new Set<TFaceId>([
   'tape',
   'timeline',
   'aurora',
+  'moon',
   'glass',
   'neon',
   'eclipse',
@@ -43,6 +44,17 @@ const CASELESS: ReadonlySet<TFaceId> = new Set<TFaceId>([
   'blob',
   'hud',
   'constellation',
+  'gauge',
+  'radar',
+  'slot',
+  'dotmatrix',
+  'pricedrop',
+  'stepper',
+  'abacus',
+  'scoreboard',
+  'calendar',
+  'elevator',
+  'retype',
 ]);
 
 // One glyph per state, so the status reads by shape as well as by colour and words.

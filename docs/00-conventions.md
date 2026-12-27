@@ -310,7 +310,7 @@ Common fields from the browser: `ts`, `path` (no query string), `locale`, `sourc
 
 | Budget | Value |
 |---|---|
-| Site JS and CSS (gz) | Not set yet for the Next.js site, and nothing measures it: `pnpm size` covers the two packages only (`@awaketab/wake`: core entry ≤ 3.4 KB, the video clips entry ≤ 2.2 KB, the IIFE ≤ 5.8 KB, each adapter ≤ 400 B; `@awaketab/core` ≤ 7 KB) |
+| Site JS and CSS (gz) | Not set yet for the Next.js site, and nothing measures it: `pnpm size` covers the two packages only (`@awaketab/wake`: core entry ≤ 3.4 KB, the video clips entry ≤ 2.2 KB, the IIFE ≤ 5.8 KB, each adapter ≤ 400 B; `@awaketab/core` ≤ 7.25 KB, raised from 7 KB when the face ids grew from 46 to 75) |
 | Third-party requests on tool pages | 0 |
 | LCP (lab, mobile emulation) | ≤ 1.2 s; field p75 ≤ 2.0 s |
 | INP field p75 | ≤ 100 ms |
@@ -367,9 +367,9 @@ Spec: `docs/plan/glance/AGENT_PROMPT.md` §6.
 
 | Identifier | Decision |
 |---|---|
-| Face ids | `FACE_IDS` in `packages/core/src/types.ts` and `apps/site/components/face/model.ts` (the same 46, gallery order): `ring` · `bold` · `horizon` · `tide` · `flip` · `rolling` · `analog` · `luxe` · `rings` · `words` · `nixie` · `lcd` · `dive` · `chrono` · `gauge` · `type` · `bars` · `timeline` · `pilot` · `dual` · `radar` · `dots` · `hourglass` · `battery` · `stack` · `board` · `orbit` · `disc` · `clocks` · `wordgrid` · `tape` · `moon` · `aurora` · `glass` · `neon` · `liquid` · `eclipse` · `skeleton` · `bauhaus` · `poster` · `eink` · `waveform` · `blob` · `hud` · `constellation` · `halo`; default `ring` |
+| Face ids | `FACE_IDS` in `packages/core/src/types.ts` and `apps/site/components/face/model.ts` (the same 75, gallery order): `ring` · `bold` · `horizon` · `tide` · `flip` · `rolling` · `analog` · `luxe` · `rings` · `words` · `nixie` · `lcd` · `dive` · `chrono` · `gauge` · `type` · `bars` · `timeline` · `pilot` · `dual` · `radar` · `dots` · `hourglass` · `battery` · `stack` · `board` · `orbit` · `disc` · `clocks` · `wordgrid` · `tape` · `moon` · `aurora` · `glass` · `neon` · `liquid` · `eclipse` · `skeleton` · `bauhaus` · `poster` · `eink` · `waveform` · `blob` · `hud` · `constellation` · `halo` · `countup` · `slot` · `digitroll` · `scramble` · `blur` · `push` · `pop` · `retype` · `stagger` · `dotmatrix` · `progress` · `stopwatch` · `pricedrop` · `delta` · `barlabels` · `sparkline` · `bigcount` · `stepper` · `like` · `badge` · `rating` · `dice` · `abacus` · `tally` · `scoreboard` · `calendar` · `elevator` · `dial` · `particles`; default `ring` |
 | Old ids | `led`, `pulse`, `terminal`. `migrateFace` (core storage) and `toFaceId` / `RETIRED_FACES` (site) read `led` → `lcd`, `terminal` → `lcd`, `pulse` → `waveform`, `matrix` → `lcd`, `word` → `words`, unknown → `ring` |
-| Collections | `FACE_COLLECTIONS`: `featured` (18), `digital` (15), `analog` (14), `ambient` (17), `all` (46); `FACES[i].kind` and `FACES[i].featured` |
+| Collections | `FACE_COLLECTIONS`: `featured` (18), `motion` (35, the faces built around how a figure changes; it overlaps the kinds), `digital` (33), `analog` (17), `ambient` (25), `all` (75); `FACES[i].kind` and `FACES[i].featured` |
 | Face API | `<Face face theme state remain total nowSec size lamp? bare? framed? indef? motion? lblTop? lblEnd? fmt? className?>`; `FACES`, `FACE_IDS`, `FACE_COLLECTIONS`, `faceName`, `faceKind`, `loadFace`, `preloadFaces`, `isFaceId`, `toFaceId`, `FaceGrid` |
 | Root markup | `.af[role="timer"][aria-label]` > `.af-a[aria-hidden]` (the 360 × 315 artboard plus caption, `transform: scale(size / 360)`); the box is `size × round(size × 0.875)` when bare, square with the caption or `framed`; classes `af-live`, `af-still`, `af-compact` (size < 200: `.af-l` text hidden), `af-thumb` (size ≤ 64: `.af-d` detail hidden) |
 | Colour | The face file's palette per theme (`FACE_PALETTE`), not page tokens; `--fl` (lamp or Face studio accent) and `--fa` (state colour) on the root |

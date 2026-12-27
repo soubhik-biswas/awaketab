@@ -1,6 +1,8 @@
+import { type CSSProperties, useId } from 'react';
 import { BLACK, NAVY, SNOW, type TThemed, WHITE } from '../art';
 import { alpha, arc, f1, P, ticks } from '../geometry';
-import { D, DialLabel, hand, type IDrawProps, L, lmin, MONO, Svg, windowAt } from '../kit';
+import { D, DialLabel, DISPLAY, EndLine, hand, type IDrawProps, Kicker, L, MONO, Svg, windowAt } from '../kit';
+import { Lamp, snug } from './analog-dial';
 
 // The ceramic insert stays dark in every theme, like the real object, glazed by light from the top left.
 const INSERT: TThemed<string> = {
@@ -17,19 +19,27 @@ const STEEL_RING: TThemed<string> = {
   oled: 'conic-gradient(from 0deg, #3A404C, #262B35 135deg, #3A404C 270deg, #5A616E 315deg, #3A404C)',
 };
 const GLAZE = `linear-gradient(135deg, ${WHITE(0.12)} 0%, ${WHITE(0)} 38%, ${BLACK(0)} 62%, ${BLACK(0.24)} 100%)`;
-// A sunburst dial throws two soft wedges of light; OLED keeps the dial black.
+// Sea water: lit near the surface and dark toward the bottom of the dial. OLED keeps the dial black.
 const DIAL: TThemed<{ background: string; boxShadow: string }> = {
   light: {
-    background: `conic-gradient(from 0deg, transparent 0 10deg, ${NAVY(0.035)} 45deg, transparent 80deg 190deg, ${NAVY(0.03)} 225deg, transparent 260deg)`,
-    boxShadow: `inset 2px 3px 7px ${NAVY(0.16)}, inset -1px -1px 0 #FFFFFF`,
+    background: 'linear-gradient(180deg, #FFFFFF 0%, #EAF1F6 48%, #CBDAE6 100%)',
+    boxShadow: `inset 2px 4px 10px ${NAVY(0.24)}, inset -1px -1px 0 #FFFFFF`,
   },
   dark: {
-    background: `conic-gradient(from 0deg, ${WHITE(0.02)}, transparent 45deg 100deg, ${WHITE(0.035)} 135deg, transparent 170deg 280deg, ${WHITE(0.045)} 315deg, ${WHITE(0.02)})`,
-    boxShadow: `inset 2px 3px 7px ${BLACK(0.55)}, inset -1px -1px 0 ${WHITE(0.05)}`,
+    background:
+      'radial-gradient(90% 60% at 50% 0%, #1D5C7C 0%, transparent 100%), linear-gradient(180deg, #0F3550 0%, #071B2C 52%, #02060C 100%)',
+    boxShadow: `inset 3px 5px 12px ${BLACK(0.7)}, inset -1px -1px 0 ${WHITE(0.07)}`,
   },
-  oled: { background: 'transparent', boxShadow: `inset 2px 3px 7px ${BLACK(0.8)}` },
+  oled: { background: '#000000', boxShadow: 'inset 0 0 0 1px #10151E' },
 };
-const LUME: TThemed<string> = { light: '#F5F2E6', dark: '#E4F3E8', oled: '#CDEFD8' };
+const WAVE: TThemed<string> = { light: NAVY(0.09), dark: WHITE(0.075), oled: WHITE(0.05) };
+const WAVES = Array.from(
+  { length: 24 },
+  (_, i) => `M${i % 2 ? 54 : 63} ${44 + i * 10}q9 -7 18 0${'t18 0'.repeat(13)}`,
+).join('');
+// The lume at rest: pale and flat. It takes the lamp's light only while the screen is held.
+const LUME: TThemed<string> = { light: '#F5F2E6', dark: '#A9B3B4', oled: '#8D9698' };
+const LUME_BASE: TThemed<string> = { light: '#FFFFFF', dark: '#F2FFF8', oled: '#E2F5EA' };
 const SURROUND: TThemed<string> = { light: '#1A1F2E', dark: '#BAC1CD', oled: '#8E96A4' };
 // Faceted hands: the left facet takes the light, the right one falls into shade.
 const FACET: TThemed<readonly [string, string]> = {
@@ -65,7 +75,7 @@ const NUMS = [10, 20, 30, 40, 50];
 
 const dot = (deg: number): string => {
   const [x, y] = P(99.5, deg);
-  return `M${f1(x - 5.5)} ${f1(y)}a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0Z`;
+  return `M${f1(x - 6.3)} ${f1(y)}a6.3 6.3 0 1 0 12.6 0a6.3 6.3 0 1 0 -12.6 0Z`;
 };
 const bar = (deg: number): string => {
   const q = ((deg - 90) * Math.PI) / 180;
@@ -77,19 +87,30 @@ const bar = (deg: number): string => {
 };
 // Lume plots: a triangle at 12, batons at 3, 6 and 9, round plots for the other hours.
 const PLOTS =
-  'M169.5 50H190.5L180 70Z' +
+  'M167.5 49H192.5L180 73Z' +
   Array.from({ length: 11 }, (_, i) => (i + 1) * 30)
     .map((deg) => (deg % 90 === 0 ? bar(deg) : dot(deg)))
     .join('');
 
 const SWORD_H = 'polygon(50% 0, 100% 13%, 100% 100%, 0 100%, 0 13%)';
 const SWORD_M = 'polygon(50% 0, 100% 7%, 100% 100%, 0 100%, 0 7%)';
+const PLATE_W = 156;
+// A line's length in ems: figures and marks are narrow, capitals wider, and CJK characters a full em.
+const em = (c: string): number => {
+  if (/[\s\p{P}]/u.test(c)) return 0.3;
+  if (/\d/u.test(c)) return 0.6;
+  return /[\p{sc=Han}\p{sc=Hira}\p{sc=Kana}]/u.test(c) ? 1 : 0.68;
+};
+const ems = (text: string): number => Array.from(text).reduce((n, c) => n + em(c), 0);
 const LATIN = /^[\p{Script=Latin}\p{N}\p{P}\p{Zs}]*$/u;
 
-// A dive watch: the bezel arc is the minutes left, the lumed hands keep real time.
+// A dive watch whose lume glows only while the screen is held; the bezel arc is the minutes left.
 export default function Dive({ m }: IDrawProps) {
   const { t, accent, theme } = m;
-  const lume = LUME[theme];
+  const id = `af-dv${useId().replace(/[^a-zA-Z0-9_-]/gu, '')}`;
+  const charge = m.night ? 46 : 30;
+  const lume = m.awake ? `color-mix(in srgb, ${accent} ${charge}%, ${LUME_BASE[theme]})` : LUME[theme];
+  const glow = m.night && m.awake;
   const [hi, lo] = FACET[theme];
   const [crownHi, crownLo] = CROWN[theme];
   const pill = PILL[theme];
@@ -97,11 +118,16 @@ export default function Dive({ m }: IDrawProps) {
   const onArc = (deg: number): boolean => m.night && deg < mins * 6;
   const arcInk = m.night ? `color-mix(in srgb, ${accent} 84%, #0A0B10)` : accent;
   const facet = `linear-gradient(90deg, ${hi} 0 50%, ${lo} 50%)`;
-  const word = m.indef && m.awake ? 'awake' : m.topWord;
-  const shout = LATIN.test(word) ? word.toUpperCase() : word;
-  const readout = m.st === 'up' ? shout.replace("'", '’') : `${m.digits} ${shout}`;
-  // Longer readouts step down so the pill stays clear of the 4 and 8 o'clock plots.
-  const readoutPx = readout.length > 15 ? 12 : readout.length > 13 ? 13 : 15;
+  const shout = LATIN.test(m.topWord) ? m.topWord.toUpperCase() : m.topWord;
+  const line =
+    m.st === 'up' ? shout.replace("'", '’') : m.indef && m.awake ? `${shout} ${m.digits}` : `${m.digits} ${shout}`;
+  // A long state word takes its own row; below 200 px the figures stand alone.
+  const split = m.st !== 'up' && ems(line) > 7.4;
+  const readout = m.st !== 'up' && (m.compact || split) ? m.digits : line;
+  const readoutPx = Math.min(m.compact ? 42 : 27, Math.floor((PLATE_W - 16) / ems(readout)));
+  const handLift: CSSProperties = {
+    filter: `${glow ? `drop-shadow(0 0 5px ${alpha(accent, 0x99)}) ` : ''}drop-shadow(1px 3px 2px ${m.night ? BLACK(0.6) : NAVY(0.3)})`,
+  };
   return (
     <>
       <div
@@ -167,6 +193,19 @@ export default function Dive({ m }: IDrawProps) {
         }}
       />
       <Svg>
+        <defs>
+          <clipPath id={id}>
+            <circle cx="180" cy="155" r="117" />
+          </clipPath>
+        </defs>
+        <path
+          className={D}
+          d={WAVES}
+          clipPath={`url(#${id})`}
+          fill="none"
+          strokeWidth="1.6"
+          style={{ stroke: WAVE[theme] }}
+        />
         <path d={arc(129.5, 0, mins * 6)} fill="none" strokeWidth="22" style={{ stroke: arcInk }} />
         <circle cx="180" cy="155" r="141.2" fill="none" strokeWidth=".8" style={{ stroke: BLACK(0.55) }} />
         <circle
@@ -194,7 +233,7 @@ export default function Dive({ m }: IDrawProps) {
           strokeLinejoin="round"
           style={{ fill: BEZEL_INK, stroke: ON_ARC }}
         />
-        {m.night && <circle cx="180" cy="22" r="5" opacity=".22" style={{ fill: lume }} />}
+        {glow && <circle cx="180" cy="22" r="6" opacity=".35" style={{ fill: lume }} />}
         <circle cx="180" cy="22" r="3.2" strokeWidth=".8" style={{ fill: lume, stroke: ON_ARC }} />
         <path className={D} d={MIN_TRACK} strokeWidth="1" opacity=".6" style={{ stroke: t.ink2 }} />
         <path d={FIVE_TRACK} strokeWidth="1.8" style={{ stroke: t.ink }} />
@@ -208,14 +247,11 @@ export default function Dive({ m }: IDrawProps) {
           opacity=".5"
           style={{ stroke: t.ink2 }}
         />
-        {m.night && (
-          <path
-            d={PLOTS}
-            strokeWidth="5"
-            strokeLinejoin="round"
-            opacity={theme === 'oled' ? 0.24 : 0.14}
-            style={{ fill: lume, stroke: lume }}
-          />
+        {glow && (
+          <g strokeLinejoin="round" style={{ fill: accent, stroke: accent }}>
+            <path className={D} d={PLOTS} strokeWidth="13" opacity=".1" />
+            <path d={PLOTS} strokeWidth="6" opacity=".26" />
+          </g>
         )}
         <path d={PLOTS} strokeWidth="1.4" strokeLinejoin="round" style={{ fill: lume, stroke: SURROUND[theme] }} />
       </Svg>
@@ -245,49 +281,35 @@ export default function Dive({ m }: IDrawProps) {
           extra={{ fontFamily: MONO, fontWeight: 600, letterSpacing: '-0.02em' }}
         />
       ))}
-      <span
-        className={L}
-        style={{
-          position: 'absolute',
-          left: 105,
-          top: 84,
-          width: 150,
-          textAlign: 'center',
-          textWrap: 'balance',
-          lineHeight: 1.15,
-          fontSize: lmin(12),
-          fontWeight: 500,
-          letterSpacing: '.01em',
-          color: t.ink2,
-        }}
-      >
-        {m.endLine}
-      </span>
-      <div className="afx-h" style={hand(64, 14, 12, m.hourDeg, m.hourDeg0, facet, { clipPath: SWORD_H })}>
-        <span
-          style={{
-            position: 'absolute',
-            left: 3,
-            top: 8,
-            width: 6,
-            height: 40,
-            background: lume,
-            clipPath: 'polygon(50% 0, 100% 14%, 100% 100%, 0 100%, 0 14%)',
-          }}
-        />
+      <div className="afx-h" style={hand(66, 14, 16, m.hourDeg, m.hourDeg0, 'none', handLift)}>
+        <span style={{ position: 'absolute', inset: 0, background: facet, clipPath: SWORD_H }}>
+          <span
+            style={{
+              position: 'absolute',
+              left: 3.5,
+              top: 9,
+              width: 9,
+              height: 42,
+              background: lume,
+              clipPath: 'polygon(50% 0, 100% 14%, 100% 100%, 0 100%, 0 14%)',
+            }}
+          />
+        </span>
       </div>
-      <div className="afx-m" style={hand(104, 16, 9, m.minDeg, m.minDeg0, facet, { clipPath: SWORD_M })}>
-        <span
-          style={{
-            position: 'absolute',
-            left: 2,
-            top: 7,
-            width: 5,
-            height: 80,
-            background: lume,
-            clipPath: 'polygon(50% 0, 100% 8%, 100% 100%, 0 100%, 0 8%)',
-          }}
-        />
+      <div className="afx-m" style={hand(105, 16, 12, m.minDeg, m.minDeg0, 'none', handLift)}>
+        <span style={{ position: 'absolute', inset: 0, background: facet, clipPath: SWORD_M }}>
+          <span
+            style={{
+              position: 'absolute',
+              left: 2.5,
+              top: 8,
+              width: 7,
+              height: 80,
+              background: lume,
+              clipPath: 'polygon(50% 0, 100% 8%, 100% 100%, 0 100%, 0 8%)',
+            }}
+          />
+        </span>
       </div>
       <div className="afx-s" style={hand(112, 28, 2, m.secDeg, m.secDeg0, accent)}>
         <span
@@ -340,25 +362,64 @@ export default function Dive({ m }: IDrawProps) {
           }}
         />
       )}
-      <span
-        className={L}
+      <div
         style={{
-          ...windowAt(180, 196, 124, 32),
-          padding: '0 7px',
-          borderRadius: 11,
+          ...windowAt(180, 177, PLATE_W, 52),
+          height: 'auto',
+          minHeight: 52,
+          padding: '5px 8px 6px',
+          flexDirection: 'column',
+          gap: 3,
+          borderRadius: 13,
           background: pill.background,
-          boxShadow: `inset 0 0 0 1px ${alpha(accent, 0x40)}, inset 0 1px 0 ${m.night ? WHITE(0.06) : '#FFFFFF'}, 0 0 0 1.5px ${pill.rim}, 0 6px 14px ${pill.drop}`,
-          fontFamily: MONO,
-          fontSize: lmin(readoutPx),
-          fontWeight: 500,
-          letterSpacing: '.04em',
-          color: accent,
-          fontVariantNumeric: 'tabular-nums',
-          zIndex: 3,
+          boxShadow: `inset 0 0 0 1px ${alpha(accent, 0x40)}, inset 0 1px 0 ${m.night ? WHITE(0.08) : '#FFFFFF'}, 0 0 0 1.5px ${pill.rim}, 0 8px 18px ${pill.drop}`,
         }}
       >
-        {readout}
-      </span>
+        <span
+          style={{
+            position: 'relative',
+            zIndex: 3,
+            fontFamily: DISPLAY,
+            fontSize: readoutPx,
+            fontWeight: 700,
+            lineHeight: 1,
+            letterSpacing: '-0.01em',
+            color: accent,
+            fontVariantNumeric: 'tabular-nums',
+          }}
+        >
+          {readout}
+        </span>
+        {!m.compact && (
+          <span
+            className={L}
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '2px 6px',
+            }}
+          >
+            <Lamp m={m} size={7} />
+            {split && <Kicker m={m} color={accent} style={snug(m)} />}
+            <EndLine
+              m={m}
+              brief
+              px={11.5}
+              style={{
+                flex: split ? '0 0 100%' : undefined,
+                maxWidth: split ? PLATE_W - 16 : PLATE_W - 30,
+                color: t.ink,
+                lineHeight: 1.1,
+                textAlign: 'center',
+                textWrap: 'balance',
+                whiteSpace: 'normal',
+              }}
+            />
+          </span>
+        )}
+      </div>
     </>
   );
 }

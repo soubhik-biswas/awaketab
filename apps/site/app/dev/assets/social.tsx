@@ -119,7 +119,7 @@ export function PromoMarquee() {
       </Headline>
       {[
         'One click and your screen stays on — for a recipe, a',
-        'slide deck or a dashboard. 46 clock faces, all free.',
+        'slide deck or a dashboard. 75 clock faces, all free.',
       ].map((l, i) => (
         <Text key={l} x={97} y={388 + i * 33} className="font-sans" style={{ fontSize: 20, color: 'var(--a-mute)' }}>
           {l}

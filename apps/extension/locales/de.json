@@ -1,6 +1,6 @@
 {
   "ext.name": "AwakeTab — Keep your screen awake",
-  "ext.description": "Bildschirm mit einem Klick anlassen. Eine ruhige Uhr zeigt die Restzeit. 46 Zifferblätter, gratis — kein Konto, kein Tracking.",
+  "ext.description": "Bildschirm mit einem Klick anlassen. Eine ruhige Uhr zeigt die Restzeit. 75 Zifferblätter, gratis — kein Konto, kein Tracking.",
   "ext.command.toggle": "Bildschirm wachhalten starten oder stoppen",
   "ext.pill.ready": "Bereit",
   "ext.pill.awake": "Wach · {minutes} Min.",

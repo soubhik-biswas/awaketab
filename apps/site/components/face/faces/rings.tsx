@@ -1,141 +1,135 @@
-import { useId } from 'react';
-import { BLACK, NAVY, WHITE } from '../art';
+import { BLACK, NAVY, onAccent } from '../art';
+import { crossFade, fitSize, Reading } from '../change';
 import { alpha, dash, f1 } from '../geometry';
-import { big, column, D, fit, type IDrawProps, Kicker, L, mono, Svg } from '../kit';
+import { D, EndLine, type IDrawProps, Kicker, L, lmin, MONO, Svg } from '../kit';
+import type { TFaceModel } from '../model';
 
-const W = 18;
-// The arcs are turned a quarter back to start at 12, so in their own space the top-left light comes from the top right.
-const GLOSS_AXIS = { x1: 318, y1: 17, x2: 42, y2: 293 } as const;
+const W = 21;
+// The rings stop at 9 o'clock; the open quarter carries the reading.
+const TURN = 0.75;
 
 interface IBand {
+  m: TFaceModel;
   r: number;
   f: number;
   color: string;
-  op: number;
-  night: boolean;
-  shade: string;
-  gloss: string;
 }
 
-function Band({ r, f, color, op, night, shade, gloss }: IBand) {
-  const on = f > 0;
+function Band({ m, r, f, color }: IBand) {
+  const c = 2 * Math.PI * r;
   const top = 155 - r;
+  const on = f > 0;
+  const ring = { cx: 180, cy: 155, r, fill: 'none', strokeWidth: W, strokeLinecap: 'round' } as const;
   return (
     <>
-      <circle cx="180" cy="155" r={r} fill="none" strokeWidth={W} style={{ stroke: alpha(color, 0x26) }} />
-      <circle className={D} cx="180" cy="155" r={r} fill="none" strokeWidth={W} stroke={`url(#${shade})`} />
-      <g
-        className={`af-tr ${D}`}
-        opacity={on && f < 1 ? 1 : 0}
-        style={{ transform: `rotate(${(360 * Math.min(f, 1)).toFixed(1)}deg)`, transformOrigin: '180px 155px' }}
-      >
-        <circle cx="181.7" cy={top} r="9.4" style={{ fill: night ? BLACK(0.36) : NAVY(0.14) }} />
-      </g>
+      <circle
+        {...ring}
+        transform="rotate(-90 180 155)"
+        style={{ stroke: alpha(color, m.night ? 0x26 : 0x22), strokeDasharray: dash(c, TURN) }}
+      />
       <circle
         className="af-tr"
-        cx="180"
-        cy="155"
-        r={r}
-        fill="none"
-        strokeWidth={W}
-        strokeLinecap="round"
+        {...ring}
         transform="rotate(-90 180 155)"
-        opacity={on ? op : 0}
-        style={{ stroke: color, strokeDasharray: dash(2 * Math.PI * r, f) }}
+        opacity={on ? 1 : 0}
+        style={{ stroke: color, strokeDasharray: dash(c, f * TURN) }}
       />
-      <circle
-        className={`af-tr ${D}`}
-        cx="180"
-        cy="155"
-        r={r + 3}
-        fill="none"
-        strokeWidth="2"
-        strokeLinecap="round"
-        transform="rotate(-90 180 155)"
-        opacity={on ? op : 0}
-        stroke={`url(#${gloss})`}
-        style={{ strokeDasharray: dash(2 * Math.PI * (r + 3), f) }}
-      />
-      <path
-        className={D}
-        d={`M178.4 ${f1(top - 3.6)}L182 ${f1(top)}L178.4 ${f1(top + 3.6)}`}
-        fill="none"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        opacity={on ? 1 : 0.4}
-        style={{ stroke: night ? BLACK(0.5) : WHITE(0.9) }}
-      />
+      <g
+        className="af-tr"
+        opacity={on ? 1 : 0}
+        style={{ transform: `rotate(${f1(360 * TURN * f)}deg)`, transformOrigin: '180px 155px' }}
+      >
+        <circle className={D} cx="182.5" cy={top} r={W / 2} style={{ fill: m.night ? BLACK(0.28) : NAVY(0.16) }} />
+        <circle cx="180" cy={top} r={W / 2} style={{ fill: color }} />
+        {m.hollow ? (
+          <circle cx="180" cy={top} r="6.5" style={{ fill: m.t.panel }} />
+        ) : (
+          <circle cx="180" cy={top} r="3.4" style={{ fill: onAccent(m.night) }} />
+        )}
+      </g>
     </>
   );
 }
 
-// Session, minutes and seconds as three concentric rings: green, sky and violet while awake.
+// Session, minutes and seconds as three rings cut open at the top left, each starting beside its own figure.
 export default function Rings({ m }: IDrawProps) {
-  const id = useId().replace(/[^a-zA-Z0-9_-]/gu, '');
+  const { t } = m;
   const idle = m.st === 'idle';
-  const fs = idle ? 1 : m.s / 60;
-  const shade = `af-rings-shade${id}`;
-  const gloss = `af-rings-gloss${id}`;
-  const band = { night: m.night, shade, gloss };
+  const bands = [
+    { r: 126, f: idle ? 1 : m.frac, color: m.accent, text: m.indef ? '' : m.pctLabel },
+    { r: 100, f: idle ? 1 : (m.m + m.s / 60) / 60, color: m.mc2, text: String(m.m) },
+    { r: 74, f: idle ? 1 : m.s / 60, color: m.mc3, text: String(m.s) },
+  ];
   return (
     <>
       <Svg>
-        <defs>
-          <linearGradient id={shade} gradientUnits="userSpaceOnUse" x1="42" y1="17" x2="318" y2="293">
-            <stop offset="0" style={{ stopColor: m.night ? BLACK(0.36) : NAVY(0.08) }} />
-            <stop offset=".5" style={{ stopColor: m.night ? BLACK(0) : NAVY(0) }} />
-            <stop offset="1" style={{ stopColor: m.night ? WHITE(0.04) : WHITE(0.6) }} />
-          </linearGradient>
-          <linearGradient id={gloss} gradientUnits="userSpaceOnUse" {...GLOSS_AXIS}>
-            <stop offset="0" style={{ stopColor: WHITE(m.night ? 0.34 : 0.42) }} />
-            <stop offset=".55" style={{ stopColor: WHITE(m.night ? 0.08 : 0.12) }} />
-            <stop offset="1" style={{ stopColor: WHITE(0) }} />
-          </linearGradient>
-        </defs>
-        <Band r={128} f={idle ? 1 : m.frac} color={m.accent} op={1} {...band} />
-        <Band r={104} f={idle ? 1 : (m.m + m.s / 60) / 60} color={m.mc2} op={m.multi ? 1 : 0.72} {...band} />
-        <Band r={80} f={fs} color={m.mc3} op={m.multi ? 1 : 0.48} {...band} />
+        {bands.map((b) => (
+          <Band key={b.r} m={m} r={b.r} f={b.f} color={b.color} />
+        ))}
       </Svg>
-      <div
-        className="af-tr"
-        style={{
-          position: 'absolute',
-          left: 100,
-          top: 75,
-          width: 160,
-          height: 160,
-          transform: `rotate(${(360 * fs).toFixed(1)}deg)`,
-          // Hidden on the turn of the minute, so its way back to 12 is never seen.
-          opacity: idle || m.st === 'up' || fs === 0 ? 0 : 1,
-        }}
-      >
+      {bands.map((b) => (
         <span
+          key={b.r}
+          className={L}
           style={{
             position: 'absolute',
-            left: 76,
-            top: -4,
-            width: 8,
-            height: 8,
-            borderRadius: '50%',
-            background: m.t.ink,
-            boxShadow: `0 0 0 1.5px ${alpha(m.mc3, 0x66)}, 0 0 6px ${alpha(m.mc3, 0x99)}`,
+            left: 84,
+            top: 155 - b.r - 12,
+            width: 78,
+            height: 24,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'flex-end',
+            fontFamily: MONO,
+            fontSize: lmin(14),
+            fontWeight: 600,
+            fontVariantNumeric: 'tabular-nums',
+            color: b.color,
+          }}
+        >
+          {idle ? '' : b.text}
+        </span>
+      ))}
+      <div
+        style={{
+          position: 'absolute',
+          left: 48,
+          top: 88,
+          width: 162,
+          height: 60,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <Reading
+          m={m}
+          play={crossFade}
+          mark={t.ink2}
+          style={{
+            fontSize: fitSize(m.digits, 53, 154),
+            fontWeight: 700,
+            letterSpacing: '-0.045em',
+            color: m.st === 'up' ? t.ink2 : t.ink,
           }}
         />
       </div>
-      <div style={column(4)}>
-        {!m.awake && <Kicker m={m} />}
-        <span
-          style={{
-            ...big(fit(m, m.long ? 32 : 46, 30), 500, '-0.035em'),
-            ...(m.st === 'up' ? { color: m.t.ink2 } : {}),
-          }}
-        >
-          {m.digits}
-        </span>
-        <span className={L} style={mono(12, '.1em', m.t.ink2)}>
-          {m.indef ? 'NO END' : m.endShort}
-        </span>
+      <div
+        style={{
+          position: 'absolute',
+          left: 126,
+          top: 150,
+          width: 108,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          textAlign: 'center',
+          lineHeight: 1.15,
+          gap: 3,
+        }}
+      >
+        <Kicker m={m} />
+        <EndLine m={m} brief px={13} />
       </div>
     </>
   );

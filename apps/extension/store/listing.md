@@ -7,7 +7,7 @@ Copy for the Chrome Web Store and Edge Add-ons, from `docs/plan/glance/LISTING_C
 | Field | Value |
 |---|---|
 | Name (33 / 75) | AwakeTab — Keep your screen awake |
-| Summary (115 / 132) | Keep your screen on with one click. A calm clock shows the time left. 46 faces, all free — no account, no tracking. |
+| Summary (115 / 132) | Keep your screen on with one click. A calm clock shows the time left. 75 faces, all free — no account, no tracking. |
 | Category | Productivity → Tools |
 | Language | English, Spanish, Portuguese (Brazil), German, French, Japanese, Chinese (Simplified) and Hindi: the eight languages in the package |
 | Homepage | https://awaketab.com/extension |
@@ -26,7 +26,7 @@ WHAT YOU GET — ALL FREE
 • One click from the toolbar: 15 min, 30 min, 1 hour or no end
 • Time left on the icon badge, so you never need to open anything
 • Works in any tab, and while you use other apps
-• 46 clock faces — analog, digital and ambient — and six living backgrounds
+• 75 clock faces — analog, digital and ambient — and six living backgrounds
 • Presets for the things you do every day (Kitchen, Slides, Night desk…)
 • Light, dark and OLED themes, 12- or 24-hour time, eight languages
 • Keyboard shortcuts and full screen-reader support

@@ -1,7 +1,8 @@
 import { BLACK, NAVY, WHITE } from '../art';
+import { atRest, moves, parts } from '../change';
 import { alpha, f1 } from '../geometry';
-import { D, DISPLAY, type IDrawProps, L, mono, PLATE } from '../kit';
-import type { TFaceModel, TFaceTheme } from '../model';
+import { D, DISPLAY, EndLine, type IDrawProps, Kicker, L, mono, PLATE } from '../kit';
+import type { TFaceTheme } from '../model';
 
 // The moulded housing stays dark in every theme, like the real object, lit from the top left.
 const BEZEL: Readonly<Record<TFaceTheme, string>> = {
@@ -24,9 +25,12 @@ const T = 9;
 const GAP = 10;
 const COLON = 12;
 const SLANT = Math.tan((7 * Math.PI) / 180);
-// The widest row the screen takes, leaving its 18 px margins and the slant clear.
-const ROW_MAX = 252;
-const ROW_MID = 92;
+// The seconds stand on the minutes' baseline at this share of their height.
+const SMALL = 0.54;
+// The widest row the screen takes, leaving its margins and the slant clear, and the tallest cell.
+const ROW_MAX = 272;
+const K_MAX = 1.38;
+const ROW_MID = 105;
 
 const bar = (x0: number, x1: number, y: number): string =>
   `M${f1(x0)} ${f1(y)}L${f1(x0 + T / 2)} ${f1(y - T / 2)}H${f1(x1 - T / 2)}L${f1(x1)} ${f1(y)}L${f1(x1 - T / 2)} ${f1(y + T / 2)}H${f1(x0 + T / 2)}Z`;
@@ -56,118 +60,133 @@ const LIT: Readonly<Record<string, string>> = {
   '9': 'abfgcd',
   '-': 'g',
 };
-const cell = (lit: string): string =>
-  lit
-    .split('')
-    .map((s) => SEG[s as TSeg])
-    .join('');
-const ALL = cell('abcdefg');
+const NAMES: readonly TSeg[] = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
+const ALL = NAMES.map((s) => SEG[s]).join('');
 const DOTS = [H * 0.32, H * 0.68].map((y) => `M${f1(COLON / 2 - T / 2)} ${f1(y - T / 2)}h${T}v${T}h${-T}Z`).join('');
 
-// The corner tag says AWAKE only while the screen is held and PAUSE only when the person paused; every other state
-// reads in the face's own top word (not awake, starting).
-const tagWord = (m: TFaceModel): string => {
-  if (m.awake) return 'AWAKE';
-  if (m.st === 'idle') return 'READY';
-  if (m.st === 'up') return 'END';
-  if (m.st === 'paused' && !m.needs) return 'PAUSE';
-  return m.topWord;
+interface ICell {
+  ch: string;
+  x: number;
+  k: number;
+}
+
+// Tall minutes, the colon, then small seconds, in cell units from the left.
+const layout = (a: string, b: string): { cells: ICell[]; row: number } => {
+  const cells: ICell[] = [];
+  let x = 0;
+  const put = (ch: string, k: number) => {
+    cells.push({ ch, x, k });
+    x += ((ch === ':' ? COLON : W) + GAP) * k;
+  };
+  for (const ch of a) put(ch, 1);
+  put(':', 1);
+  for (const ch of b) put(ch, SMALL);
+  return { cells, row: x - GAP * SMALL };
 };
 
-// Slanted segments over a faint 88:88 ghost behind glass, in a bedside clock's housing.
+// A desk clock's liquid crystal: tall minutes, small seconds, and segments that darken quickly and let go slowly.
 export default function Lcd({ m }: IDrawProps) {
   const { accent, night } = m;
-  // A session still running keeps its last bar lit until the end.
-  const onB = m.frac > 0 && m.st !== 'up' ? Math.max(1, Math.round(m.frac * NB)) : 0;
+  const on = moves(m);
+  // A session still running keeps its last bar lit until the end; one with no end has nothing to use up.
+  const onB = m.st === 'up' ? 0 : m.indef ? NB : m.frac > 0 ? Math.max(1, Math.round(m.frac * NB)) : 0;
   // No end has no reading to count down from before it starts: the screen shows dashes.
-  const chars = (/^[\d:]+$/u.test(m.digits) ? m.digits : '--:--').split('');
-  const xs: number[] = [];
-  let row = 0;
-  for (const ch of chars) {
-    xs.push(row);
-    row += (ch === ':' ? COLON : W) + GAP;
-  }
-  row -= GAP;
-  const k = Math.min(1, ROW_MAX / (row + H * SLANT));
-  const x0 = 150 - (k * row) / 2 + (k * H * SLANT) / 2;
+  const { a, b } = atRest(m) ? { a: '--', b: '--' } : parts(m);
+  const { cells, row } = layout(a, b);
+  const k = Math.min(K_MAX, ROW_MAX / (row + H * SLANT));
+  const x0 = 154 - (k * row) / 2 + (k * H * SLANT) / 2;
   const y0 = ROW_MID - (k * H) / 2;
-  const place = `translate(${f1(x0)} ${f1(y0)}) scale(${k.toFixed(3)}) skewX(-7)`;
   const ghost = alpha(accent, night ? 0x14 : 0x17);
-  // Backlit at night, a lit segment glows tight to itself; on the reflective day screen it is ink sitting on the front
-  // glass, casting a soft shadow down and right onto the backing.
-  const lit = night ? `drop-shadow(0 0 3px ${alpha(accent, 0x73)})` : `drop-shadow(1.5px 2px 0.8px ${NAVY(0.18)})`;
   const cellLit = night ? `0 0 3px ${alpha(accent, 0x59)}` : `1px 1.5px 0.5px ${NAVY(0.16)}`;
   const screen = night
-    ? `radial-gradient(90% 75% at 50% 42%, ${alpha(accent, 0x1a)}, transparent 72%), radial-gradient(130% 110% at 50% 45%, transparent 55%, ${BLACK(0.4)}), ${m.t.lcdS}`
+    ? `radial-gradient(90% 75% at 50% 42%, ${alpha(accent, 0x21)}, transparent 72%), radial-gradient(130% 110% at 50% 45%, transparent 55%, ${BLACK(0.4)}), ${m.t.lcdS}`
     : `linear-gradient(180deg, ${NAVY(0.07)}, transparent 24%), radial-gradient(130% 110% at 50% 45%, transparent 60%, ${NAVY(0.06)}), ${m.t.lcdS}`;
+  // Backlit at night, a lit segment glows tight to itself; on the reflective day screen it is ink on the front glass,
+  // casting its shadow down and right onto the backing.
+  const ink = (d: string) => (
+    <>
+      {night ? (
+        <path d={d} fill="none" strokeWidth={5} strokeLinejoin="round" style={{ stroke: alpha(accent, 0x38) }} />
+      ) : (
+        <path d={d} transform="translate(2.2 2.8)" style={{ fill: NAVY(0.15) }} />
+      )}
+      <path d={d} style={{ fill: accent }} />
+    </>
+  );
   return (
     <div
       className={PLATE}
       style={{
         position: 'absolute',
-        left: 18,
-        top: 30,
-        width: 324,
-        height: 248,
-        borderRadius: 26,
+        left: 12,
+        top: 22,
+        width: 336,
+        height: 264,
+        borderRadius: 34,
         background: `radial-gradient(120% 70% at 18% 0%, ${WHITE(0.09)}, transparent 55%), ${BEZEL[m.theme]}`,
         boxShadow: `${DROP[m.theme]}, ${MOULD}`,
-        padding: '12px 12px 0',
       }}
     >
       <div
         style={{
-          position: 'relative',
-          width: 300,
-          height: 196,
-          borderRadius: 14,
+          position: 'absolute',
+          left: 14,
+          top: 14,
+          width: 308,
+          height: 214,
+          borderRadius: 22,
           background: screen,
           boxShadow: `inset 0 2px 10px ${night ? BLACK(0.55) : NAVY(0.3)}, inset 0 0 0 1px ${BLACK(0.5)}, 0 1px 0 ${WHITE(0.08)}`,
           overflow: 'hidden',
         }}
       >
-        <span
-          className={D}
-          style={{
-            position: 'absolute',
-            inset: 5,
-            borderRadius: 10,
-            border: `1px solid ${alpha(accent, night ? 0x14 : 0x1c)}`,
-          }}
-        />
         <svg
           style={{ position: 'absolute', left: 0, top: 0 }}
-          width={300}
-          height={196}
-          viewBox="0 0 300 196"
+          width={308}
+          height={214}
+          viewBox="0 0 308 214"
           aria-hidden="true"
         >
-          <g transform={place}>
-            <g style={{ fill: ghost }}>
-              {chars.map((ch, i) => (
-                <path key={i} transform={`translate(${xs[i] ?? 0} 0)`} d={ch === ':' ? DOTS : ALL} />
-              ))}
-            </g>
-            <g style={{ fill: accent, filter: lit }}>
-              {chars.map((ch, i) => (
-                <path
-                  key={i}
-                  className={ch === ':' ? 'afx-blink' : undefined}
-                  transform={`translate(${xs[i] ?? 0} 0)`}
-                  d={ch === ':' ? DOTS : cell(LIT[ch] ?? '')}
-                />
-              ))}
-            </g>
+          <g transform={`translate(${f1(x0)} ${f1(y0)}) scale(${k.toFixed(3)}) skewX(-7)`}>
+            {cells.map((c, i) => {
+              const lit = LIT[c.ch] ?? '';
+              return (
+                <g
+                  key={cells.length - i}
+                  transform={`translate(${f1(c.x)} ${f1(H * (1 - c.k))}) scale(${String(c.k)})`}
+                >
+                  <path d={c.ch === ':' ? DOTS : ALL} style={{ fill: ghost }} />
+                  {c.ch === ':' ? (
+                    <g className="afx-blink">{ink(DOTS)}</g>
+                  ) : (
+                    NAMES.map((s) => {
+                      const up = lit.includes(s);
+                      return (
+                        <g
+                          key={s}
+                          style={{
+                            opacity: up ? 1 : 0,
+                            transition: on ? `opacity ${up ? '.18s' : '.65s'} ease-out` : undefined,
+                          }}
+                        >
+                          {ink(SEG[s])}
+                        </g>
+                      );
+                    })
+                  )}
+                </g>
+              );
+            })}
           </g>
         </svg>
-        <div style={{ position: 'absolute', left: 18, right: 18, bottom: 40, display: 'flex', gap: 3 }}>
+        <div style={{ position: 'absolute', left: 18, right: 18, bottom: 39, display: 'flex', gap: 3 }}>
           {Array.from({ length: NB }, (_, i) => (
             <span
               key={i}
               style={{
                 display: 'block',
                 flex: 1,
-                height: 8,
+                height: 7,
                 borderRadius: 1,
                 background: i < onB ? accent : alpha(accent, night ? 0x1c : 0x1f),
                 boxShadow: i < onB ? cellLit : undefined,
@@ -180,46 +199,61 @@ export default function Lcd({ m }: IDrawProps) {
           style={{
             position: 'absolute',
             inset: 0,
-            borderRadius: 14,
-            background: `linear-gradient(160deg, ${WHITE(night ? 0.07 : 0.3)} 0%, ${WHITE(night ? 0.02 : 0.08)} 30%, transparent 48%)`,
+            borderRadius: 22,
+            background: `linear-gradient(156deg, ${WHITE(night ? 0.08 : 0.4)} 0%, ${WHITE(night ? 0.025 : 0.12)} 31%, transparent 31.4%)`,
             boxShadow: `inset 0 1px 0 ${WHITE(night ? 0.06 : 0.4)}`,
           }}
         />
-        <span className={L} style={{ position: 'absolute', left: 18, top: 14, ...mono(12, '.16em', accent) }}>
-          {m.h > 0 ? 'H · MIN · SEC' : 'MIN · SEC'}
-        </span>
-        <span
+        <div
           className={L}
           style={{
             position: 'absolute',
+            left: 16,
             right: 18,
             top: 12,
-            padding: '1px 6px',
-            border: `1px solid ${accent}`,
-            borderRadius: 4,
-            ...mono(12, '.14em', accent),
-            textTransform: 'uppercase',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
             whiteSpace: 'nowrap',
           }}
         >
-          {tagWord(m)}
-        </span>
-        <span className={L} style={{ position: 'absolute', left: 18, bottom: 14, ...mono(13, '.1em', accent) }}>
-          {m.indef ? 'NO END' : `END ${m.endShort}`}
-        </span>
-        {!m.indef && (
-          <span className={L} style={{ position: 'absolute', right: 18, bottom: 14, ...mono(13, '.1em', accent) }}>
-            {m.pctLabel}
-          </span>
-        )}
+          <Kicker
+            m={m}
+            color={m.hollow ? accent : m.t.lcdS}
+            style={{
+              padding: '2px 8px',
+              borderRadius: 5,
+              fontWeight: 600,
+              background: m.hollow ? 'transparent' : accent,
+              boxShadow: `inset 0 0 0 1.5px ${accent}`,
+            }}
+          />
+          {m.topWord.length < 14 && <span style={mono(13, '.06em', accent)}>{m.nowShort}</span>}
+        </div>
+        <div
+          className={L}
+          style={{
+            position: 'absolute',
+            left: 18,
+            right: 18,
+            bottom: 12,
+            display: 'flex',
+            alignItems: 'baseline',
+            justifyContent: 'space-between',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          <EndLine m={m} px={14} style={{ color: accent, fontWeight: 500 }} />
+          {!m.indef && <span style={mono(13, '.06em', accent)}>{m.pctLabel}</span>}
+        </div>
       </div>
       <span
         className={`${L} ${D}`}
         style={{
           position: 'absolute',
           left: 0,
-          top: 222,
-          width: 324,
+          top: 240,
+          width: 336,
           textAlign: 'center',
           fontFamily: DISPLAY,
           fontStretch: '125%',

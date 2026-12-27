@@ -78,10 +78,11 @@ export function Kicker({ m, color, style }: IDrawProps & { color?: string; style
   );
 }
 
-export function EndLine({ m, px, style }: IDrawProps & { px: number; style?: CSSProperties }) {
+// A narrow dial takes the brief line, without the length its digits already show.
+export function EndLine({ m, px, brief, style }: IDrawProps & { px: number; brief?: boolean; style?: CSSProperties }) {
   return (
-    <span className={L} style={{ fontSize: lmin(px), color: m.t.ink2, ...style }}>
-      {m.endLine}
+    <span className={L} style={{ fontSize: lmin(px), color: m.t.ink2, textWrap: 'balance', ...style }}>
+      {brief ? m.endLine.split(' · ').at(-1) : m.endLine}
     </span>
   );
 }
@@ -178,10 +179,6 @@ export function Stars({
   ));
 }
 
-// The digit sizes the Volt faces share, smaller when hours make the reading long.
-export const digitSize = (m: TFaceModel, size: 'big' | 'mid' | 'sm'): number =>
-  ({ big: m.long ? 64 : 92, mid: m.long ? 52 : 72, sm: m.long ? 46 : 62 })[size];
-
 // Ten hours or more is eight characters: such a reading takes the tighter size so it stays inside its dial or card.
 export const fit = (m: TFaceModel, size: number, tight: number): number => (m.digits.length > 7 ? tight : size);
 
@@ -212,19 +209,5 @@ export const card = (m: TFaceModel, extra?: CSSProperties): CSSProperties => ({
   // Its own stacking context, so moving and blurred layers stay clipped to the rounded corners in every browser.
   isolation: 'isolate',
   boxShadow: CARD_SHADOW[m.theme],
-  ...extra,
-});
-
-export const cardColumn = (gap: number, extra?: CSSProperties): CSSProperties => ({
-  position: 'absolute',
-  left: 0,
-  top: 0,
-  width: 332,
-  height: 282,
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap,
   ...extra,
 });

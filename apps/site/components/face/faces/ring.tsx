@@ -1,166 +1,154 @@
 import { useId } from 'react';
 import { BLACK, NAVY, WHITE } from '../art';
-import { alpha, dash, f1, P, ticks } from '../geometry';
-import { big, column, D, EndLine, fit, type IDrawProps, Kicker, Svg, sweep } from '../kit';
+import { crossFade, Reading } from '../change';
+import { alpha, f1, P, ticks } from '../geometry';
+import { column, D, EndLine, fit, type IDrawProps, Kicker, Svg, sweep } from '../kit';
+import type { TFaceModel } from '../model';
 
 const R = 138;
-const C = 2 * Math.PI * R;
-// The gloss rides the outer half of the arc, where light from the top left lands.
-const GLOSS_R = 139.6;
-const GLOSS_C = 2 * Math.PI * GLOSS_R;
-// The arc is turned a quarter back to start at 12, so in its own space the top-left light comes from the top right.
-const GLOSS_AXIS = { x1: 318, y1: 17, x2: 42, y2: 293 } as const;
-const MASK = 'radial-gradient(circle, transparent 0 106.8px, #000 107.3px 108.7px, transparent 109.2px)';
-// Minute, hour and quarter marks; each is split into the part of the session still to run and the part spent.
-const SCALE = [
-  { r1: 123.5, w: 1.2, op: 0.5, keep: (i: number) => i % 5 !== 0 },
-  { r1: 119, w: 2, op: 0.62, keep: (i: number) => i % 5 === 0 && i % 15 !== 0 },
-  { r1: 115.5, w: 2.6, op: 0.85, keep: (i: number) => i % 15 === 0 },
-] as const;
+const BAND = 'radial-gradient(circle, transparent 0 132.5px, #000 133px 143px, transparent 143.5px)';
+const SWEEP = 'radial-gradient(circle, transparent 0 106.8px, #000 107.3px 108.7px, transparent 109.2px)';
+// How far along the dial the lamp's light reaches, in degrees.
+const REACH = 80;
 
-// The signature: the lamp rides the end of the arc; every other state takes its status colour.
+interface IMark {
+  w: number;
+  op: string;
+  d: string;
+}
+
+// The sixty marks, brightest beside the lamp, grouped so marks of one weight and brightness are a single path.
+function marks(m: TFaceModel, deg: number): IMark[] {
+  const groups = new Map<string, IMark>();
+  for (let i = 0; i < 60; i++) {
+    const [r1, w] = i % 15 === 0 ? ([113, 2.8] as const) : i % 5 === 0 ? ([117, 2] as const) : ([121.5, 1.3] as const);
+    const dist = Math.abs(((6 * i - deg + 540) % 360) - 180);
+    const light = m.multi ? Math.max(0, 1 - dist / REACH) ** 2 : 0;
+    const base = m.ringFrac > 0 && 6 * i <= deg + 0.01 ? 0.45 : 0.2;
+    const op = f1(base + (1 - base) * light);
+    const key = `${w}|${op}`;
+    const g = groups.get(key) ?? { w, op, d: '' };
+    g.d += ticks(r1, 127, 60, (n) => n === i);
+    groups.set(key, g);
+  }
+  return Array.from(groups.values());
+}
+
+// The signature: a lamp rides the end of the arc and lights the part of the dial it is passing.
 export default function Ring({ m }: IDrawProps) {
   const { t, accent } = m;
-  const id = useId().replace(/[^a-zA-Z0-9_-]/gu, '');
+  const id = `af-ring-lamp${useId().replace(/[^a-zA-Z0-9_-]/gu, '')}`;
   const deg = 360 * m.ringFrac;
-  const [dx, dy] = P(R, deg);
-  const idle = m.st === 'idle';
+  const [x, y] = P(R, deg);
   const starting = m.st === 'starting';
   const halted = m.st === 'paused' || m.st === 'blocked' || m.st === 'unsupported';
   const shown = m.ringFrac > 0;
-  const lit = (i: number) => shown && 6 * i <= deg + 0.01;
-  const arcDash = starting ? '10 16' : dash(C, m.ringFrac);
-  const glow = m.night && m.awake && shown;
-  const shade = `af-ring-shade${id}`;
-  const gloss = `af-ring-gloss${id}`;
+  const faint = `color-mix(in srgb, ${accent} 26%, ${t.track})`;
+  const d = deg.toFixed(2);
+  const tick = m.digits.lastIndexOf(':');
   return (
     <>
+      <div
+        className={D}
+        style={{
+          position: 'absolute',
+          left: 34,
+          top: 9,
+          width: 292,
+          height: 292,
+          borderRadius: '50%',
+          opacity: m.awake ? 1 : 0,
+          background: `radial-gradient(circle 150px at ${f1(x - 34)}px ${f1(y - 9)}px, ${alpha(accent, m.night ? 0x4d : 0x2b)}, ${alpha(accent, m.night ? 0x14 : 0x0d)} 48%, transparent)`,
+        }}
+      />
       <Svg>
         <defs>
-          <linearGradient id={shade} gradientUnits="userSpaceOnUse" x1="42" y1="17" x2="318" y2="293">
-            <stop offset="0" style={{ stopColor: m.night ? BLACK(0.42) : NAVY(0.09) }} />
-            <stop offset=".5" style={{ stopColor: m.night ? BLACK(0) : NAVY(0) }} />
-            <stop offset="1" style={{ stopColor: m.night ? WHITE(0.05) : WHITE(0.85) }} />
-          </linearGradient>
-          <linearGradient id={gloss} gradientUnits="userSpaceOnUse" {...GLOSS_AXIS}>
-            <stop offset="0" style={{ stopColor: WHITE(m.night ? 0.38 : 0.46) }} />
-            <stop offset=".55" style={{ stopColor: WHITE(m.night ? 0.1 : 0.14) }} />
-            <stop offset="1" style={{ stopColor: WHITE(0) }} />
-          </linearGradient>
+          <radialGradient id={id} cx="38%" cy="34%" r="70%">
+            <stop offset="0" style={{ stopColor: `color-mix(in srgb, ${accent} 30%, #FFFFFF)` }} />
+            <stop offset=".6" style={{ stopColor: accent }} />
+            <stop offset="1" style={{ stopColor: accent }} />
+          </radialGradient>
         </defs>
-        {SCALE.map((s) => (
-          <g key={s.r1} className={D} strokeWidth={s.w} strokeLinecap="round">
-            <path d={ticks(s.r1, 128, 60, (i) => s.keep(i) && lit(i))} opacity={s.op} style={{ stroke: t.ink }} />
-            <path d={ticks(s.r1, 128, 60, (i) => s.keep(i) && !lit(i))} opacity=".26" style={{ stroke: t.ink2 }} />
-          </g>
-        ))}
-        <circle cx="180" cy="155" r={R} fill="none" strokeWidth="8" style={{ stroke: t.track }} />
-        <circle className={D} cx="180" cy="155" r={R} fill="none" strokeWidth="8" stroke={`url(#${shade})`} />
-        {m.night && (
-          <g className={D} fill="none" strokeLinecap="round" transform="rotate(-90 180 155)" opacity={glow ? 1 : 0}>
-            <circle
-              className="af-tr"
-              cx="180"
-              cy="155"
-              r={R}
-              strokeWidth="20"
-              opacity=".07"
-              style={{ stroke: accent, strokeDasharray: arcDash }}
-            />
-            <circle
-              className="af-tr"
-              cx="180"
-              cy="155"
-              r={R}
-              strokeWidth="13"
-              opacity=".12"
-              style={{ stroke: accent, strokeDasharray: arcDash }}
-            />
-          </g>
+        <g className={D} strokeLinecap="round" style={{ stroke: t.ink }}>
+          {marks(m, deg).map((g) => (
+            <path key={`${g.w}${g.op}`} d={g.d} strokeWidth={g.w} opacity={g.op} />
+          ))}
+        </g>
+        <circle cx="180" cy="155" r={R} fill="none" strokeWidth="10" style={{ stroke: t.track }} />
+        {starting && (
+          <circle
+            cx="180"
+            cy="155"
+            r={R}
+            fill="none"
+            strokeWidth="10"
+            strokeDasharray="3 11.45"
+            style={{ stroke: accent }}
+          />
         )}
-        <circle
-          className="af-tr"
-          cx="180"
-          cy="155"
-          r={R}
-          fill="none"
-          strokeWidth="8"
-          strokeLinecap="round"
-          transform="rotate(-90 180 155)"
-          opacity={idle ? 0.35 : shown ? 1 : 0}
-          style={{ stroke: accent, strokeDasharray: arcDash }}
+        {shown && !starting && <circle cx="180" cy="17" r="5" style={{ fill: faint }} />}
+      </Svg>
+      {!starting && (
+        <div
+          style={{
+            position: 'absolute',
+            left: 34,
+            top: 9,
+            width: 292,
+            height: 292,
+            borderRadius: '50%',
+            opacity: m.st === 'idle' ? 0.55 : 1,
+            background: `conic-gradient(${faint} 0deg, ${accent} ${d}deg, transparent ${d}deg 360deg)`,
+            WebkitMaskImage: BAND,
+            maskImage: BAND,
+          }}
         />
-        <circle
-          className={`af-tr ${D}`}
-          cx="180"
-          cy="155"
-          r={GLOSS_R}
-          fill="none"
-          strokeWidth="1.4"
-          strokeLinecap="round"
-          transform="rotate(-90 180 155)"
-          opacity={shown && !idle && !starting ? 1 : 0}
-          stroke={`url(#${gloss})`}
-          style={{ strokeDasharray: dash(GLOSS_C, m.ringFrac) }}
-        />
+      )}
+      <Svg>
         <circle
           className={D}
-          cx={f1(dx + 0.7)}
-          cy={f1(dy + 1.4)}
-          r="10.2"
-          style={{ fill: m.night ? BLACK(0.38) : NAVY(0.14) }}
+          cx={f1(x + 0.8)}
+          cy={f1(y + 2)}
+          r="12.5"
+          style={{ fill: m.night ? BLACK(0.4) : NAVY(0.16) }}
         />
-        <circle className="afx-pulse" cx={f1(dx)} cy={f1(dy)} r="11" opacity={m.haloOp} style={{ fill: accent }} />
-        <circle
-          cx={f1(dx)}
-          cy={f1(dy)}
-          r="7.5"
-          strokeWidth="3"
-          style={{ fill: m.hollow ? t.panel : accent, stroke: accent }}
-        />
-        {!m.hollow && <circle className={D} cx={f1(dx - 2.3)} cy={f1(dy - 2.5)} r="2.3" style={{ fill: WHITE(0.6) }} />}
+        <circle className="afx-pulse" cx={f1(x)} cy={f1(y)} r="14" opacity={m.haloOp} style={{ fill: accent }} />
+        {m.hollow ? (
+          <circle cx={f1(x)} cy={f1(y)} r="9.5" strokeWidth="4" style={{ fill: t.panel, stroke: accent }} />
+        ) : (
+          <circle cx={f1(x)} cy={f1(y)} r="11.5" fill={`url(#${id})`} />
+        )}
+        {m.awake && <circle className={D} cx={f1(x)} cy={f1(y)} r="4" style={{ fill: WHITE(0.92) }} />}
       </Svg>
       <div
         className="afx-s"
-        style={{
-          position: 'absolute',
-          left: 68,
-          top: 43,
-          width: 224,
-          height: 224,
-          opacity: m.liveOp,
-          ...sweep(m),
-        }}
+        style={{ position: 'absolute', left: 68, top: 43, width: 224, height: 224, opacity: m.liveOp, ...sweep(m) }}
       >
         <div
           style={{
             position: 'absolute',
             inset: 0,
             borderRadius: '50%',
-            background: `conic-gradient(from 0deg, transparent 0deg 290deg, ${alpha(accent, 0xa6)} 360deg)`,
-            WebkitMaskImage: MASK,
-            maskImage: MASK,
-          }}
-        />
-        <span
-          style={{
-            position: 'absolute',
-            left: 109.5,
-            top: 1.5,
-            width: 5,
-            height: 5,
-            borderRadius: '50%',
-            background: accent,
-            boxShadow: `0 0 6px ${alpha(accent, 0x99)}`,
+            background: `conic-gradient(transparent 0deg 300deg, ${alpha(accent, 0xb3)} 360deg)`,
+            WebkitMaskImage: SWEEP,
+            maskImage: SWEEP,
           }}
         />
       </div>
-      <div style={column(6)}>
+      <div style={column(8)}>
         <Kicker m={m} color={halted ? accent : t.ink2} />
-        <span style={{ ...big(fit(m, m.long ? 52 : 72, 46)), ...(m.st === 'up' ? { color: t.ink2 } : {}) }}>
-          {m.digits}
-        </span>
-        <EndLine m={m} px={15} />
+        <Reading
+          m={m}
+          play={crossFade}
+          mark={t.ink2}
+          cell={(i) => ({ fontWeight: i < tick ? 600 : 300 })}
+          style={{
+            fontSize: fit(m, m.long ? 52 : 76, 45),
+            letterSpacing: '-0.045em',
+            ...(m.st === 'up' ? { color: t.ink2 } : {}),
+          }}
+        />
+        <EndLine m={m} px={15} style={{ maxWidth: 178, textAlign: 'center', lineHeight: 1.15 }} />
       </div>
     </>
   );

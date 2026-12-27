@@ -6,8 +6,6 @@ export type TThemed<T> = Readonly<Record<TFaceTheme, T>>;
 
 // Fixed art colours shared by several faces. Each face's own art colours sit at the top of its module.
 export const SNOW = '#EEF2FA';
-// The sub-dial and digital-window ground of Chronograph and Pilot.
-export const SUB_DIAL: TThemed<string> = { light: '#EFEFF6', dark: '#0A0B10', oled: '#05070C' };
 export const WHITE = (a: number): string => `rgba(255,255,255,${a})`;
 export const BLACK = (a: number): string => `rgba(0,0,0,${a})`;
 export const NAVY = (a: number): string => `rgba(11,16,32,${a})`;
@@ -33,6 +31,24 @@ export const CARD_SHADOW: TThemed<string> = {
   oled: '0 0 0 1px #1A2236',
 };
 
+// The moulded case and the recessed well of the faces built like an instrument.
+export const HOUSING: TThemed<CSSProperties> = {
+  light: {
+    background: 'linear-gradient(165deg, #FFFFFF 0%, #F4F5F9 50%, #E9EBF1 100%)',
+    boxShadow: CARD_SHADOW.light,
+  },
+  dark: {
+    background: `radial-gradient(120% 90% at 18% 0%, ${WHITE(0.07)}, transparent 55%), linear-gradient(165deg, #181B23 0%, #0E1015 100%)`,
+    boxShadow: CARD_SHADOW.dark,
+  },
+  oled: { background: '#000000', boxShadow: CARD_SHADOW.oled },
+};
+export const WELL: TThemed<CSSProperties> = {
+  light: { background: '#C6CAD6', boxShadow: '0 1px 0 #FFFFFF' },
+  dark: { background: '#040507', boxShadow: `0 1px 0 ${WHITE(0.05)}` },
+  oled: { background: '#000000', boxShadow: 'none' },
+};
+
 // The watch-glass case a gallery may draw around a face (the framed prop).
 export const CASE: TThemed<CSSProperties> = {
   light: {
@@ -51,6 +67,9 @@ export const CASE: TThemed<CSSProperties> = {
 
 // Light, dark and OLED values of one art colour, picked by the face's theme.
 export const themed = <T>(theme: TFaceTheme, v: TThemed<T>): T => v[theme];
+
+// Ink printed on a block of the state colour.
+export const onAccent = (night: boolean): string => (night ? '#05070C' : '#FFFFFF');
 
 // The light-theme ink and its secondary tone on faces that draw their own sky or glass (fxInk, fxInk2).
 export const fxInk = (light: boolean): string => (light ? '#0B1020' : '#FFFFFF');

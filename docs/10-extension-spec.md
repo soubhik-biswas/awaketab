@@ -23,7 +23,7 @@ Related docs: `00-conventions.md` (extension tables: identifiers, storage keys, 
   "manifest_version": 3,
   "name": "AwakeTab — Keep your screen awake",
   "short_name": "AwakeTab",
-  "description": "Keep your screen on with one click. A calm clock shows the time left. 46 faces, all free — no account, no tracking.",
+  "description": "Keep your screen on with one click. A calm clock shows the time left. 75 faces, all free — no account, no tracking.",
   "default_locale": "en",
   "version": "1.0.1",
   "minimum_chrome_version": "116",
@@ -140,7 +140,7 @@ All in `chrome.storage.local`, under the keys of `00-conventions.md`:
 
 The listing text is `apps/extension/store/listing.md`: the listing copy of the design (`docs/plan/glance/LISTING_COPY.md`), changed only where the first release differs from it (the popup's four lengths, written as "15 min, 30 min, 1 hour or no end"; the eight languages; the real help and privacy addresses; and no paid plan wording while Pro is switched off).
 
-**Title:** AwakeTab — Keep your screen awake (33 of 75 characters; Chrome Web Store and Edge Add-ons both show the manifest name) · **Summary (115 of 132):** Keep your screen on with one click. A calm clock shows the time left. 46 faces, all free — no account, no tracking. (`ext.description`; each translation carries the same claim within 132 characters) · **Category:** Productivity → Tools · **Languages:** the eight in the package.
+**Title:** AwakeTab — Keep your screen awake (33 of 75 characters; Chrome Web Store and Edge Add-ons both show the manifest name) · **Summary (115 of 132):** Keep your screen on with one click. A calm clock shows the time left. 75 faces, all free — no account, no tracking. (`ext.description`; each translation carries the same claim within 132 characters) · **Category:** Productivity → Tools · **Languages:** the eight in the package.
 
 **Screenshots (1280×800), promo tiles and icons:** the design's exported files, used unchanged. They live only in `apps/extension/store/glance/chrome-web-store/`: `cws-01.png` … `cws-05.png` in that order, `promo-small-440x280.png`, `promo-marquee-1400x560.png`, `icon-128.png` and `edge-logo-300.png`. Nothing in the package renders them.
 

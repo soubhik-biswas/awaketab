@@ -1,11 +1,11 @@
 import type { TTag } from '@/components/tool/kit';
 
-// One honest tag per face at most: the newest drawings, the most striking, a few favourites and the ones made for
+// One honest tag per face at most: a few of the newest drawings, the most striking, a few favourites and the ones made for
 // dark rooms. Hot and staff pick win over new.
 const HOT = ['aurora', 'liquid', 'flip', 'neon'];
 const PICK = ['eclipse', 'skeleton', 'chrono', 'nixie'];
 const NIGHT = ['moon', 'lcd', 'orbit', 'constellation'];
-const NEW = ['glass', 'bauhaus', 'poster', 'eink', 'waveform', 'blob', 'hud', 'halo'];
+const NEW = ['scramble', 'pop', 'dice', 'abacus', 'tally', 'calendar', 'dial', 'particles'];
 
 export function faceTag(face: string): TTag | null {
   if (HOT.includes(face)) return 'hot';

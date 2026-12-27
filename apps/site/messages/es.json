@@ -59,7 +59,7 @@
     },
     "home": {
       "title": "AwakeTab — Mantén esta pantalla despierta",
-      "description": "Un clic y la pantalla sigue encendida. Un reloj tranquilo muestra el tiempo restante. 46 esferas, seis fondos vivos, gratis, sin instalar nada ni cuenta.",
+      "description": "Un clic y la pantalla sigue encendida. Un reloj tranquilo muestra el tiempo restante. 75 esferas, seis fondos vivos, gratis, sin instalar nada ni cuenta.",
       "ogAlt": "Reloj de AwakeTab con 38:12 restantes"
     }
   },
@@ -917,6 +917,7 @@
         "none": "Ninguna esfera se llama «{q}».",
         "filter": {
           "featured": "Destacadas",
+          "motion": "Números",
           "digital": "Digitales",
           "analog": "Analógicas",
           "ambient": "Ambiente",
@@ -2234,7 +2235,36 @@
       "blob": "Fluido",
       "hud": "HUD",
       "constellation": "Constelación",
-      "halo": "Halo"
+      "halo": "Halo",
+      "countup": "Cuenta",
+      "slot": "Tragaperras",
+      "digitroll": "Dígitos rodantes",
+      "scramble": "Cifrado",
+      "blur": "Desenfoque",
+      "push": "Empuje",
+      "pop": "Pop",
+      "retype": "Retecleo",
+      "stagger": "Escalonado",
+      "dotmatrix": "Matriz de puntos",
+      "progress": "Progreso",
+      "stopwatch": "Cronómetro",
+      "pricedrop": "Rebaja",
+      "delta": "Variación",
+      "barlabels": "Barras con cifras",
+      "sparkline": "Minigráfico",
+      "bigcount": "Gran número",
+      "stepper": "Paso a paso",
+      "like": "Me gusta",
+      "badge": "Campana",
+      "rating": "Valoración",
+      "dice": "Dados",
+      "abacus": "Ábaco",
+      "tally": "Palotes",
+      "scoreboard": "Marcador",
+      "calendar": "Calendario",
+      "elevator": "Ascensor",
+      "dial": "Dial",
+      "particles": "Partículas"
     },
     "blurb": {
       "ring": "La de siempre. La luz recorre el final del arco y se vuelve ámbar en cuanto el bloqueo se pausa.",
@@ -2605,7 +2635,7 @@
     "story": {
       "cue": "Desplázate: lo que lo hace distinto",
       "faces": {
-        "eyebrow": "46 ESFERAS · TODAS GRATIS",
+        "eyebrow": "75 ESFERAS · TODAS GRATIS",
         "h": "Un reloj para cada sala",
         "accent": "en la que trabajas.",
         "lead": "Elige una como eliges un fondo de pantalla. Solo se mueven mientras la pantalla está despierta y se quedan quietas con movimiento reducido."

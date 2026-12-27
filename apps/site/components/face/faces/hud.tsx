@@ -1,8 +1,9 @@
-import { useId } from 'react';
+import type { ReactNode } from 'react';
 import { BLACK, CARD_SHADOW, fxInk, NAVY, WHITE } from '../art';
-import { alpha, f1, P, sectorPath } from '../geometry';
-import { card, D, DISPLAY, fit, type IDrawProps, L, lmin, MONO, PLATE } from '../kit';
-import type { TFaceModel, TFaceTheme } from '../model';
+import { EASE_OUT, fitSize, Reading, type TPlay } from '../change';
+import { alpha, f1, P } from '../geometry';
+import { card, D, DISPLAY, EndLine, type IDrawProps, Kicker, PLATE } from '../kit';
+import type { TFaceTheme } from '../model';
 
 interface IArt {
   glass: string;
@@ -10,10 +11,9 @@ interface IArt {
   sheen: string;
   rim: string;
   off: string;
-  stop: string;
-  lab: string;
   lampLine: string;
   lampInk: string;
+  lampOn: string;
   video: string;
 }
 
@@ -23,10 +23,9 @@ const NIGHT: IArt = {
   sheen: `linear-gradient(152deg, ${WHITE(0.06)} 0%, ${WHITE(0)} 32%)`,
   rim: `inset 0 0 0 1px ${WHITE(0.03)}, inset 0 -26px 48px ${BLACK(0.45)}`,
   off: '#161D2E',
-  stop: '#3A4560',
-  lab: '#7D8AA6',
   lampLine: '#1F2738',
   lampInk: '#7380A0',
+  lampOn: '#05070C',
   video: '#7CBBFF',
 };
 const ART: Readonly<Record<TFaceTheme, IArt>> = {
@@ -35,10 +34,9 @@ const ART: Readonly<Record<TFaceTheme, IArt>> = {
     sheen: `linear-gradient(152deg, ${WHITE(0.9)} 0%, ${WHITE(0)} 34%)`,
     rim: `inset 0 0 0 1px ${WHITE(0.7)}, inset 0 -22px 44px ${NAVY(0.06)}`,
     off: '#DCE0E9',
-    stop: '#A9AFBE',
-    lab: '#5C6275',
     lampLine: '#D3D6E0',
     lampInk: '#5C6275',
+    lampOn: '#FFFFFF',
     video: '#1C64B8',
   },
   dark: NIGHT,
@@ -51,25 +49,39 @@ const ART: Readonly<Record<TFaceTheme, IArt>> = {
   },
 };
 
-const HS = 40;
-const A0 = -125;
-const SPAN = 250;
-const SEGS = Array.from({ length: HS }, (_, i) =>
-  sectorPath(i % 5 === 0 ? 116 : 120, 136, A0 + (SPAN * i) / HS + 0.9 + 360, A0 + (SPAN * (i + 1)) / HS - 0.9 + 360),
-);
-// End stops just past both ends of the scale, like the pins of a gauge.
-const STOPS = [A0 - 2.4, A0 + SPAN + 2.4]
-  .map((deg) => {
-    const [ax, ay] = P(113, deg);
-    const [bx, by] = P(140, deg);
-    return `M${f1(ax)} ${f1(ay)}L${f1(bx)} ${f1(by)}`;
-  })
-  .join('');
+// The scale opens like a horn: thin where the time runs out, tall at a full tank.
+const HS = 46;
+const A0 = -104;
+const SPAN = 208;
+const X = 166;
+const Y = 184;
+const inner = (q: number): number => 124 - 10 * q;
+const outer = (q: number): number => 131 + 21 * q;
+const spot = (rr: number, q: number): string => {
+  const [x, y] = P(rr, A0 + SPAN * q, X, Y);
+  return `${f1(x)} ${f1(y)}`;
+};
+const SEGS = Array.from({ length: HS }, (_, i) => {
+  const a = (i + 0.13) / HS;
+  const b = (i + 0.87) / HS;
+  return `M${spot(inner(a), a)}L${spot(outer(a), a)}L${spot(outer(b), b)}L${spot(inner(b), b)}Z`;
+});
+// A line that follows the outer edge of the scale from one share of it to another.
+const rim = (q0: number, q1: number): string =>
+  `M${Array.from({ length: 13 }, (_, i) => q0 + ((q1 - q0) * i) / 12)
+    .map((q) => spot(outer(q) + 6, q))
+    .join('L')}`;
+const LOW = rim(0, 0.084);
+const HALF = rim(0.095, 0.25);
+const REST = rim(0.261, 1);
 
-// Awake reads as time left; every other state names itself, so a paused or refused session never looks running.
-const label = (m: TFaceModel): string => (m.awake ? (m.indef ? m.topWord : 'time left') : m.topWord);
+// The old figure stays a moment as an afterimage on the glass while the new one is already there.
+const afterglow: TPlay = (now, old) => {
+  now.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 260, easing: EASE_OUT });
+  old.animate([{ opacity: 0.55 }, { opacity: 0 }], { duration: 640, easing: 'ease-out' });
+};
 
-// A filled light is on and a ring is off, so the tell-tales read by shape too.
+// A tell-tale as cars draw them: a symbol, solid when lit and an outline when not.
 function Lamp({
   a,
   on,
@@ -81,173 +93,141 @@ function Lamp({
   on: boolean;
   color: string;
   glow: boolean;
-  children: string;
+  children: ReactNode;
 }) {
   return (
     <span
-      className={L}
+      className={D}
       style={{
-        height: 28,
-        padding: '0 8px',
-        borderRadius: 8,
-        display: 'inline-flex',
+        width: 46,
+        height: 30,
+        borderRadius: 15,
+        display: 'flex',
         alignItems: 'center',
-        gap: 7,
-        fontFamily: MONO,
-        fontSize: lmin(12),
-        letterSpacing: '.1em',
-        whiteSpace: 'nowrap',
-        border: `1px solid ${on ? color : a.lampLine}`,
-        color: on ? color : a.lampInk,
-        background: on ? alpha(color, 0x1f) : 'transparent',
+        justifyContent: 'center',
+        color: on ? a.lampOn : a.lampInk,
+        background: on ? color : 'transparent',
+        boxShadow: on ? (glow ? `0 0 14px ${alpha(color, 0x59)}` : undefined) : `inset 0 0 0 1px ${a.lampLine}`,
       }}
     >
-      <span
-        style={{
-          flex: 'none',
-          width: 6,
-          height: 6,
-          borderRadius: '50%',
-          background: on ? color : 'transparent',
-          boxShadow: on ? (glow ? `0 0 6px ${alpha(color, 0x99)}` : undefined) : `inset 0 0 0 1.5px ${a.lampLine}`,
-        }}
-      />
-      {children}
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        {children}
+      </svg>
     </span>
   );
 }
 
-// A car-dashboard arc of segments with italic digits and tell-tale lights.
+// A driver's display thrown on the glass: a horn-shaped scale of time left over slanted figures and tell-tales.
 export default function Hud({ m }: IDrawProps) {
   const a = ART[m.theme];
   const acc = m.accent;
-  const heat = m.heat(m.frac);
-  const lit = Math.round(m.ringFrac * HS);
+  const q = m.indef ? 1 : m.ringFrac;
+  const heat = m.indef ? m.mc1 : m.heat(q);
+  const lit = m.st === 'up' ? 0 : Math.max(q > 0 ? 1 : 0, Math.round(q * HS));
   const lead = lit > 0 ? SEGS[lit - 1] : undefined;
   const glow = m.night && !m.thumb;
-  const id = useId().replace(/[^a-zA-Z0-9_-]/gu, '');
-  // Each lit segment burns brightest at its outer end, like a bar of a light-emitting gauge.
-  const grad = `${id}-lit`;
   return (
     <div className={PLATE} style={card(m, { background: a.glass, boxShadow: `${CARD_SHADOW[m.theme]}, ${a.rim}` })}>
+      <div
+        className={D}
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background: `radial-gradient(64% 46% at 50% 108%, ${alpha(acc, m.night ? 0x2b : 0x1f)}, transparent)`,
+        }}
+      />
       <svg
-        style={{ position: 'absolute', left: -14, top: -14 }}
-        width="360"
-        height="310"
-        viewBox="0 0 360 310"
+        style={{ position: 'absolute', left: 0, top: 0 }}
+        width="332"
+        height="282"
+        viewBox="0 0 332 282"
         aria-hidden="true"
       >
-        <defs>
-          <radialGradient id={grad} gradientUnits="userSpaceOnUse" cx="180" cy="155" r="136">
-            <stop offset="0.84" style={{ stopColor: heat, stopOpacity: m.night ? 0.62 : 0.78 }} />
-            <stop offset="1" style={{ stopColor: heat, stopOpacity: 1 }} />
-          </radialGradient>
-        </defs>
         <path d={SEGS.slice(lit).join(' ')} fill={a.off} />
-        {glow && lit > 1 && (
-          <path
-            d={SEGS.slice(0, lit - 1).join(' ')}
-            fill="none"
-            strokeWidth="2"
-            strokeLinejoin="round"
-            style={{ stroke: heat, strokeOpacity: 0.26 }}
-          />
-        )}
-        <path d={SEGS.slice(0, Math.max(0, lit - 1)).join(' ')} fill={`url(#${grad})`} />
+        {SEGS.slice(0, Math.max(0, lit - 1)).map((d, i) => (
+          // The light builds toward the reading, like the tail behind a needle.
+          <path key={i} d={d} style={{ fill: heat, fillOpacity: Number((0.42 + (0.58 * (i + 1)) / lit).toFixed(2)) }} />
+        ))}
         {lead && (
-          // The newest segment is the needle: brighter, and breathing while the screen is held.
           <g className={m.live ? 'afx-breath' : undefined}>
             {glow && (
-              <path
-                d={lead}
-                fill="none"
-                strokeWidth="3"
-                strokeLinejoin="round"
-                style={{ stroke: heat, strokeOpacity: 0.32 }}
-              />
+              <path d={lead} fill="none" strokeWidth="7" strokeLinejoin="round" style={{ stroke: alpha(heat, 0x4d) }} />
             )}
-            <path d={lead} style={{ fill: m.night ? `color-mix(in srgb, ${heat} 62%, #FFFFFF)` : heat }} />
+            <path d={lead} style={{ fill: m.night ? `color-mix(in srgb, ${heat} 45%, #FFFFFF)` : heat }} />
           </g>
         )}
-        <path className={D} d={STOPS} strokeWidth="1.5" strokeLinecap="round" stroke={a.stop} />
+        <g className={D} fill="none" strokeWidth="2" strokeLinecap="round">
+          <path d={LOW} style={{ stroke: m.heat(0.05) }} />
+          <path d={HALF} style={{ stroke: m.heat(0.2) }} />
+          <path d={REST} style={{ stroke: a.lampLine }} />
+        </g>
       </svg>
       <div
         style={{
           position: 'absolute',
           left: 0,
-          top: 74,
+          top: 82,
           width: 332,
+          height: 138,
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          gap: 4,
+          justifyContent: 'center',
+          gap: 3,
           color: fxInk(!m.night),
         }}
       >
-        <span
-          className={L}
-          style={{
-            fontFamily: MONO,
-            fontSize: lmin(12),
-            letterSpacing: '.24em',
-            textTransform: 'uppercase',
-            whiteSpace: 'nowrap',
-            color: a.lab,
-          }}
-        >
-          {label(m)}
-        </span>
-        <span
+        <Kicker m={m} color={acc} />
+        <Reading
+          m={m}
+          play={afterglow}
           style={{
             fontFamily: DISPLAY,
-            fontStretch: '112%',
-            // Sized to clear the arc's inner edge (232 wide at the readout) with the slant included.
-            fontSize: fit(m, m.long ? 54 : 68, 48),
+            fontStretch: '100%',
+            // Sized to clear the scale's inner edge with the slant included.
+            fontSize: fitSize(m.digits, 84, 218, 0.6),
+            fontWeight: 700,
+            letterSpacing: '-0.02em',
             whiteSpace: 'nowrap',
-            fontWeight: 600,
-            letterSpacing: '-0.03em',
-            lineHeight: 1,
-            transform: 'skewX(-9deg)',
-            fontVariantNumeric: 'tabular-nums',
+            transform: 'skewX(-10deg)',
             // The readout is lit from within at night; printed ink by day.
-            textShadow: m.night ? `0 0 18px ${alpha(acc, 0x38)}` : undefined,
+            textShadow: m.night ? `0 0 20px ${alpha(acc, 0x4d)}` : undefined,
           }}
-        >
-          {m.digits}
-        </span>
-        <span
-          className={L}
-          style={{
-            fontFamily: MONO,
-            fontSize: lmin(13),
-            letterSpacing: '.06em',
-            whiteSpace: 'nowrap',
-            fontVariantNumeric: 'tabular-nums',
-            color: acc,
-          }}
-        >
-          {m.indef ? 'NO END' : `END ${m.endShort}`}
-        </span>
+        />
+        <EndLine m={m} px={14} style={{ whiteSpace: 'nowrap' }} />
       </div>
       <div
         style={{
           position: 'absolute',
           left: 0,
+          top: 232,
           width: 332,
-          bottom: 22,
           display: 'flex',
           justifyContent: 'center',
           gap: 8,
         }}
       >
-        <Lamp a={a} on={m.awake} color={m.lampValue} glow={glow}>
-          SCREEN
+        <Lamp a={a} on={m.awake} color={acc} glow={glow}>
+          <path d="M3 4.5H17V13.5H3ZM7.5 16.5H12.5" />
         </Lamp>
         <Lamp a={a} on={m.st === 'fallback'} color={a.video} glow={glow}>
-          VIDEO
+          <path d="M6.5 4.5L15 10L6.5 15.5Z" />
         </Lamp>
-        <Lamp a={a} on={m.st === 'paused' || m.st === 'blocked'} color={m.accentValue} glow={glow}>
-          HOLD
+        <Lamp a={a} on={m.st === 'paused' && !m.needs} color={acc} glow={glow}>
+          <path d="M7.5 5V15M12.5 5V15" strokeWidth="2.6" />
+        </Lamp>
+        <Lamp a={a} on={m.st === 'blocked' || m.st === 'unsupported' || m.needs} color={acc} glow={glow}>
+          <path d="M10 3.5L17.5 16.5H2.5ZM10 8.5V11.5M10 14V14.1" />
         </Lamp>
       </div>
       <div
