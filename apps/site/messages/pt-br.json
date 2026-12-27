@@ -59,7 +59,7 @@
     },
     "home": {
       "title": "AwakeTab — Mantenha esta tela ligada",
-      "description": "Mantenha a tela ligada com um clique. Um relógio calmo mostra o tempo restante. 46 mostradores, seis fundos animados, grátis: sem instalar nada, sem conta.",
+      "description": "Mantenha a tela ligada com um clique. Um relógio calmo mostra o tempo restante. 75 mostradores, seis fundos animados, grátis: sem instalar nada, sem conta.",
       "ogAlt": "Relógio do AwakeTab mostrando 38:12 restantes"
     }
   },
@@ -917,6 +917,7 @@
         "none": "Nenhum mostrador chamado “{q}”.",
         "filter": {
           "featured": "Em destaque",
+          "motion": "Números",
           "digital": "Digitais",
           "analog": "Analógicos",
           "ambient": "Ambiente",
@@ -2234,7 +2235,36 @@
       "blob": "Fluido",
       "hud": "HUD",
       "constellation": "Constelação",
-      "halo": "Halo"
+      "halo": "Halo",
+      "countup": "Contagem",
+      "slot": "Caça-níqueis",
+      "digitroll": "Dígitos rolantes",
+      "scramble": "Embaralhado",
+      "blur": "Desfoque",
+      "push": "Empurrão",
+      "pop": "Pop",
+      "retype": "Redigitado",
+      "stagger": "Escadinha",
+      "dotmatrix": "Matriz de pontos",
+      "progress": "Progresso",
+      "stopwatch": "Cronômetro",
+      "pricedrop": "Preço em queda",
+      "delta": "Variação",
+      "barlabels": "Barras com números",
+      "sparkline": "Minigráfico",
+      "bigcount": "Número grande",
+      "stepper": "Passo a passo",
+      "like": "Curtida",
+      "badge": "Sino",
+      "rating": "Avaliação",
+      "dice": "Dados",
+      "abacus": "Ábaco",
+      "tally": "Riscos",
+      "scoreboard": "Placar",
+      "calendar": "Calendário",
+      "elevator": "Elevador",
+      "dial": "Disco de cofre",
+      "particles": "Partículas"
     },
     "blurb": {
       "ring": "O clássico. A luz percorre a ponta do arco e fica âmbar no instante em que o bloqueio pausa.",
@@ -2605,7 +2635,7 @@
     "story": {
       "cue": "Role: o que faz a diferença",
       "faces": {
-        "eyebrow": "46 MOSTRADORES · TODOS GRÁTIS",
+        "eyebrow": "75 MOSTRADORES · TODOS GRÁTIS",
         "h": "Um relógio para cada cômodo",
         "accent": "em que você trabalha.",
         "lead": "Escolha um como quem escolhe um papel de parede. Eles só se mexem enquanto a tela está ligada e ficam parados com movimento reduzido."

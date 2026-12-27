@@ -5,7 +5,7 @@ import { FACE_IDS } from '../src/types.js';
 
 describe('face id migration', () => {
   it('keeps every Glance face id', () => {
-    expect(FACE_IDS).toHaveLength(46);
+    expect(FACE_IDS).toHaveLength(75);
     for (const id of FACE_IDS) expect(migrateFace(id)).toBe(id);
   });
 

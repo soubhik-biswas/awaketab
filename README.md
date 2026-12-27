@@ -64,7 +64,7 @@ Everything is free, with no account, no ads on the awake screen and no tracking.
 | Area | Included |
 | --- | --- |
 | Sessions | Five lengths from 15 minutes to No end; add 5 minutes, 15 minutes or 1 hour while running; Pause, Stop and Start again; sessions survive a reload |
-| Clock faces | 46 faces: analog, digital and ambient. Press **F** to browse them |
+| Clock faces | 75 faces: analog, digital and ambient. Press **F** to browse them |
 | Backgrounds | Six living backgrounds: Aurora, Night sky, Rain on glass, Sunset, Lava lamp and Calm. Motion can be set to still |
 | Look | Light, dark and OLED themes that follow the system setting; 12- or 24-hour time |
 | Your setups | Presets for the things you do every day, recent sessions and history, kept on this device |
@@ -306,7 +306,7 @@ AwakeTab is maintained by one person, a few hours a week. Everyone is welcome to
 
 | Status | Scope |
 | --- | --- |
-| **Live** | The free web tool with 46 faces and six backgrounds, the content site in eight languages, the website widget, wall mode and the preview environment |
+| **Live** | The free web tool with 75 faces and six backgrounds, the content site in eight languages, the website widget, wall mode and the preview environment |
 | **Built, not yet published** | The Chrome and Edge extension (store listing pending) and the `@awaketab/wake` library (npm release pending) |
 | **Built, switched off** | The paid plan for syncing several screens, with sign-in and checkout |
 

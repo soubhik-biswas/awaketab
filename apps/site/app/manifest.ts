@@ -43,7 +43,7 @@ export default function manifest(): MetadataRoute.Manifest & { widgets: TWidget[
     name: 'AwakeTab — Keep your screen awake',
     short_name: 'AwakeTab',
     description:
-      'Keep your screen on with one click. A calm clock shows the time left. 46 faces, six living backgrounds, free — no install, no account.',
+      'Keep your screen on with one click. A calm clock shows the time left. 75 faces, six living backgrounds, free — no install, no account.',
     start_url: '/?source=pwa',
     scope: '/',
     display: 'standalone',

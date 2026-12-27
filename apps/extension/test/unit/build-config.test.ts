@@ -120,7 +120,7 @@ describe('i18n', () => {
     }
     const en = JSON.parse(files[0]?.contents ?? '{}') as Record<string, { message: string }>;
     expect(en.ext_description?.message).toBe(
-      'Keep your screen on with one click. A calm clock shows the time left. 46 faces, all free — no account, no tracking.',
+      'Keep your screen on with one click. A calm clock shows the time left. 75 faces, all free — no account, no tracking.',
     );
   });
 });

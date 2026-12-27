@@ -1,6 +1,6 @@
 {
   "ext.name": "AwakeTab — Keep your screen awake",
-  "ext.description": "Keep your screen on with one click. A calm clock shows the time left. 46 faces, all free — no account, no tracking.",
+  "ext.description": "Keep your screen on with one click. A calm clock shows the time left. 75 faces, all free — no account, no tracking.",
   "ext.command.toggle": "Start or stop keeping the screen awake",
   "ext.pill.ready": "Ready",
   "ext.pill.awake": "Awake · {minutes} min",

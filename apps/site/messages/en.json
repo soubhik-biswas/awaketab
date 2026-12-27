@@ -6,7 +6,7 @@
   "page": {
     "home": {
       "title": "AwakeTab — Keep this screen awake",
-      "description": "Keep your screen on with one click. A calm clock shows the time left. 46 faces, six living backgrounds, free — no install, no account.",
+      "description": "Keep your screen on with one click. A calm clock shows the time left. 75 faces, six living backgrounds, free — no install, no account.",
       "ogAlt": "AwakeTab clock showing 38:12 left"
     },
     "preset": {
@@ -152,7 +152,7 @@
         "q4": "Can I change the shortcut?",
         "a4": "Yes. Open chrome://extensions/shortcuts in Chrome, or edge://extensions/shortcuts in Edge, and set your own. Do that too if another extension already uses Alt+Shift+A.",
         "q5": "Does the extension have all the clock faces and backgrounds?",
-        "a5": "The popup draws the time left on a clock face. The full gallery of 46 faces, the six living backgrounds, presets and history live in the web app: choose “Open full app” at the bottom of the popup."
+        "a5": "The popup draws the time left on a clock face. The full gallery of 75 faces, the six living backgrounds, presets and history live in the web app: choose “Open full app” at the bottom of the popup."
       },
       "band": {
         "title": "Keep the screen on while you work in other tabs"
@@ -1010,6 +1010,7 @@
         "none": "No face called “{q}”.",
         "filter": {
           "featured": "Featured",
+          "motion": "Numbers",
           "digital": "Digital",
           "analog": "Analog",
           "ambient": "Ambient",
@@ -2330,7 +2331,36 @@
       "blob": "Fluid",
       "hud": "HUD",
       "constellation": "Constellation",
-      "halo": "Halo"
+      "halo": "Halo",
+      "countup": "Count up",
+      "slot": "Slot machine",
+      "digitroll": "Digit roll",
+      "scramble": "Scramble",
+      "blur": "Motion blur",
+      "push": "Push up",
+      "pop": "Pop",
+      "retype": "Retype",
+      "stagger": "Stagger",
+      "dotmatrix": "Dot matrix",
+      "progress": "Progress",
+      "stopwatch": "Stopwatch",
+      "pricedrop": "Price drop",
+      "delta": "Delta badge",
+      "barlabels": "Bar labels",
+      "sparkline": "Sparkline",
+      "bigcount": "Big count",
+      "stepper": "Stepper",
+      "like": "Like",
+      "badge": "Badge",
+      "rating": "Rating",
+      "dice": "Dice",
+      "abacus": "Abacus",
+      "tally": "Tally",
+      "scoreboard": "Scoreboard",
+      "calendar": "Calendar",
+      "elevator": "Elevator",
+      "dial": "Dial",
+      "particles": "Particles"
     },
     "blurb": {
       "ring": "The signature. The lamp rides the end of the arc and turns amber the moment the lock pauses.",
@@ -2378,7 +2408,36 @@
       "blob": "A morphing gradient orb, like a voice assistant at rest.",
       "hud": "A car-dashboard arc of segments with italic digits and tell-tale lamps.",
       "constellation": "Each minute left is a star; they join into a constellation.",
-      "halo": "A glowing gradient ring that closes toward 12."
+      "halo": "A glowing gradient ring that closes toward 12.",
+      "countup": "The figures run up to the time left over an underline that is the session.",
+      "slot": "Four reels behind one payline; the minute reels take a whole turn when a minute goes.",
+      "digitroll": "A launch-clock T and figures that each turn only as far as they have to.",
+      "scramble": "Coded figures that run through noise, then settle on the new time.",
+      "blur": "Each change streaks through and leaves a soft trail under the time.",
+      "push": "Giant minutes: the next value comes up from below and pushes the last one out.",
+      "pop": "A burst of rays around the time, one for each fortieth of the session.",
+      "retype": "A text field that deletes what is out of date and types the new time.",
+      "stagger": "The time comes down a flight of steps, one figure after another.",
+      "dotmatrix": "A panel of round lamps that fade from one figure to the next.",
+      "progress": "The share left, as a percentage that rides the end of its bar.",
+      "stopwatch": "A pocket stopwatch: the lit sector is the minutes left, the hand runs the seconds.",
+      "pricedrop": "A price tag that only gets cheaper, with the last minute struck out.",
+      "delta": "The time left over a badge with the change since the start.",
+      "barlabels": "Minutes, seconds and the share left as a small bar chart.",
+      "sparkline": "The session as a burn-down: solid to now, dashed to the end.",
+      "bigcount": "The whole session as one large count of seconds.",
+      "stepper": "The minute just gone, the one running and the one to come, in one pill.",
+      "like": "A heart filled to the time left that beats softly each second.",
+      "badge": "A bell with the minutes left as its count; it swings when the count changes.",
+      "rating": "Five stars at the start and none at the end, emptying second by second.",
+      "dice": "Four dice that roll over to each new figure.",
+      "abacus": "Four rods of beads, one for each figure of the time left.",
+      "tally": "The minutes left counted in fives and rubbed out one by one.",
+      "scoreboard": "Minutes against seconds, with a lamp for each quarter still to play.",
+      "calendar": "A tear-off block with a page for every minute.",
+      "elevator": "A lift that goes down one floor a minute.",
+      "dial": "A safe dial that turns until the minutes left stand under the pointer.",
+      "particles": "Figures made of loose grains that drift into the next shape."
     },
     "t": {
       "top": {
@@ -2523,7 +2582,7 @@
         "price": "No charge",
         "d": "Everything AwakeTab does, on this screen, for good.",
         "f1": "Any length, or no end",
-        "f2": "All 46 faces and every vibe",
+        "f2": "All 75 faces and every vibe",
         "f3": "Face studio and the ambient mixer",
         "f4": "Presets, history and the ⌘K palette",
         "f5": "Light, dark and OLED themes",
@@ -2962,7 +3021,7 @@
       "eyebrow": "CHANGELOG",
       "h1": "What’s new",
       "lead": "Every release, newest first.",
-      "ogAlt": "What’s new in AwakeTab: 46 clock faces and six living backgrounds"
+      "ogAlt": "What’s new in AwakeTab: 75 clock faces and six living backgrounds"
     },
     "pro": {
       "eyebrow": "AWAKETAB PRO",
@@ -2973,7 +3032,7 @@
     "story": {
       "cue": "Scroll — what makes it different",
       "faces": {
-        "eyebrow": "46 FACES · ALL FREE",
+        "eyebrow": "75 FACES · ALL FREE",
         "h": "A clock for every room",
         "accent": "you work in.",
         "lead": "Pick one the way you pick a wallpaper. They move only while the screen is awake, and stand still for reduced motion."

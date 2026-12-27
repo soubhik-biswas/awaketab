@@ -1,6 +1,6 @@
 {
   "ext.name": "AwakeTab — Keep your screen awake",
-  "ext.description": "Gardez l’écran allumé en un clic. Une horloge calme montre le temps restant. 46 cadrans, tout gratuit — sans compte ni suivi.",
+  "ext.description": "Gardez l’écran allumé en un clic. Une horloge calme montre le temps restant. 75 cadrans, tout gratuit — sans compte ni suivi.",
   "ext.command.toggle": "Démarrer ou arrêter le maintien de l’écran allumé",
   "ext.pill.ready": "Prêt",
   "ext.pill.awake": "Éveillé · {minutes} min",

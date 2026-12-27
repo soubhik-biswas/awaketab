@@ -12,7 +12,7 @@ export type TGlanceFace = TFaceId;
 
 export const COLLECTIONS = FACE_COLLECTIONS;
 
-export const FILTERS: readonly TFilter[] = ['featured', 'digital', 'analog', 'ambient', 'all'];
+export const FILTERS: readonly TFilter[] = ['featured', 'motion', 'digital', 'analog', 'ambient', 'all'];
 
 export const tagOf = (k: TFaceId): TFaceKind => faceKind(k);
 

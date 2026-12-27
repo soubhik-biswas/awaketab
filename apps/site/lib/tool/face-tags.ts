@@ -5,7 +5,37 @@ import type { TTag } from '@/components/tool/kit';
 const HOT = ['aurora', 'liquid', 'flip', 'neon'];
 const PICK = ['eclipse', 'skeleton', 'chrono', 'nixie'];
 const NIGHT = ['moon', 'lcd', 'orbit', 'constellation'];
-const NEW = ['glass', 'bauhaus', 'poster', 'eink', 'waveform', 'blob', 'hud', 'halo'];
+const NEW = [
+  'countup',
+  'slot',
+  'digitroll',
+  'scramble',
+  'blur',
+  'push',
+  'pop',
+  'retype',
+  'stagger',
+  'dotmatrix',
+  'progress',
+  'stopwatch',
+  'pricedrop',
+  'delta',
+  'barlabels',
+  'sparkline',
+  'bigcount',
+  'stepper',
+  'like',
+  'badge',
+  'rating',
+  'dice',
+  'abacus',
+  'tally',
+  'scoreboard',
+  'calendar',
+  'elevator',
+  'dial',
+  'particles',
+];
 
 export function faceTag(face: string): TTag | null {
   if (HOT.includes(face)) return 'hot';

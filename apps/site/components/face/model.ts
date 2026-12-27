@@ -27,7 +27,7 @@ export interface IFaceProps {
   className?: string;
 }
 
-// The gallery order of the 46 Glance faces (the same list as FACE_IDS in @awaketab/core).
+// The gallery order of the 75 faces (the same list as FACE_IDS in @awaketab/core).
 export const FACE_IDS = [
   'ring',
   'bold',
@@ -75,6 +75,35 @@ export const FACE_IDS = [
   'hud',
   'constellation',
   'halo',
+  'countup',
+  'slot',
+  'digitroll',
+  'scramble',
+  'blur',
+  'push',
+  'pop',
+  'retype',
+  'stagger',
+  'dotmatrix',
+  'progress',
+  'stopwatch',
+  'pricedrop',
+  'delta',
+  'barlabels',
+  'sparkline',
+  'bigcount',
+  'stepper',
+  'like',
+  'badge',
+  'rating',
+  'dice',
+  'abacus',
+  'tally',
+  'scoreboard',
+  'calendar',
+  'elevator',
+  'dial',
+  'particles',
 ] as const;
 
 export type TFaceId = (typeof FACE_IDS)[number];

@@ -62,7 +62,7 @@ export const Cws02 = () => (
 export const Cws03 = () => (
   <ToolCws
     tone="dark"
-    eyebrow="46 faces · all free"
+    eyebrow="75 faces · all free"
     headline={
       <>
         Pick a clock that <Accent>feels like yours.</Accent>

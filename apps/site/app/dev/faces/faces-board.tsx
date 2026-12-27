@@ -45,6 +45,7 @@ const TOTALS = [
   [1800, '30 min'],
   [3600, '1 hour'],
   [7200, '2 hours'],
+  [36_000, '10 hours'],
 ] as const;
 
 const KIND = { digital: 'Digital', analog: 'Analog', ambient: 'Ambient' } as const;
@@ -52,7 +53,7 @@ const KIND = { digital: 'Digital', analog: 'Analog', ambient: 'Ambient' } as con
 const LAMPS = ['', '#3DF58E', '#FFC53D', '#7CBBFF', '#9F7BFF'] as const;
 // The sizes the no-overflow rule is checked at, from the dock thumbnail to fullscreen.
 const SIZES = [44, 64, 96, 160, 200, 300, 360, 640] as const;
-const COLLECTIONS: readonly TFaceCollection[] = ['featured', 'digital', 'analog', 'ambient', 'all'];
+const COLLECTIONS: readonly TFaceCollection[] = ['featured', 'motion', 'digital', 'analog', 'ambient', 'all'];
 
 const mono: CSSProperties = { fontFamily: 'var(--font-geist-mono), monospace', fontSize: 12 };
 const sectionStyle = (b: (typeof BANDS)[number]): CSSProperties => ({
@@ -75,7 +76,7 @@ const cardStyle = (b: (typeof BANDS)[number]): CSSProperties => ({
   border: `1px solid ${b.line}`,
 });
 
-// Dev-only replica of the faces board: all 46 faces on their tiles in dark, light and OLED, the state rows, the
+// Dev-only replica of the faces board: all 75 faces on their tiles in dark, light and OLED, the state rows, the
 // sizes the no-overflow rule is checked at, and the gallery tiles.
 export function FacesBoard() {
   const [state, setState] = useState<TFaceState>('running');
@@ -226,7 +227,7 @@ export function FacesBoard() {
         <header className="flex items-end justify-between gap-[60px]">
           <div className="flex flex-col gap-2.5">
             <span style={{ ...mono, fontSize: 16, letterSpacing: '.14em', color: '#3DF58E' }}>
-              THE 46 FACES · DARK, LIGHT AND OLED
+              THE 75 FACES · DARK, LIGHT AND OLED
             </span>
             <h1 className="m-0 font-display text-[76px] leading-none font-bold tracking-[-0.04em]">
               One family of clocks.

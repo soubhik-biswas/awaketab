@@ -28,7 +28,7 @@ export interface ISettings {
   v: 1;
   theme: 'auto' | 'light' | 'dark' | 'oled';        // default 'auto'
   accent: string;                                   // default '#087B87'; kept so older records still read. The tool no longer offers a lamp colour: Face studio keeps its own accent in at.v1.studio (§2.9a)
-  face: TFace;                                      // one of FACE_IDS in packages/core/src/types.ts (the 46 Glance faces, 00-conventions.md §13.31); default 'ring' — the remembered clock face; the faces gallery writes it. Read through migrateFace: retired and old ids map to a face that stays ('led' → 'lcd', 'terminal' → 'lcd', 'pulse' → 'waveform', 'matrix' → 'lcd', 'word' → 'words', 'analog' saved with faceStyles.analog 'luxe' → 'luxe'); any other unknown value reads as 'ring'; faceStyles is dropped on read
+  face: TFace;                                      // one of FACE_IDS in packages/core/src/types.ts (the 75 Glance faces, 00-conventions.md §13.31); default 'ring' — the remembered clock face; the faces gallery writes it. Read through migrateFace: retired and old ids map to a face that stays ('led' → 'lcd', 'terminal' → 'lcd', 'pulse' → 'waveform', 'matrix' → 'lcd', 'word' → 'words', 'analog' saved with faceStyles.analog 'luxe' → 'luxe'); any other unknown value reads as 'ring'; faceStyles is dropped on read
   defaultPreset: TPresetId;                          // 'p15'|'p30'|'p45'|'p60'|'p120'|'p240'|'pinf'|'custom'|'until'; default 'pinf'
   lastCustomMs: number;                             // default 90 * 60_000
   lastUntilWall: string | null;                     // 'HH:MM', default null

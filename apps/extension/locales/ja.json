@@ -1,6 +1,6 @@
 {
   "ext.name": "AwakeTab — Keep your screen awake",
-  "ext.description": "ワンクリックで画面をつけたままに。落ち着いた時計が残り時間を表示します。46種類の文字盤、すべて無料。アカウント不要、追跡なし。",
+  "ext.description": "ワンクリックで画面をつけたままに。落ち着いた時計が残り時間を表示します。75種類の文字盤、すべて無料。アカウント不要、追跡なし。",
   "ext.command.toggle": "画面のスリープ防止を開始・停止",
   "ext.pill.ready": "準備完了",
   "ext.pill.awake": "起動中 · {minutes}分",
