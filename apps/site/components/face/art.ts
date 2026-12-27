@@ -6,8 +6,6 @@ export type TThemed<T> = Readonly<Record<TFaceTheme, T>>;
 
 // Fixed art colours shared by several faces. Each face's own art colours sit at the top of its module.
 export const SNOW = '#EEF2FA';
-// The sub-dial and digital-window ground of Chronograph and Pilot.
-export const SUB_DIAL: TThemed<string> = { light: '#EFEFF6', dark: '#0A0B10', oled: '#05070C' };
 export const WHITE = (a: number): string => `rgba(255,255,255,${a})`;
 export const BLACK = (a: number): string => `rgba(0,0,0,${a})`;
 export const NAVY = (a: number): string => `rgba(11,16,32,${a})`;

@@ -299,7 +299,7 @@ Every setting is listed with its purpose in `apps/site/.env.example`. Rules: sec
 | Slice | Budget | Mechanism |
 |---|---|---|
 | `@awaketab/wake` | Core entry ≤ 3.4 KB gz; the fallback clips are a separate entry (`@awaketab/wake/video`, ≤ 2.2 KB) loaded on first use; IIFE ≤ 5.8 KB; each adapter ≤ 400 B (`size-limit`, `packages/wake/package.json`) | Hand-written state machine, no classes, no dependencies |
-| `@awaketab/core` | ≤ 7 KB (`size-limit`, `packages/core/package.json`) | No schema library; hand-written guards |
+| `@awaketab/core` | ≤ 7.25 KB (`size-limit`, `packages/core/package.json`) | No schema library; hand-written guards |
 | The site | No byte budget is set yet (`00-conventions.md` §11) | Prerendered pages are served from the Worker's static assets; faces other than Ring load on first use; fonts are self-hosted by `next/font`, and Japanese and Chinese use the device's fonts, so pages make no third-party font request |
 | Lighthouse (mobile) | Performance ≥ 95, LCP ≤ 1.2 s, TBT ≤ 100 ms, CLS 0 | Lighthouse CI on every pull request (`13-testing-strategy.md` §6) |
 

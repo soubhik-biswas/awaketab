@@ -1,286 +1,275 @@
-import { Fragment, useId } from 'react';
-import { BLACK, NAVY, type TThemed, WHITE } from '../art';
-import { big, D, fit, type IDrawProps, Kicker, L, lmin, MONO, PLATE } from '../kit';
+import { useId } from 'react';
+import type { TThemed } from '../art';
+import { crossFade, fitSize, Reading, Status } from '../change';
+import { alpha, f1 } from '../geometry';
+import { card, D, EndLine, type IDrawProps, L, lmin, MONO, PLATE } from '../kit';
 
-// A glass 240 × 290 at 60, 10 with a 7 px wall; the water stands in the 226 × 276 hollow inside it.
-const GLASS_TOP = 10;
-const GLASS_H = 290;
-const WALL = 7;
-const CAV_W = 226;
-const CAV_H = 276;
-// A full glass stops 26 below the hollow's top, so the moving surface never reaches the rim.
-const WATER_MAX = 250;
-const FLOOR = GLASS_TOP + WALL + CAV_H;
-const SCALE = [0, 0.25, 0.5, 0.75, 1];
-// Graduations every 5 %, from 10 % up, where the hollow's rounded floor leaves room for them.
-const GRADS = Array.from({ length: 19 }, (_, i) => (i + 2) / 20);
-// Ten 44 px half-waves: the loop moves 176 px, so 440 px keeps the 226 px hollow covered at every step.
+// The sea stands HIGH from the card's top at high tide and falls to LOW, the bed, at the end.
+const W = 332;
+const H = 282;
+const HIGH = 58;
+const LOW = 252;
+const RANGE = LOW - HIGH;
+// Fourteen 44 px half-waves: the loop moves 176 px, so 616 px keeps the 332 px card covered at every step.
+const WAVE_W = 616;
 const crest = (y: number, dy: number): string =>
-  `M0 ${y} Q22 ${y + dy} 44 ${y}${Array.from({ length: 9 }, (_, i) => ` T${(i + 2) * 44} ${y}`).join('')}`;
-const WAVE_W = 440;
-// The surface's mean sits MEAN down each wave drawing, so the drawing's top is placed MEAN above the level.
-const MEAN = 8;
-const AMP = 7;
-const BODY_H = MEAN + CAV_H;
-const RISE = 5;
+  `M0 ${y}Q22 ${y + dy} 44 ${y}${Array.from({ length: 13 }, (_, i) => `T${(i + 2) * 44} ${y}`).join('')}`;
+const MEAN = 10;
+const SEA_H = MEAN + H;
+const FRONT = crest(MEAN, -8);
+const BACK = crest(MEAN, 7);
+const QUARTERS = [1, 0.75, 0.5, 0.25, 0];
 const mark = (total: number, q: number): string =>
   total >= 7200
     ? q === 0
       ? '0'
       : `${Number(((total / 3600) * q).toFixed(1))}h`
     : String(Math.round((total / 60) * q));
+
+// The tide staff: blocks of a twentieth, a wider one at each quarter.
+const POST_X = 262;
+const POST_W = 11;
+const BLOCKS = Array.from({ length: 10 }, (_, i) => f1(HIGH + (RANGE / 10) * i));
+const BED = `M0 250C34 240 64 246 96 251C140 258 176 246 214 249C252 252 290 240 ${W} 246V${H}H0Z`;
+const ROCKS =
+  'M-4 262C2 232 16 218 34 220C48 222 52 232 66 234C82 236 90 250 98 264ZM196 262C204 246 214 240 226 242C236 232 254 230 264 240C278 238 288 250 294 264Z';
+const ROCK_TOPS =
+  'M2 238C10 224 22 219 34 220C46 222 50 230 62 233C48 235 40 229 30 229C18 228 10 232 2 238ZM206 249C212 242 220 240 227 242C238 232 253 231 263 239C250 238 242 240 232 247C222 247 214 246 206 249Z';
+const SHAFTS = ['M30 0H64L20 200H-40Z', 'M118 0H138L112 200H70Z', 'M196 0H240L236 200H172Z'];
 const BUBBLES = [
-  { left: 40, bottom: 10, d: 6, delay: 0 },
-  { left: 150, bottom: 4, d: 7, delay: 1.6 },
-  { left: 92, bottom: 16, d: 5, delay: 3 },
+  { left: 52, bottom: 24, d: 6, delay: 0 },
+  { left: 186, bottom: 18, d: 7, delay: 1.6 },
+  { left: 122, bottom: 30, d: 5, delay: 3 },
+  { left: 236, bottom: 40, d: 4, delay: 2.2 },
 ];
 
-const WALL_BG: TThemed<string> = {
-  light: 'linear-gradient(135deg, #FFFFFF 0%, #EFF0F7 55%, #E2E4EE 100%)',
-  dark: 'linear-gradient(135deg, #232B40 0%, #151A28 50%, #0C0F17 100%)',
-  oled: '#06070B',
+interface IArt {
+  air: string;
+  base: string;
+  bed: string;
+  rock: string;
+  rockTop: string;
+  post: readonly [string, string];
+  // How much of the state colour the far water, the body and the depths hold, in percent.
+  tint: readonly [number, number, number];
+  veil: readonly [number, number];
+}
+const ART: TThemed<IArt> = {
+  light: {
+    air: 'radial-gradient(90% 70% at 74% 0%, #FFFFFF, transparent 70%), linear-gradient(180deg, #E3EBF6 0%, #F2F4F8 60%, #F1ECE4 100%)',
+    base: '#F4FAFF',
+    bed: '#DCD5C8',
+    rock: '#C6CAD4',
+    rockTop: '#DADDE4',
+    post: ['#FFFFFF', '#3C4257'],
+    tint: [16, 26, 44],
+    veil: [0x47, 0x1f],
+  },
+  dark: {
+    air: 'radial-gradient(90% 70% at 74% 0%, #1D2942, transparent 72%), linear-gradient(180deg, #0B101D 0%, #0D1322 60%, #10141F 100%)',
+    base: '#081120',
+    bed: '#1B1F2C',
+    rock: '#232A3B',
+    rockTop: '#343D53',
+    post: ['#D5DBE8', '#1C2333'],
+    tint: [44, 34, 14],
+    veil: [0x52, 0x1a],
+  },
+  oled: {
+    air: '#000000',
+    base: '#000000',
+    bed: '#0B0D13',
+    rock: '#11151F',
+    rockTop: '#1D2433',
+    post: ['#B7BFD0', '#0F131D'],
+    tint: [38, 28, 8],
+    veil: [0x52, 0x1a],
+  },
 };
-const WALL_SHADOW: TThemed<string> = {
-  light: `inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 ${NAVY(0.07)}, 0 0 0 1px #D4D4E2, 0 18px 36px ${NAVY(0.12)}`,
-  dark: `inset 1px 1px 0 ${WHITE(0.14)}, inset -1px -1px 0 ${BLACK(0.5)}, 0 0 0 1px #262A35, 0 24px 48px ${BLACK(0.5)}`,
-  oled: `inset 1px 1px 0 ${WHITE(0.1)}, 0 0 0 1px #1A2236`,
-};
-const HOLLOW_BG: TThemed<string> = {
-  light: 'linear-gradient(90deg, #E9EBF3 0%, #FAFBFE 32%, #F3F4F9 70%, #E4E6EF 100%)',
-  dark: 'linear-gradient(90deg, #090D18 0%, #121A2C 34%, #0E1422 70%, #070A12 100%)',
-  oled: '#000000',
-};
-const HOLLOW_SHADOW: TThemed<string> = {
-  light: `inset 0 2px 8px ${NAVY(0.1)}, inset 0 0 0 1px ${NAVY(0.06)}`,
-  dark: `inset 0 2px 10px ${BLACK(0.6)}, inset 0 0 0 1px ${WHITE(0.04)}`,
-  oled: `inset 0 0 0 1px ${WHITE(0.06)}`,
-};
-// The ground the water's colour is mixed into, so the body stays opaque under the moving far surface.
-const WATER_BASE: TThemed<string> = { light: '#FFFFFF', dark: '#0B1120', oled: '#000000' };
 
 const mix = (c: string, pct: number, base: string): string => `color-mix(in srgb, ${c} ${pct}%, ${base})`;
 
-// The water climbs the glass a few px at each wall, the meniscus.
-const meniscus = (right: boolean): { fill: string; edge: string } => {
-  const [wall, inner, ctl] = right ? [14, 0, 12.5] : [0, 14, 1.5];
-  const edge = `M${wall} ${MEAN - RISE} Q${ctl} ${MEAN} ${inner} ${MEAN}`;
-  return { edge, fill: `${edge} V${MEAN + RISE} H${wall} Z` };
-};
-const MENISCI = [meniscus(false), meniscus(true)];
-
-// The water level is the time left. Calm and glanceable.
+// The time stands in the sea. The water falls past it as the session runs and leaves the wet wall and the bed behind.
 export default function Tide({ m }: IDrawProps) {
-  const { t, accent, theme, night } = m;
-  const grad = `af-td${useId().replace(/[^a-zA-Z0-9_-]/gu, '')}`;
+  const id = `af-td${useId().replace(/[^a-zA-Z0-9_-]/gu, '')}`;
+  const { accent, theme, night, t } = m;
+  const a = ART[theme];
   const q = m.indef ? 1 : m.ringFrac;
-  const water = Number((WATER_MAX * q).toFixed(1));
-  const base = WATER_BASE[theme];
-  // Night water deepens toward the floor by darkening; day water by gaining colour.
-  const [far, surface, body, deep] = night ? [46, 40, 28, 18] : [18, 26, 34, 48];
-  const glint = night ? mix(accent, 55, '#FFFFFF') : WHITE(0.9);
-  const spec = (a: number): string => WHITE(night ? a : Math.min(1, a * 3.5));
-  const tick = night ? WHITE(0.28) : NAVY(0.28);
-  let majors = '';
-  let minors = '';
-  for (const g of GRADS) {
-    const y = (CAV_H - WATER_MAX * g).toFixed(1);
-    if (Math.round(g * 20) % 5 === 0) majors += `M207 ${y}H219`;
-    else minors += `M213 ${y}H219`;
-  }
-  // The end line breaks only between its phrases, never inside a time.
-  const phrases = m.endLine.split(' · ');
+  const level = HIGH + RANGE * (1 - q);
+  const [far, body, deep] = a.tint;
+  const foam = mix(accent, night ? 45 : 12, '#FFFFFF');
+  const sea = { transform: `translateY(${f1(level - MEAN)}px)` };
+  // With the tide out only a skin of water is left on the bed.
+  const wet = q > 0.002;
   return (
-    <>
+    <div className={PLATE} style={card(m, { background: a.air })}>
       <div
-        className={PLATE}
+        className={D}
         style={{
           position: 'absolute',
-          left: 60,
-          top: GLASS_TOP,
-          width: 240,
-          height: GLASS_H,
-          borderRadius: 52,
-          isolation: 'isolate',
-          background: WALL_BG[theme],
-          boxShadow: WALL_SHADOW[theme],
+          left: 0,
+          top: HIGH,
+          width: W,
+          height: `${f1(level - HIGH)}px`,
+          borderTop: `1px dashed ${alpha(accent, 0x80)}`,
+          background: `linear-gradient(180deg, ${alpha(accent, 0x05)}, ${alpha(accent, night ? 0x1f : 0x24)})`,
         }}
-      >
-        <div
-          style={{
-            position: 'absolute',
-            left: WALL,
-            top: WALL,
-            width: CAV_W,
-            height: CAV_H,
-            borderRadius: 45,
-            overflow: 'hidden',
-            isolation: 'isolate',
-            background: HOLLOW_BG[theme],
-            boxShadow: HOLLOW_SHADOW[theme],
-          }}
-        >
-          {water > 0 && (
-            <div className="af-tr" style={{ position: 'absolute', left: 0, bottom: 0, width: CAV_W, height: water }}>
-              <svg
-                className="afx-wave2"
-                style={{ position: 'absolute', left: 0, top: -MEAN - 3 }}
-                width={WAVE_W}
-                height="20"
-                viewBox={`0 0 ${WAVE_W} 20`}
-                aria-hidden="true"
-              >
-                <path d={`${crest(MEAN, AMP * 0.8)} V20 H0 Z`} style={{ fill: mix(accent, far, base) }} />
-              </svg>
-              <svg
-                className="afx-wave"
-                style={{ position: 'absolute', left: 0, top: -MEAN }}
-                width={WAVE_W}
-                height={BODY_H}
-                viewBox={`0 0 ${WAVE_W} ${BODY_H}`}
-                aria-hidden="true"
-              >
-                <defs>
-                  <linearGradient id={grad} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" style={{ stopColor: mix(accent, surface, base) }} />
-                    <stop offset=".1" style={{ stopColor: mix(accent, body, base) }} />
-                    <stop offset="1" style={{ stopColor: mix(accent, deep, base) }} />
-                  </linearGradient>
-                </defs>
-                <path d={`${crest(MEAN, -AMP)} V${BODY_H} H0 Z`} fill={`url(#${grad})`} />
-                <path d={crest(MEAN, -AMP)} fill="none" strokeWidth="1.4" opacity=".6" style={{ stroke: glint }} />
-              </svg>
-              {MENISCI.map((s, i) => (
-                <svg
-                  key={i}
-                  style={{ position: 'absolute', top: -MEAN, ...(i ? { right: 0 } : { left: 0 }) }}
-                  width="14"
-                  height={MEAN + RISE}
-                  viewBox={`0 0 14 ${MEAN + RISE}`}
-                  aria-hidden="true"
-                >
-                  <path d={s.fill} style={{ fill: mix(accent, surface, base) }} />
-                  <path d={s.edge} fill="none" strokeWidth="1.4" opacity=".6" style={{ stroke: glint }} />
-                </svg>
-              ))}
-              {m.live && (
-                <div
-                  className={D}
-                  style={{ position: 'absolute', left: 0, top: 0, width: CAV_W, height: water, overflow: 'hidden' }}
-                >
-                  {BUBBLES.map((b) => (
-                    <span
-                      key={b.left}
-                      className="afx-rise"
-                      data-delay={b.delay}
-                      style={{
-                        position: 'absolute',
-                        left: b.left,
-                        bottom: b.bottom,
-                        width: b.d,
-                        height: b.d,
-                        borderRadius: '50%',
-                        border: `1px solid ${glint}`,
-                        background: `radial-gradient(circle at 35% 30%, ${WHITE(0.75)} 0 16%, transparent 30%)`,
-                      }}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
+      />
+      {wet && (
+        <div className="af-tr" style={{ position: 'absolute', left: 0, top: 0, width: W, height: SEA_H, ...sea }}>
           <svg
-            className={D}
-            style={{ position: 'absolute', left: 0, top: 0 }}
-            width={CAV_W}
-            height={CAV_H}
-            viewBox={`0 0 ${CAV_W} ${CAV_H}`}
+            className="afx-wave2"
+            style={{ position: 'absolute', left: 0, top: -7 }}
+            width={WAVE_W}
+            height={SEA_H}
+            viewBox={`0 0 ${WAVE_W} ${SEA_H}`}
             aria-hidden="true"
           >
-            <path d={majors} strokeWidth="1.5" style={{ stroke: tick }} />
-            <path d={minors} strokeWidth="1" style={{ stroke: tick }} />
+            <path d={`${BACK}V${SEA_H}H0Z`} style={{ fill: mix(accent, far, a.base) }} />
+            <path d={BACK} fill="none" strokeWidth="1" opacity=".5" style={{ stroke: foam }} />
+          </svg>
+          <div
+            style={{
+              position: 'absolute',
+              left: 0,
+              top: MEAN + 5,
+              width: W,
+              height: H,
+              background: `linear-gradient(180deg, ${mix(accent, far, a.base)} 0, ${mix(accent, body, a.base)} 34px, ${mix(accent, deep, a.base)} 210px)`,
+            }}
+          />
+          <svg
+            className={D}
+            style={{ position: 'absolute', left: 0, top: MEAN + 5 }}
+            width={W}
+            height="200"
+            viewBox={`0 0 ${W} 200`}
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id={`${id}s`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="190">
+                <stop offset="0" style={{ stopColor: foam, stopOpacity: night ? 0.26 : 0.75 }} />
+                <stop offset="1" style={{ stopColor: foam, stopOpacity: 0 }} />
+              </linearGradient>
+            </defs>
+            {SHAFTS.map((d, i) => (
+              <path key={d} className="afx-breath" data-delay={i} d={d} fill={`url(#${id}s)`} />
+            ))}
           </svg>
         </div>
-        <span
-          style={{
-            position: 'absolute',
-            left: 14,
-            top: 30,
-            width: 8,
-            height: 168,
-            borderRadius: 4,
-            background: `linear-gradient(180deg, ${spec(0.22)}, ${spec(0)})`,
-          }}
+      )}
+      <svg
+        style={{ position: 'absolute', left: 0, top: 0 }}
+        width={W}
+        height={H}
+        viewBox={`0 0 ${W} ${H}`}
+        aria-hidden="true"
+      >
+        <g className={D}>
+          <path d={ROCKS} style={{ fill: a.rock }} />
+          <path d={ROCK_TOPS} style={{ fill: a.rockTop }} />
+        </g>
+        <rect x={POST_X} y={HIGH - 16} width={POST_W} height={LOW - HIGH + 22} rx="2" style={{ fill: a.post[0] }} />
+        <g className={D} style={{ fill: a.post[1] }}>
+          {BLOCKS.map((y, i) => (
+            <rect key={y} x={POST_X + (i % 2 ? POST_W / 2 : 0)} y={y} width={POST_W / 2} height={f1(RANGE / 20)} />
+          ))}
+        </g>
+        <path d={BED} style={{ fill: a.bed }} />
+      </svg>
+      <div
+        style={{
+          position: 'absolute',
+          left: 26,
+          top: 96,
+          width: 230,
+          height: 88,
+          display: 'flex',
+          alignItems: 'center',
+        }}
+      >
+        <Reading
+          m={m}
+          play={crossFade}
+          style={{ fontSize: fitSize(m.digits, 82, 226), fontWeight: 700, letterSpacing: '-0.045em' }}
         />
-        <span
-          style={{
-            position: 'absolute',
-            left: 14,
-            top: 206,
-            width: 8,
-            height: 22,
-            borderRadius: 4,
-            background: spec(0.08),
-          }}
-        />
-        <span
-          style={{
-            position: 'absolute',
-            left: 227,
-            top: 44,
-            width: 2.5,
-            height: 110,
-            borderRadius: 2,
-            background: `linear-gradient(180deg, ${spec(0.12)}, ${spec(0)})`,
-          }}
-        />
+      </div>
+      {wet && (
+        <div className="af-tr" style={{ position: 'absolute', left: 0, top: 0, width: W, height: SEA_H, ...sea }}>
+          <svg
+            className="afx-wave"
+            style={{ position: 'absolute', left: 0, top: 0 }}
+            width={WAVE_W}
+            height={SEA_H}
+            viewBox={`0 0 ${WAVE_W} ${SEA_H}`}
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id={`${id}f`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="150">
+                <stop offset="0" style={{ stopColor: alpha(accent, a.veil[0]) }} />
+                <stop offset="1" style={{ stopColor: alpha(accent, a.veil[1]) }} />
+              </linearGradient>
+            </defs>
+            <path d={`${FRONT}V${SEA_H}H0Z`} fill={`url(#${id}f)`} />
+            <path d={FRONT} fill="none" strokeWidth="2" style={{ stroke: night ? foam : accent }} />
+          </svg>
+        </div>
+      )}
+      {wet && m.live && (
         <div
+          className={D}
           style={{
             position: 'absolute',
             left: 0,
-            top: 0,
-            width: 240,
-            height: GLASS_H,
-            padding: '0 30px',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 6,
-            textAlign: 'center',
+            top: `${f1(level + 6)}px`,
+            width: W,
+            bottom: 0,
+            overflow: 'hidden',
           }}
         >
-          <Kicker m={m} color={t.ink} />
-          <span style={{ ...big(fit(m, m.long ? 40 : 54, 36)), whiteSpace: 'nowrap' }}>{m.digits}</span>
-          <span className={L} style={{ fontSize: lmin(14), color: t.ink }}>
-            {phrases.map((p, i) => (
-              <Fragment key={p}>
-                {i > 0 && ' '}
-                <span style={{ whiteSpace: 'nowrap' }}>{i < phrases.length - 1 ? `${p} ·` : p}</span>
-              </Fragment>
-            ))}
-          </span>
+          {BUBBLES.map((b) => (
+            <span
+              key={b.left}
+              className="afx-rise"
+              data-delay={b.delay}
+              style={{
+                position: 'absolute',
+                left: b.left,
+                bottom: b.bottom,
+                width: b.d,
+                height: b.d,
+                borderRadius: '50%',
+                border: `1px solid ${foam}`,
+              }}
+            />
+          ))}
         </div>
+      )}
+      <Status m={m} style={{ position: 'absolute', left: 28, top: 22, justifyContent: 'flex-start' }} />
+      <div style={{ position: 'absolute', left: 28, top: 188, width: 224 }}>
+        <EndLine m={m} px={15} style={{ color: t.ink, fontWeight: 500 }} />
       </div>
       {!m.indef &&
         m.total > 0 &&
-        SCALE.map((s) => (
+        QUARTERS.map((s) => (
           <span
             key={s}
             className={L}
             style={{
               position: 'absolute',
-              left: 306,
-              top: Math.round(FLOOR - WATER_MAX * s - 8),
+              left: POST_X + POST_W + 6,
+              top: Math.round(HIGH + RANGE * (1 - s) - 8),
               lineHeight: '16px',
               whiteSpace: 'nowrap',
               fontFamily: MONO,
               fontSize: lmin(12),
-              color: t.ink2,
+              fontWeight: 500,
+              color: t.ink,
             }}
           >
             {mark(m.total, s)}
           </span>
         ))}
-    </>
+    </div>
   );
 }

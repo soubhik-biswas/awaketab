@@ -1,8 +1,8 @@
 import type { CSSProperties } from 'react';
 import { BLACK, NAVY, WHITE } from '../art';
+import { fitSize, Reading, type TPlay } from '../change';
 import { alpha } from '../geometry';
-import { card, D, digitSize, DISPLAY, fit, type IDrawProps, L, lmin, PLATE } from '../kit';
-import type { TFaceState } from '../model';
+import { card, D, DISPLAY, EndLine, type IDrawProps, Kicker, lmin, PLATE } from '../kit';
 
 // A white-washed brick wall by day, with the tube glow in the deep accent; a dark wall at night.
 const WALL = {
@@ -15,30 +15,12 @@ const bricks = (c: string): string =>
     `<svg xmlns='http://www.w3.org/2000/svg' width='56' height='48'><path d='M0 .5H56M0 24.5H56M.5 0V24M28.5 24V48' stroke='${c}' fill='none'/></svg>`,
   )}")`;
 const VIOLET = { light: '#6633F5', night: '#9F7BFF' };
-// The sign: AWAKE only while the screen is held, PAUSED only when the person paused.
-const WORD: Readonly<Record<TFaceState, string>> = {
-  idle: 'READY',
-  starting: 'WAKING',
-  running: 'AWAKE',
-  fallback: 'AWAKE',
-  paused: 'PAUSED',
-  blocked: 'BLOCKED',
-  unsupported: 'NO LOCK',
-  up: 'GOOD NIGHT',
-};
-// The clear acrylic backing plate the tubes are mounted on, held off the wall by four standoffs.
-const PW = 296;
-const PH = 202;
-const SCREWS = [
-  [12, 12],
-  [PW - 20, 12],
-  [12, PH - 20],
-  [PW - 20, PH - 20],
-] as const;
+// The session is one long tube bent round the sign from the top centre; it goes dark from its far end.
+const LOOP = 'M166 17H279A36 36 0 0 1 315 53V229A36 36 0 0 1 279 265H53A36 36 0 0 1 17 229V53A36 36 0 0 1 53 17H165.9';
 
 type TLevel = 'full' | 'low' | 'off';
 
-// A lit tube: a pale core, the gas colour around it, then a soft halo; by day the tube also casts a shadow on the plate.
+// A lit tube: a pale core, the gas colour around it, then a soft halo; by day the tube also casts a shadow on the wall.
 const tube = (level: TLevel, light: boolean, c: string, cold: string): CSSProperties => {
   const cast = `3px 7px 6px ${NAVY(0.12)}`;
   if (level === 'off') return { color: cold, textShadow: light ? cast : `0 1px 1px ${BLACK(0.8)}` };
@@ -61,7 +43,16 @@ const tube = (level: TLevel, light: boolean, c: string, cold: string): CSSProper
       };
 };
 
-// A neon sign on an acrylic plate on a brick wall, with a humming flicker while awake.
+// A tube strikes: the gas catches, dips once and settles, while the one switched off cools.
+const strike: TPlay = (now, old) => {
+  now.animate([{ opacity: 0 }, { opacity: 0.85, offset: 0.25 }, { opacity: 0.45, offset: 0.45 }, { opacity: 1 }], {
+    duration: 520,
+    easing: 'ease-out',
+  });
+  old.animate([{ opacity: 0.7 }, { opacity: 0 }], { duration: 480, easing: 'ease-out' });
+};
+
+// Bare neon on a brick wall: the time in the state colour, inside one violet tube as long as the session left.
 export default function Neon({ m }: IDrawProps) {
   const light = !m.night;
   const acc = m.accent;
@@ -70,102 +61,119 @@ export default function Neon({ m }: IDrawProps) {
   // The tubes burn full while awake, hum low while held or waiting, and go cold when time is up.
   const level: TLevel = m.st === 'up' ? 'off' : m.multi ? 'full' : 'low';
   const lit = level !== 'off';
-  const spill = lit
-    ? `radial-gradient(70% 60% at 50% 48%, ${alpha(acc, level === 'low' ? 0x1a : 0x2e)}, transparent 70%), `
-    : '';
+  const full = level === 'full';
+  const share = m.indef ? 1 : m.ringFrac;
   const room = light
     ? `linear-gradient(155deg, ${WHITE(0.7)}, transparent 45%), radial-gradient(130% 100% at 50% 45%, transparent 55%, ${NAVY(0.06)})`
-    : `radial-gradient(130% 100% at 50% 45%, transparent 50%, ${BLACK(0.5)})`;
-  const plate: CSSProperties = light
-    ? {
-        background: `linear-gradient(155deg, ${WHITE(0.92)}, ${WHITE(0.6)} 60%, ${WHITE(0.5)})`,
-        boxShadow: `inset 0 1px 0 #FFFFFF, inset 0 0 0 1px ${WHITE(0.6)}, 0 0 0 1px ${NAVY(0.07)}, 0 14px 28px ${NAVY(0.1)}, 0 2px 5px ${NAVY(0.06)}`,
-      }
-    : {
-        background: `linear-gradient(155deg, ${WHITE(0.07)}, ${WHITE(0.02)} 38%, ${WHITE(0.012)})`,
-        // Lit from inside, the acrylic's cut edge and face pick up the tube colour.
-        boxShadow: `${lit ? `inset 0 0 26px ${alpha(acc, level === 'low' ? 0x0f : 0x1c)}, inset 0 0 0 1px ${alpha(acc, 0x2a)}, ` : ''}inset 0 1px 0 ${WHITE(0.12)}, inset 0 0 0 1px ${WHITE(0.05)}, 0 0 0 1px ${BLACK(0.4)}, 0 20px 34px ${BLACK(0.5)}`,
-      };
-  const screw = light
-    ? {
-        background: 'radial-gradient(circle at 35% 30%, #FFFFFF, #C4C9D4 60%, #8A90A0)',
-        boxShadow: `0 1px 2px ${NAVY(0.25)}`,
-      }
-    : {
-        background: 'radial-gradient(circle at 35% 30%, #C9CED8, #6B7280 60%, #3A3F4A)',
-        boxShadow: `0 1px 2px ${BLACK(0.6)}`,
-      };
+    : `radial-gradient(130% 100% at 50% 45%, transparent 55%, ${BLACK(0.55)})`;
+  // Unseen in the dark, the bricks near a lit tube show in its light.
+  const reveal = 'radial-gradient(58% 46% at 50% 50%, #000, transparent)';
+  const run = { strokeDasharray: `${(share * 100).toFixed(2)} 200` };
+  const glass = light ? NAVY(0.12) : WHITE(0.09);
   return (
     <div
       className={PLATE}
       style={card(m, {
         backgroundColor: wall.bg,
-        backgroundImage: `${spill}${room}, ${bricks(wall.brick)}`,
+        backgroundImage: `${room}, ${bricks(wall.brick)}`,
         backgroundPosition: 'center',
       })}
     >
-      <div
-        style={{
-          position: 'absolute',
-          left: (332 - PW) / 2,
-          top: (282 - PH) / 2,
-          width: PW,
-          height: PH,
-          borderRadius: 18,
-          ...plate,
-        }}
-      >
-        {SCREWS.map(([x, y]) => (
-          <span
-            key={`${x}-${y}`}
-            className={D}
-            style={{ position: 'absolute', left: x, top: y, width: 8, height: 8, borderRadius: '50%', ...screw }}
-          />
-        ))}
+      {lit && (
         <div
+          className={D}
           style={{
             position: 'absolute',
             inset: 0,
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 10,
+            backgroundColor: alpha(acc, full ? (light ? 0x1f : 0x30) : 0x17),
+            backgroundImage: bricks(light ? NAVY(0.09) : WHITE(full ? 0.22 : 0.1)),
+            backgroundPosition: 'center',
+            maskImage: reveal,
+            WebkitMaskImage: reveal,
           }}
-        >
-          <span
-            className={`afx-flick ${L}`}
+        />
+      )}
+      <svg
+        style={{ position: 'absolute', left: 0, top: 0 }}
+        width="332"
+        height="282"
+        viewBox="0 0 332 282"
+        fill="none"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        {light && <path d={LOOP} transform="translate(3 6)" strokeWidth="5" style={{ stroke: NAVY(0.08) }} />}
+        <path d={LOOP} strokeWidth="6" style={{ stroke: glass }} />
+        <path d={LOOP} strokeWidth="2" style={{ stroke: wall.bg, strokeOpacity: 0.7 }} />
+        {lit && share > 0 && (
+          <g strokeLinecap="round">
+            {full && (
+              <path
+                className="af-tr"
+                d={LOOP}
+                pathLength={100}
+                strokeWidth="22"
+                style={{ stroke: alpha(sign, light ? 0x12 : 0x1c), ...run }}
+              />
+            )}
+            <path
+              className="af-tr"
+              d={LOOP}
+              pathLength={100}
+              strokeWidth="12"
+              style={{ stroke: alpha(sign, light ? 0x26 : 0x40), ...run }}
+            />
+            <path
+              className="af-tr"
+              d={LOOP}
+              pathLength={100}
+              strokeWidth="5"
+              style={{ stroke: light || !full ? sign : `color-mix(in srgb, ${sign} 55%, #FFFFFF)`, ...run }}
+            />
+          </g>
+        )}
+        <path className={D} d="M154 17H178" strokeWidth="11" style={{ stroke: light ? '#5C6275' : '#262230' }} />
+      </svg>
+      <div
+        style={{
+          position: 'absolute',
+          left: 30,
+          top: 34,
+          width: 272,
+          height: 214,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 12,
+        }}
+      >
+        <span className="afx-flick">
+          <Kicker
+            m={m}
             style={{
               fontFamily: DISPLAY,
               fontStretch: '125%',
-              fontSize: lmin(15),
+              fontSize: lmin(18),
               fontWeight: 600,
-              letterSpacing: '.3em',
-              textIndent: '.3em',
-              textTransform: 'uppercase',
               whiteSpace: 'nowrap',
               ...tube(level, light, sign, m.t.ink2),
             }}
-          >
-            {m.needs ? m.topWord : WORD[m.st]}
-          </span>
-          <span
-            style={{
-              fontSize: fit(m, digitSize(m, 'big'), 56),
-              whiteSpace: 'nowrap',
-              fontWeight: 300,
-              letterSpacing: '-0.02em',
-              lineHeight: 1,
-              fontVariantNumeric: 'tabular-nums',
-              ...tube(level, light, acc, m.t.ink2),
-            }}
-          >
-            {m.digits}
-          </span>
-          <span className={L} style={{ fontSize: lmin(14), whiteSpace: 'nowrap', color: m.t.ink2 }}>
-            {m.endLine}
-          </span>
-        </div>
+          />
+        </span>
+        <Reading
+          m={m}
+          play={strike}
+          mark="inherit"
+          style={{
+            fontSize: fitSize(m.digits, 98, 268, 0.6),
+            fontWeight: 400,
+            letterSpacing: '-0.03em',
+            whiteSpace: 'nowrap',
+            ...tube(level, light, acc, m.t.ink2),
+          }}
+        />
+        <EndLine m={m} px={15} style={{ whiteSpace: 'nowrap' }} />
       </div>
     </div>
   );

@@ -1,154 +1,115 @@
 import type { CSSProperties } from 'react';
-import { BLACK, NAVY, type TThemed, WHITE } from '../art';
-import { alpha, f1, P, ticks } from '../geometry';
-import { DialLabel, fit, type IDrawProps, L, MONO, lmin, Svg } from '../kit';
-import { Applied, Crystal } from './analog-dial';
+import { BLACK, NAVY, onAccent, type TThemed, WHITE } from '../art';
+import { crossFade, fitSize, Reading } from '../change';
+import { alpha, arc, sectorPath, ticks } from '../geometry';
+import { column, D, DISPLAY, EndLine, type IDrawProps, Kicker, Svg } from '../kit';
 
-// The well the disc turns in, sunk into the dial: shadow on its top-left wall, light on the bottom-right lip.
-const WELL: TThemed<CSSProperties> = {
-  light: {
-    background: 'radial-gradient(circle at 50% 35%, #EDEDF4, #E3E3EC)',
-    boxShadow: `inset 1px 3px 7px ${NAVY(0.16)}, inset -1px -1px 0 ${WHITE(0.9)}`,
-  },
-  dark: {
-    background: 'radial-gradient(circle at 50% 35%, #0D0E14, #07080C)',
-    boxShadow: `inset 1px 3px 8px ${BLACK(0.75)}, inset -1px -1px 0 ${WHITE(0.05)}`,
-  },
-  oled: { background: '#0A0E18', boxShadow: `inset -1px -1px 0 ${WHITE(0.05)}` },
+const R = 128;
+const MINOR = ticks(134, 139, 60, (i) => i % 5 !== 0);
+const MAJOR = ticks(133, 141, 12);
+const round: CSSProperties = {
+  position: 'absolute',
+  left: 180 - R,
+  top: 155 - R,
+  width: R * 2,
+  height: R * 2,
+  borderRadius: '50%',
 };
-// The hub over the centre: porcelain by day, a dark lacquered cap at night.
-const HUB: TThemed<CSSProperties> = {
-  light: {
-    background: 'radial-gradient(circle at 36% 28%, #FFFFFF, #F4F4F9 60%, #E9E9F1)',
-    border: '1px solid #D9D9E5',
-    boxShadow: `0 10px 24px ${NAVY(0.18)}, 0 2px 4px ${NAVY(0.1)}, inset 0 1px 0 #FFFFFF, inset 0 -3px 8px ${NAVY(0.06)}`,
-  },
-  dark: {
-    background: 'radial-gradient(circle at 36% 28%, #262A36, #13151C 62%, #0B0C11)',
-    border: '1px solid #2A2D38',
-    boxShadow: `0 14px 30px ${BLACK(0.5)}, 0 2px 6px ${BLACK(0.4)}, inset 0 1px 0 ${WHITE(0.12)}, inset 0 -3px 8px ${BLACK(0.4)}`,
-  },
-  oled: { background: '#05070C', border: '1px solid #16181F' },
+// The bed the disc lies in.
+const BED: TThemed<CSSProperties> = {
+  light: { background: '#E6E8F0', boxShadow: `inset 0 3px 8px ${NAVY(0.14)}` },
+  dark: { background: '#090A0E', boxShadow: `inset 0 4px 12px ${BLACK(0.8)}, 0 1px 0 ${WHITE(0.06)}` },
+  oled: { background: '#07090E' },
 };
-// Anodised metal: fine turned grooves and a reflection along the light's axis, over the heat colour.
-const GROOVES = `repeating-radial-gradient(circle, ${WHITE(0.07)} 0, transparent 1.5px, ${WHITE(0.07)} 3px)`;
-const SHEEN = (night: boolean): string => {
-  const hi = WHITE(night ? 0.16 : 0.22);
-  const lo = BLACK(night ? 0.14 : 0.08);
-  return `conic-gradient(transparent, ${lo} 45deg, transparent 90deg, ${hi} 135deg, transparent 180deg, ${lo} 225deg, transparent 270deg, ${hi} 315deg, transparent)`;
-};
-const GLOSS = `radial-gradient(ellipse 80% 60% at 32% 20%, ${WHITE(0.22)}, transparent 62%)`;
-const MINOR = ticks(109.5, 114, 60, (i) => i % 5 !== 0);
-const MAJOR = ticks(108, 115, 12, (i) => i % 3 !== 0);
-const QUARTER = ticks(107, 116, 12, (i) => i % 3 === 0);
 
-// A solid disc that shrinks toward 12, in one heat colour: green, then lime, amber and ember.
+function Words({ m, ink, ink2, mark }: IDrawProps & { ink: string; ink2: string; mark: string }) {
+  return (
+    <div style={column(6)}>
+      <Kicker m={m} color={ink2} />
+      <Reading
+        m={m}
+        play={crossFade}
+        mark={mark}
+        style={{
+          fontFamily: DISPLAY,
+          fontStretch: '112%',
+          fontSize: fitSize(m.digits, 80, 226, 0.67),
+          fontWeight: 800,
+          letterSpacing: '-0.045em',
+          color: ink,
+        }}
+      />
+      <EndLine m={m} px={14} style={{ color: ink2, maxWidth: 190, textAlign: 'center', lineHeight: 1.15 }} />
+    </div>
+  );
+}
+
+// One solid disc across the whole dial, shrinking toward 12; the type turns inside out where the disc passes under it.
 export default function Disc({ m }: IDrawProps) {
   const { t } = m;
   const deg = 360 * m.ringFrac;
-  const hc = m.heat(m.frac);
-  const discFill = `radial-gradient(circle at 50% 30%, ${alpha(hc, 0xf2)}, ${hc} 70%, ${alpha(hc, 0xcc)} 100%)`;
-  const mask = `conic-gradient(#000 0deg ${deg.toFixed(2)}deg, transparent ${deg.toFixed(2)}deg 360deg)`;
-  const [ex, ey] = P(103, deg);
-  const edge = deg > 1 && deg < 359 ? 1 : 0;
-  const disc: CSSProperties = {
+  const c = m.heatT(m.frac);
+  // Only a held screen gets the solid disc; every other state is a tint with an outlined rim.
+  const solid = m.awake;
+  const cut = `conic-gradient(#000 0deg ${deg.toFixed(2)}deg, transparent ${deg.toFixed(2)}deg 360deg)`;
+  const masked: CSSProperties = {
     position: 'absolute',
-    left: 76,
-    top: 51,
-    width: 208,
-    height: 208,
-    borderRadius: '50%',
-    background: `${GROOVES}, ${SHEEN(m.night)}, ${GLOSS}, ${discFill}`,
-    boxShadow: `inset 0 0 0 1px ${WHITE(0.16)}, inset -2px -3px 6px ${BLACK(0.22)}`,
-    WebkitMaskImage: mask,
-    maskImage: mask,
+    left: 0,
+    top: 0,
+    width: 360,
+    height: 310,
+    WebkitMaskImage: cut,
+    maskImage: cut,
   };
+  const over = onAccent(m.night);
+  const words = <Words m={m} ink={m.st === 'up' ? t.ink2 : t.ink} ink2={t.ink2} mark={solid ? c : m.accent} />;
   return (
     <>
-      <div
-        style={{
-          position: 'absolute',
-          left: 75,
-          top: 50,
-          width: 210,
-          height: 210,
-          borderRadius: '50%',
-          ...WELL[m.theme],
-        }}
-      />
+      <div style={{ ...round, ...BED[m.theme] }} />
       <Svg>
-        <path d={MINOR} strokeWidth="1.1" opacity=".6" style={{ stroke: t.ink2 }} />
-        <Applied m={m} d={MAJOR} w={2.4} />
-        <Applied m={m} d={QUARTER} w={3.4} />
+        <path className={D} d={MINOR} strokeWidth="1.2" opacity=".55" style={{ stroke: t.ink2 }} />
+        <path d={MAJOR} strokeWidth="2.6" strokeLinecap="round" style={{ stroke: t.ink }} />
       </Svg>
-      {Array.from({ length: m.total > 0 && !m.indef ? 12 : 0 }, (_, i) => (
-        <DialLabel
-          key={i}
-          m={m}
-          text={String(Math.round(((m.total / 60) * i) / 12))}
-          rr={130}
-          deg={i * 30}
-          fs={12}
-          color={t.ink2}
-          extra={{ fontFamily: MONO, fontWeight: 500 }}
-        />
-      ))}
-      <div className="af-tr" style={disc} />
-      <Svg>
-        <line
-          x1="180"
-          y1="155"
-          x2={f1(ex)}
-          y2={f1(ey)}
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          opacity={edge}
-          style={{ stroke: t.panel }}
-        />
-        <line
-          x1="180"
-          y1="155"
-          x2="180"
-          y2="52"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          opacity={edge}
-          style={{ stroke: t.panel }}
-        />
-      </Svg>
-      <div
-        style={{
-          position: 'absolute',
-          left: 122,
-          top: 97,
-          width: 116,
-          height: 116,
-          borderRadius: '50%',
-          ...HUB[m.theme],
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 4,
-        }}
-      >
-        <span
-          style={{
-            fontSize: m.long ? fit(m, 24, 21) : 32,
-            fontWeight: 600,
-            letterSpacing: '-0.035em',
-            lineHeight: 1,
-            fontVariantNumeric: 'tabular-nums',
-            color: t.ink,
-          }}
-        >
-          {m.digits}
-        </span>
-        <span className={L} style={{ fontFamily: MONO, fontSize: lmin(12), color: t.ink2 }}>
-          {m.indef ? 'no end' : m.endShort}
-        </span>
-      </div>
-      <Crystal m={m} />
+      {solid && m.theme !== 'oled' && deg < 355 && (
+        <div className={D} style={{ ...round, overflow: 'hidden' }}>
+          <svg width={R * 2} height={R * 2} viewBox={`${180 - R} ${155 - R} ${R * 2} ${R * 2}`} aria-hidden="true">
+            <path
+              d={sectorPath(0, R, 0, deg)}
+              transform="translate(-3 4)"
+              style={{ fill: m.night ? BLACK(0.45) : NAVY(0.12) }}
+            />
+          </svg>
+        </div>
+      )}
+      {solid && words}
+      {deg > 0 && (
+        <div style={masked}>
+          <div
+            style={{
+              ...round,
+              background: solid
+                ? `radial-gradient(circle at 34% 18%, ${WHITE(m.night ? 0.2 : 0.12)}, transparent 62%), ${c}`
+                : alpha(m.accent, m.night ? 0x2b : 0x1f),
+              boxShadow: solid ? `inset 0 1px 0 ${WHITE(0.35)}, inset 0 -2px 0 ${BLACK(0.12)}` : 'none',
+            }}
+          />
+          {solid && <Words m={m} ink={over} ink2={over} mark={over} />}
+        </div>
+      )}
+      {!solid && (
+        <>
+          <Svg>
+            <path
+              d={arc(R - 2, 0, deg)}
+              fill="none"
+              strokeWidth="4"
+              strokeDasharray={m.st === 'starting' ? '8 8' : undefined}
+              style={{ stroke: m.accent }}
+            />
+          </Svg>
+          {words}
+        </>
+      )}
     </>
   );
 }

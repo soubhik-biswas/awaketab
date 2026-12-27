@@ -1,6 +1,7 @@
 import { BLACK, CARD_SHADOW, NAVY, WHITE } from '../art';
+import { crossFade, EASE_OUT, fitSize, moves, Reading, Status } from '../change';
 import { alpha } from '../geometry';
-import { D, type IDrawProps, Kicker, L, lmin, MONO, PLATE } from '../kit';
+import { card, D, EndLine, type IDrawProps, lmin, PLATE } from '../kit';
 import type { TFaceModel } from '../model';
 
 const GRID = [
@@ -65,11 +66,12 @@ const OFF = {
   oled: { color: 'rgba(238,242,250,.12)', textShadow: undefined },
 };
 const COLS = 12;
-const CELL_W = 24;
-const CELL_H = 26;
-// The 12 × 7 grid on the 332 × 282 plate, its header above and the end line below, all on one 288 px measure.
-const X0 = 36;
-const GRID_TOP = 58;
+const CELL_W = 25;
+const CELL_H = 27;
+// The 12 × 7 grid on the 332 × 282 plate, with the exact time under it on the same 300 px measure.
+const X0 = 16;
+const GRID_TOP = 18;
+const FOOT = GRID_TOP + 7 * CELL_H + 8;
 
 // The words the grid lights for the time left: "about forty minutes left", "under one minute left". With no end it
 // lights the time awake without "left", and nothing before the start.
@@ -102,104 +104,67 @@ export function gridWords(m: TFaceModel): string[] {
   return wl;
 }
 
-// A letter grid that lights the words for the time left.
+// Letters cut through a plate with a lamp behind the ones that say the time left; the light spills onto the plate.
 export default function WordGrid({ m }: IDrawProps) {
   const { t } = m;
-  const lit = new Map<number, string>();
-  for (const w of gridWords(m)) {
+  const words = gridWords(m).flatMap((w) => {
     const at = AT[w];
-    if (!at) continue;
-    const col =
-      w === 'ABOUT' || w === 'UNDER'
-        ? m.mc2
-        : w === 'LEFT'
-          ? m.mc3
-          : w.startsWith('HOUR') || w.startsWith('MINUTE')
-            ? t.ink
-            : m.mc1;
-    for (let j = 0; j < at[2]; j++) lit.set(at[0] * COLS + at[1] + j, col);
-  }
+    if (!at) return [];
+    // The number carries the state colour and the words around it are plain ink, so it reads first.
+    const lead = Object.values(NUMW).includes(w);
+    return [{ w, row: at[0], col: at[1], len: at[2], lead, c: lead ? m.mc1 : t.ink }];
+  });
+  const lit = new Map<number, string>();
+  for (const { row, col, len, c } of words) for (let j = 0; j < len; j++) lit.set(row * COLS + col + j, c);
   const off = OFF[m.theme];
-  const rule = m.night ? WHITE(0.07) : NAVY(0.08);
-  const row = { position: 'absolute', left: X0, width: COLS * CELL_W } as const;
+  const on = moves(m);
   return (
-    <>
-      <div
-        className={PLATE}
-        style={{
-          position: 'absolute',
-          left: 14,
-          top: 14,
-          width: 332,
-          height: 282,
-          borderRadius: 36,
-          background: GROUND[m.theme],
-          boxShadow: SHADE[m.theme],
-        }}
-      >
+    <div
+      className={PLATE}
+      style={card(m, { background: GROUND[m.theme], boxShadow: SHADE[m.theme], borderRadius: 40 })}
+    >
+      {words.map(({ w, row, col, len, lead, c }) => (
         <div
-          className={D}
+          key={w}
+          className={lead && m.live ? 'afx-breath' : undefined}
           style={{
             position: 'absolute',
-            inset: 7,
-            borderRadius: 29,
-            boxShadow: `inset 0 0 0 1px ${m.night ? WHITE(0.045) : NAVY(0.05)}`,
+            left: X0 + col * CELL_W - 26,
+            top: GRID_TOP + row * CELL_H - 22,
+            width: len * CELL_W + 52,
+            height: CELL_H + 44,
+            background: `radial-gradient(closest-side, ${alpha(c, m.night ? (lead ? 0x52 : 0x24) : lead ? 0x33 : 0x12)}, transparent)`,
           }}
         />
-      </div>
+      ))}
       <div
         style={{
-          ...row,
-          top: 26,
-          height: 22,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 12,
-        }}
-      >
-        <Kicker m={m} color={m.accent} style={{ lineHeight: 1, whiteSpace: 'nowrap' }} />
-        <span
-          className={L}
-          style={{
-            fontFamily: MONO,
-            fontSize: lmin(14),
-            fontWeight: 500,
-            lineHeight: 1,
-            letterSpacing: '-0.01em',
-            color: t.ink,
-            fontVariantNumeric: 'tabular-nums',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          {m.digits}
-        </span>
-      </div>
-      <span className={D} style={{ ...row, top: 51, height: 1, background: rule }} />
-      <div
-        style={{
-          ...row,
+          position: 'absolute',
+          left: X0,
           top: GRID_TOP,
+          width: COLS * CELL_W,
           display: 'grid',
           gridTemplateColumns: `repeat(${COLS}, ${CELL_W}px)`,
           gridAutoRows: CELL_H,
         }}
       >
         {GRID.flatMap((letters, ri) =>
-          letters.split('').map((ch, ci) => {
-            const col = lit.get(ri * COLS + ci);
+          Array.from(letters, (ch, ci) => {
+            const c = lit.get(ri * COLS + ci);
             return (
               <span
                 key={ri * COLS + ci}
-                className={col ? undefined : D}
+                className={c ? undefined : D}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  fontSize: lmin(16),
-                  fontWeight: col ? 650 : 500,
+                  fontSize: lmin(20),
+                  fontWeight: 700,
                   lineHeight: 1,
-                  ...(col ? { color: col, textShadow: m.night ? `0 0 9px ${alpha(col, 0x66)}` : undefined } : off),
+                  // A new word lights letter by letter, from its left.
+                  transition: on ? `color .9s ${EASE_OUT} ${ci * 45}ms` : undefined,
+                  ...(c ? { color: c, textShadow: m.night ? `0 0 12px ${alpha(c, 0x8c)}` : undefined } : off),
                 }}
               >
                 {ch}
@@ -208,26 +173,34 @@ export default function WordGrid({ m }: IDrawProps) {
           }),
         )}
       </div>
-      <span className={D} style={{ ...row, top: GRID_TOP + 7 * CELL_H + 6, height: 1, background: rule }} />
-      <span
-        className={L}
+      <div
         style={{
-          ...row,
-          top: GRID_TOP + 7 * CELL_H + 10,
-          height: 34,
+          position: 'absolute',
+          left: X0 + 4,
+          top: FOOT,
+          width: COLS * CELL_W - 8,
+          height: 282 - FOOT - 10,
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'center',
-          textAlign: 'center',
-          textWrap: 'balance',
-          lineHeight: 1.2,
-          fontSize: lmin(13),
-          color: t.ink2,
-          fontVariantNumeric: 'tabular-nums',
+          justifyContent: 'space-between',
+          gap: 14,
         }}
       >
-        {m.endLine}
-      </span>
-    </>
+        <Reading
+          m={m}
+          play={crossFade}
+          style={{
+            flex: 'none',
+            fontSize: fitSize(m.digits, 46, 138),
+            fontWeight: 600,
+            letterSpacing: '-0.045em',
+          }}
+        />
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 3, textAlign: 'right' }}>
+          <Status m={m} style={{ lineHeight: 1.1, whiteSpace: 'nowrap' }} />
+          <EndLine m={m} px={14} style={{ lineHeight: 1.1, textWrap: 'balance' }} />
+        </div>
+      </div>
+    </div>
   );
 }

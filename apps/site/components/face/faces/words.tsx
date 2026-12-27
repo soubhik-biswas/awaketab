@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
+import { EASE_OUT, moves, Status, Swap, type TPlay } from '../change';
 import { SERIF } from '../fonts';
-import { D, type IDrawProps, L, mono } from '../kit';
+import { D, EndLine, type IDrawProps, L } from '../kit';
 import type { TFaceModel, TFaceState } from '../model';
 
 const ONES = [
@@ -35,7 +36,6 @@ export const num = (n: number): string =>
       ? (ONES[n] ?? '')
       : `${TENS[Math.floor(n / 10)] ?? ''}${n % 10 ? `-${ONES[n % 10] ?? ''}` : ''}`;
 const hourWord = (x: number): string => ONES[x % 12 || 12] ?? '';
-const QUARTERS = ['25%', '50%', '75%'] as const;
 const cap = (x: string): string => x.charAt(0).toUpperCase() + x.slice(1);
 
 // The face's sentence in three parts: the lamp-coloured lead, the rest of the line and the italic second line.
@@ -92,108 +92,183 @@ export function sentence(m: TFaceModel): readonly [string, string, string] {
   return (m.indef && open[m.st]) || W[m.st];
 }
 
-// Time in a sentence, with a blinking cursor and a hairline from the start to the end, lit from now on.
+const W = 304;
+// Plex Serif Light averages about half an em a character.
+const EM = 0.5;
+
+// Fills lines of up to max characters. A hyphenated number may break after its hyphen, as in print.
+const fill = (text: string, max: number): string[] => {
+  const lines: string[] = [];
+  for (const part of text.match(/[^\s-]+-?\s*/gu) ?? []) {
+    const line = lines.at(-1);
+    if (line !== undefined && (line + part).trimEnd().length <= max) lines[lines.length - 1] = line + part;
+    else lines.push(part);
+  }
+  return lines.map((line) => line.trimEnd());
+};
+
+// The lead in as few lines as keep it large, and the size that sets them.
+const setLead = (text: string, tight: boolean): { lines: string[]; fs: number } => {
+  for (const [n, cap, least] of [
+    [1, 118, 62],
+    [2, tight ? 56 : 76, 46],
+    [3, 52, 0],
+  ] as const) {
+    for (let max = 1; max <= text.length; max++) {
+      const lines = fill(text, max);
+      if (lines.length > n) continue;
+      const fs = Math.min(cap, Math.floor(W / (Math.max(...lines.map((line) => line.length)) * EM)));
+      if (fs >= least) return { lines, fs };
+      break;
+    }
+  }
+  return { lines: [text], fs: 28 };
+};
+
+// The number is the headline: its unit, and with no end the words before it, move to the line below.
+const headline = (m: TFaceModel): readonly [string, string, string] => {
+  const [a, b, c] = sentence(m);
+  const [lead, rest] = m.indef && m.awake ? [cap(b), ''] : [a, b];
+  const unit = /^(\S+) (minutes?,?)$/u.exec(lead);
+  return unit ? [unit[1] ?? lead, `${unit[2] ?? ''} ${rest}`.trim(), c] : [lead, rest, c];
+};
+
+// A new word is inked in from just below the line while the old one lifts away.
+const ink: TPlay = (now, old, i) => {
+  const o = { duration: 900, easing: EASE_OUT, delay: i * 90, fill: 'backwards' as const };
+  now.animate(
+    [
+      { transform: 'translateY(26%)', opacity: 0 },
+      { transform: 'translateY(0)', opacity: 1 },
+    ],
+    o,
+  );
+  old.animate(
+    [
+      { transform: 'translateY(0)', opacity: 1 },
+      { transform: 'translateY(-14%)', opacity: 0 },
+    ],
+    { ...o, duration: 480 },
+  );
+};
+
+// The time left as the headline of a printed page, with the rest of the sentence set small under it.
 export default function Words({ m }: IDrawProps) {
   const { t, accent } = m;
-  const [a, b, c] = sentence(m);
-  // Plex Serif Light averages about 0.46 em a character: longer sentences step down so they stay in three lines.
-  const n = a.length + b.length + 1;
-  const fs = n <= 24 ? 42 : n <= 32 ? 38 : n <= 46 ? 32 : 28;
-  // Display sizes of a text face want tighter tracking.
-  const track = `${(-(fs - 20) / 1000).toFixed(3)}em`;
-  const now = `${((1 - m.frac) * 100).toFixed(2)}%`;
-  const dot: CSSProperties = {
+  const [lead, b, c] = headline(m);
+  const { lines, fs } = setLead(lead, b.length > 24);
+  const on = moves(m);
+  const line: CSSProperties = { display: 'block', whiteSpace: 'nowrap' };
+  const knob: CSSProperties = {
     position: 'absolute',
-    top: -3,
-    left: now,
-    width: 8,
-    height: 8,
-    marginLeft: -4,
+    left: m.fracPct,
+    top: -4,
+    width: 10,
+    height: 10,
+    marginLeft: -5,
     borderRadius: '50%',
-    background: accent,
   };
-  const stamp = { ...mono(12, '.04em', t.ink2), lineHeight: 1, fontVariantNumeric: 'tabular-nums' as const };
   return (
     <div
       style={{
         position: 'absolute',
-        left: 34,
-        right: 34,
-        top: 0,
-        height: 310,
+        left: 28,
+        top: 10,
+        width: W,
+        height: 292,
         display: 'flex',
         flexDirection: 'column',
-        justifyContent: 'center',
+        justifyContent: 'space-between',
       }}
     >
-      <p
-        style={{
-          margin: 0,
-          fontFamily: SERIF,
-          fontWeight: 300,
-          fontSize: fs,
-          lineHeight: 1.1,
-          letterSpacing: track,
-          textWrap: 'balance',
-        }}
-      >
-        <span style={{ color: accent }}>{a}</span> {b}
-        <span
-          className="afx-blink"
-          style={{
-            display: 'inline-block',
-            width: 2,
-            height: Math.round(fs * 0.8),
-            marginLeft: 6,
-            verticalAlign: -Math.round(fs * 0.1),
-            borderRadius: 1,
-            background: accent,
-            opacity: m.liveOp,
-          }}
-        />
-      </p>
-      {c && (
-        <p
-          style={{
-            margin: '12px 0 0',
-            fontFamily: SERIF,
-            fontStyle: 'italic',
-            fontWeight: 300,
-            fontSize: 20,
-            lineHeight: 1.3,
-            letterSpacing: '-0.004em',
-            color: t.ink2,
-            textWrap: 'pretty',
-          }}
-        >
-          {c}
-        </p>
-      )}
-      <div style={{ position: 'relative', marginTop: 26, height: 2, borderRadius: 1, background: t.track }}>
-        {!m.indef && (
-          <>
-            {QUARTERS.map((q) => (
-              <span
-                key={q}
-                className={D}
-                style={{ position: 'absolute', left: q, top: 4, width: 1, height: 4, background: t.line }}
-              />
-            ))}
-            <div
-              className="af-tr"
-              style={{ position: 'absolute', right: 0, top: 0, height: 2, width: m.fracPct, background: accent }}
+      <Status m={m} style={{ alignSelf: 'flex-start', lineHeight: 1.1, whiteSpace: 'nowrap' }} />
+      <div style={{ fontFamily: SERIF, fontWeight: 300 }}>
+        <div style={{ fontSize: fs, lineHeight: 0.98, letterSpacing: '-0.045em', marginLeft: fs * -0.03 }}>
+          {lines.map((v, i) => (
+            <Swap key={i} v={v} on={on} play={ink} i={i} style={line} />
+          ))}
+        </div>
+        {b && (
+          <div
+            style={{
+              marginTop: 8,
+              fontSize: b.length > 34 ? 21 : 27,
+              lineHeight: 1.15,
+              letterSpacing: '-0.015em',
+              color: accent,
+              textWrap: 'balance',
+            }}
+          >
+            {b}
+            <span
+              className="afx-blink"
+              style={{
+                display: 'inline-block',
+                width: 2,
+                height: 22,
+                marginLeft: 6,
+                verticalAlign: -3,
+                borderRadius: 1,
+                background: accent,
+                opacity: m.liveOp,
+              }}
             />
-            <span className="af-tr" style={dot} />
-            <span className="afx-pulse-d" style={{ ...dot, opacity: m.haloOp }} />
-          </>
+          </div>
+        )}
+        {c && (
+          <div
+            className={L}
+            style={{
+              marginTop: 6,
+              fontStyle: 'italic',
+              fontSize: 17,
+              lineHeight: 1.25,
+              color: t.ink2,
+              textWrap: 'pretty',
+            }}
+          >
+            {c}
+          </div>
         )}
       </div>
-      {!m.indef && (
-        <div className={L} style={{ display: 'flex', justifyContent: 'space-between', marginTop: 12 }}>
-          <span style={stamp}>{m.startShort}</span>
-          <span style={{ ...stamp, color: t.ink }}>{m.endShort}</span>
+      <div>
+        <div style={{ position: 'relative', height: 2, background: m.indef ? accent : t.track }}>
+          {!m.indef && (
+            <>
+              <div
+                className="af-tr"
+                style={{ position: 'absolute', left: 0, top: 0, height: 2, width: m.fracPct, background: accent }}
+              />
+              <span
+                className="af-tr"
+                style={{
+                  ...knob,
+                  background: m.hollow ? t.ground : accent,
+                  boxShadow: `inset 0 0 0 2px ${accent}`,
+                }}
+              />
+            </>
+          )}
         </div>
-      )}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'baseline',
+            justifyContent: 'space-between',
+            gap: 14,
+            marginTop: 10,
+            lineHeight: 1.15,
+          }}
+        >
+          <EndLine m={m} px={14} />
+          <span
+            className={D}
+            style={{ flex: 'none', fontSize: 22, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}
+          >
+            {m.digits}
+          </span>
+        </div>
+      </div>
     </div>
   );
 }

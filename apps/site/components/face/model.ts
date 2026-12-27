@@ -165,7 +165,7 @@ const CAPTION: Readonly<Record<TFaceState, string>> = {
 const NEEDS_CAPTION = 'Tap to resume';
 
 // The face palette of Face.dc.html (graphite v2 at night), per theme.
-export interface IFacePalette {
+interface IFacePalette {
   ink: string;
   ink2: string;
   line: string;
@@ -183,7 +183,7 @@ export interface IFacePalette {
   idle: string;
 }
 
-export const FACE_PALETTE: Readonly<Record<TFaceTheme, IFacePalette>> = {
+const FACE_PALETTE: Readonly<Record<TFaceTheme, IFacePalette>> = {
   light: {
     ink: '#0B1020',
     ink2: '#4B5165',
@@ -238,7 +238,7 @@ export const FACE_PALETTE: Readonly<Record<TFaceTheme, IFacePalette>> = {
 };
 
 // The state's colour; amber, red, sky and the ended grey override the lamp (or a Face studio accent).
-export const stateColour = (t: IFacePalette, st: TFaceState, lamp: string): string =>
+const stateColour = (t: IFacePalette, st: TFaceState, lamp: string): string =>
   ({
     idle: t.idle,
     starting: lamp,

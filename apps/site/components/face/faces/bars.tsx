@@ -1,97 +1,125 @@
 import type { CSSProperties } from 'react';
+import { fitSize, pushUp, Reading, Status } from '../change';
 import { alpha } from '../geometry';
-import { big, type IDrawProps, Kicker, L, mono } from '../kit';
+import { EndLine, type IDrawProps, L, mono } from '../kit';
 
-const NBR = 30;
-const BW = 6;
-const GAP = 3;
-const ROW = NBR * BW + (NBR - 1) * GAP;
-const X0 = (360 - ROW) / 2;
-// The bars stand on a time axis at 232; the bar for now is the tallest, so it reads first.
-const BASE = 232;
-const NOW_H = 100;
-const HEIGHTS = Array.from({ length: NBR }, (_, i) => 30 + Math.round(56 * (0.5 + 0.5 * Math.sin(i * 0.55))));
+const NBR = 32;
+const PITCH = 10;
+const BW = 3.6;
+const X0 = 20;
+const ROW = NBR * PITCH;
+const MID = 142;
+const NOW_H = 224;
+const HEIGHTS = Array.from({ length: NBR }, (_, i) =>
+  Math.round(162 + 34 * Math.sin(i * 0.41 + 0.6) + 16 * Math.sin(i * 1.13)),
+);
+// The figures are cut into slats on half the pitch of the bars, so every second slat stands on a bar.
+const SLATS = `repeating-linear-gradient(90deg, #000 0 ${BW}px, transparent ${BW}px ${PITCH / 2}px)`;
 
-// The whole session as bars on a time axis: spent ones fade, the current one breathes.
+// The session is a field of tall bars and the time is cut from the same bars, standing in front of them.
 export default function Bars({ m }: IDrawProps) {
   const { t, accent } = m;
   const idle = m.st === 'idle';
   const up = m.st === 'up';
   // With no end every bar is awake and the newest, on the right, is now.
   const nowBar = m.indef ? NBR - 1 : Math.min(NBR - 1, Math.floor((1 - m.frac) * NBR));
-  const from = m.indef && !idle ? m.t12(m.nowSec - m.r) : m.startShort;
-  const to = m.indef ? (idle ? 'no end' : 'now') : m.endShort;
+  const from = m.indef ? (idle ? '' : m.t12(m.nowSec - m.r)) : m.startShort;
   const hc = m.heat(m.frac);
-  const gone = alpha(t.ink2, 0x38);
-  const lit = `linear-gradient(180deg, ${hc}, ${alpha(hc, 0xa6)})`;
-  const bar = (i: number, hgt: number): CSSProperties => {
+  // Bars shine at both tips and fall quiet across the middle, where the figures stand.
+  const tips = (c: string, mid: number): string =>
+    `linear-gradient(180deg, ${c} 0%, ${alpha(c, mid)} 30%, ${alpha(c, mid)} 70%, ${c} 100%)`;
+  const lit = tips(hc, m.night ? 0x24 : 0x2b);
+  const gone = tips(alpha(t.ink2, m.night ? 0x4d : 0x59), 0x12);
+  const bar = (i: number, h: number): CSSProperties => {
     const spent = up || (!idle && !m.indef && i < nowBar);
     const cur = !idle && !up && i === nowBar;
-    const base: CSSProperties = { display: 'block', width: BW, borderRadius: BW / 2, flex: 'none' };
-    if (spent) return { ...base, height: hgt, background: gone };
-    if (!cur)
-      return {
-        ...base,
-        height: hgt,
-        background: lit,
-        opacity: Math.min(1, 0.4 + (0.6 * (NBR - i)) / Math.max(1, NBR - nowBar)),
-      };
-    // Paused, blocked or unsupported, the bar for now is an outline: it holds the place but is not awake.
-    if (m.hollow) return { ...base, height: NOW_H, boxShadow: `inset 0 0 0 1.5px ${accent}` };
-    return { ...base, height: NOW_H, background: lit, boxShadow: m.awake ? `0 0 10px ${alpha(hc, 0x59)}` : 'none' };
+    const hgt = cur ? NOW_H : h;
+    return {
+      position: 'absolute',
+      left: X0 + i * PITCH,
+      top: MID - hgt / 2,
+      width: BW,
+      height: hgt,
+      borderRadius: BW / 2,
+      background: spent ? gone : cur ? tips(hc, 0x59) : lit,
+    };
   };
+  const nowX = X0 + nowBar * PITCH + BW / 2;
   return (
     <>
-      <div style={{ position: 'absolute', left: 0, top: 36, width: 360, textAlign: 'center' }}>
-        <Kicker m={m} />
-      </div>
-      <div style={{ position: 'absolute', left: 0, top: 62, width: 360, textAlign: 'center' }}>
-        <span style={big(58, 300, '-0.045em')}>{m.digits}</span>
-      </div>
+      {HEIGHTS.map((h, i) => (
+        <span key={i} className={i === nowBar && m.live ? 'afx-breath' : undefined} style={bar(i, h)} />
+      ))}
+      {!idle &&
+        !up &&
+        [MID - NOW_H / 2 - 5, MID + NOW_H / 2 - 5].map((y) => (
+          <span
+            key={y}
+            style={{
+              position: 'absolute',
+              left: nowX - 5,
+              top: y,
+              width: 10,
+              height: 10,
+              borderRadius: '50%',
+              // Paused, blocked or unsupported, the ends of the bar for now are rings: it holds its place only.
+              background: m.hollow ? t.ground : hc,
+              boxShadow: `inset 0 0 0 2px ${m.hollow ? accent : hc}`,
+            }}
+          />
+        ))}
       <div
         style={{
           position: 'absolute',
           left: X0,
-          top: BASE - NOW_H,
+          top: MID - 64,
           width: ROW,
-          height: NOW_H,
+          height: 128,
           display: 'flex',
-          alignItems: 'flex-end',
-          gap: GAP,
+          alignItems: 'center',
+          justifyContent: 'center',
+          // Too fine to print at the size of the dock button.
+          maskImage: m.thumb ? undefined : SLATS,
+          WebkitMaskImage: m.thumb ? undefined : SLATS,
         }}
       >
-        {HEIGHTS.map((hgt, i) => (
-          <span key={i} className={i === nowBar && m.live ? 'afx-breath' : undefined} style={bar(i, hgt)} />
-        ))}
+        <Reading
+          m={m}
+          play={pushUp}
+          clip
+          mark="currentColor"
+          style={{ fontSize: fitSize(m.digits, 122, 324), fontWeight: 800, letterSpacing: '-0.045em' }}
+        />
       </div>
-      <div
-        style={{
-          position: 'absolute',
-          left: X0,
-          top: BASE + 4,
-          width: ROW,
-          height: 6,
-          backgroundImage: `linear-gradient(90deg, ${t.ink2} 0 1px, transparent 0), linear-gradient(${t.line}, ${t.line})`,
-          backgroundSize: `${(ROW - 1) / 4}px 6px, 100% 1px`,
-          backgroundRepeat: 'repeat-x, no-repeat',
-          opacity: 0.9,
-        }}
+      <Status
+        m={m}
+        style={{ position: 'absolute', left: 0, top: 4, width: 360, lineHeight: 1.1, whiteSpace: 'nowrap' }}
       />
       <div
-        className={L}
         style={{
           position: 'absolute',
           left: X0,
-          top: BASE + 14,
+          top: 266,
           width: ROW,
           display: 'flex',
-          justifyContent: 'space-between',
-          lineHeight: 1,
-          ...mono(12, '.06em', t.ink2),
+          alignItems: 'baseline',
+          justifyContent: from ? 'space-between' : 'center',
+          gap: 14,
         }}
       >
-        <span>{from}</span>
-        <span>{to}</span>
+        {from && (
+          <span
+            className={L}
+            style={{ ...mono(12, '.02em', t.ink2), flex: 'none', fontVariantNumeric: 'tabular-nums' }}
+          >
+            {from}
+          </span>
+        )}
+        <EndLine
+          m={m}
+          px={14}
+          style={{ lineHeight: 1.15, textAlign: from ? 'right' : 'center', color: t.ink, fontWeight: 500 }}
+        />
       </div>
     </>
   );

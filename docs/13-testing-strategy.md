@@ -132,7 +132,7 @@ axe-core runs in the extension's Playwright suite: the popup and the options pag
 
 ## 6. Performance
 
-- `size-limit` (`pnpm size`): `@awaketab/wake` ≤ 3.4 KB gz for the core entry, with separate caps for its video entry, the IIFE and each adapter, and `@awaketab/core` ≤ 7 KB. The site has no byte budget yet (`00-conventions.md` §11).
+- `size-limit` (`pnpm size`): `@awaketab/wake` ≤ 3.4 KB gz for the core entry, with separate caps for its video entry, the IIFE and each adapter, and `@awaketab/core` ≤ 7.25 KB. The site has no byte budget yet (`00-conventions.md` §11).
 - Lighthouse CI (mobile) for `/`, `/30m`, `/for/cooking`, `/guides/lock-screen-vs-sleep` and `/es`: performance ≥ 95, accessibility 100, best practices 100, SEO 100, LCP ≤ 1.2 s (lab), TBT ≤ 100 ms, CLS = 0, and zero third-party requests on the tool routes (`/`, `/30m`, `/es`).
   - **One config, two targets** (`lighthouserc.cjs`): `pnpm build && pnpm lighthouse` starts the Next.js production server with `pnpm --filter site start --hostname localhost --port 4173` and audits `http://localhost:4173`; with `LHCI_BASE_URL=https://play.awaketab.com` it starts nothing and audits that deployment. `LHCI_RUNS` (default 3) and `LHCI_UPLOAD_TARGET` (default `temporary-public-storage` in CI, `filesystem` → `.lighthouseci/` locally) are optional.
   - `/es` is `noindex` until its translation is reviewed, so it asserts every SEO audit except `is-crawlable`; `play.awaketab.com` gets the same exception on every URL because the whole preview is `noindex`.

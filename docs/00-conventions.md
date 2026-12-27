@@ -310,7 +310,7 @@ Common fields from the browser: `ts`, `path` (no query string), `locale`, `sourc
 
 | Budget | Value |
 |---|---|
-| Site JS and CSS (gz) | Not set yet for the Next.js site, and nothing measures it: `pnpm size` covers the two packages only (`@awaketab/wake`: core entry ≤ 3.4 KB, the video clips entry ≤ 2.2 KB, the IIFE ≤ 5.8 KB, each adapter ≤ 400 B; `@awaketab/core` ≤ 7 KB) |
+| Site JS and CSS (gz) | Not set yet for the Next.js site, and nothing measures it: `pnpm size` covers the two packages only (`@awaketab/wake`: core entry ≤ 3.4 KB, the video clips entry ≤ 2.2 KB, the IIFE ≤ 5.8 KB, each adapter ≤ 400 B; `@awaketab/core` ≤ 7.25 KB, raised from 7 KB when the face ids grew from 46 to 75) |
 | Third-party requests on tool pages | 0 |
 | LCP (lab, mobile emulation) | ≤ 1.2 s; field p75 ≤ 2.0 s |
 | INP field p75 | ≤ 100 ms |

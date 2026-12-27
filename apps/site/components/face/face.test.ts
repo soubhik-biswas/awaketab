@@ -443,7 +443,7 @@ function strayText(markup: string, maxY: number): string[] {
 
 describe('every face at every size', () => {
   const SIZES = [44, 64, 96, 160, 300, 360, 640];
-  // Rolling's drums and Tape's ruler scroll past masked edges on purpose.
+  // Rolling's drums and Tape's blade run past masked edges on purpose.
   const MASKED: readonly TFaceId[] = ['rolling', 'tape'];
 
   it('keeps its text inside the 360 × 315 artboard in light, dark and OLED', () => {

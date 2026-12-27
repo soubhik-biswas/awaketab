@@ -214,7 +214,7 @@ export function useCount(value: number, on: boolean): number {
 }
 
 // The state word with its lamp: filled while the screen is held, a hollow ring when it is not.
-export function Status({ m, style }: IDrawProps & { style?: CSSProperties }) {
+export function Status({ m, tight, style }: IDrawProps & { tight?: boolean; style?: CSSProperties }) {
   const dot: CSSProperties = { position: 'absolute', inset: 0, borderRadius: '50%' };
   return (
     <span className={L} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, ...style }}>
@@ -228,7 +228,7 @@ export function Status({ m, style }: IDrawProps & { style?: CSSProperties }) {
           }}
         />
       </span>
-      <Kicker m={m} />
+      <Kicker m={m} {...(tight && { style: { letterSpacing: 0 } })} />
     </span>
   );
 }
