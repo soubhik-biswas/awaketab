@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import type { TChimeKind } from '@/lib/tool/settings';
 import type { TSoundMix } from '@/lib/tool/pro';
 import type { IEngine } from '@/lib/tool/sound-engine';
@@ -17,6 +18,7 @@ function audio(): AudioContext | null {
     const Ctor = w.AudioContext ?? w.webkitAudioContext;
     if (!Ctor) return null;
     ctx = new Ctor();
+    ctx.addEventListener('statechange', report);
   }
   if (ctx.state !== 'running' && ctx.state !== 'closed') void ctx.resume();
   return ctx;
@@ -61,6 +63,32 @@ export function playChime(kind: TChimeKind, volume = 0.6) {
   setTimeout(rest, 2600);
 }
 
+type TSoundState = 'silent' | 'starting' | 'playing' | 'tap' | 'failed';
+
+// How long a browser gets to let audio through before the panel says that it waits for a tap.
+const TAP_MS = 600;
+
+let state: TSoundState = 'silent';
+let failed = false;
+let askedAt = 0;
+let tapTimer: ReturnType<typeof setTimeout> | null = null;
+const watchers = new Set<() => void>();
+
+function report() {
+  let next: TSoundState = 'silent';
+  if (wanted || previewTimer) {
+    if (failed) next = 'failed';
+    else if (!engine) next = 'starting';
+    else if (ctx?.state === 'running') next = 'playing';
+    else next = performance.now() - askedAt >= TAP_MS ? 'tap' : 'starting';
+  }
+  if (tapTimer) clearTimeout(tapTimer);
+  tapTimer = next === 'starting' && engine ? setTimeout(report, TAP_MS + 20) : null;
+  if (next === state) return;
+  state = next;
+  for (const cb of watchers) cb();
+}
+
 let mix: TMix | null = null;
 let wanted = false;
 let previewTimer: ReturnType<typeof setTimeout> | null = null;
@@ -83,20 +111,33 @@ function unlock() {
 
 function sync() {
   const playing = wanted || previewTimer !== null;
-  if (!playing && !engine) return;
+  if (playing && state === 'silent') askedAt = performance.now();
+  if (!playing && !engine) {
+    report();
+    return;
+  }
   const ac = playing ? audio() : ctx;
-  if (!ac) return;
+  if (!ac) {
+    failed = true;
+    report();
+    return;
+  }
   if (!engine) {
     if (loading) return;
     loading = true;
+    failed = false;
+    report();
     // The synthesiser is fetched the first time sound is wanted, so a silent visit never pays for it.
     void import('@/lib/tool/sound-engine').then(
       (m) => {
         engine = m.createEngine(ac, ac.destination, rest);
+        askedAt = performance.now();
         sync();
       },
       () => {
         loading = false;
+        failed = true;
+        report();
       },
     );
     return;
@@ -104,6 +145,26 @@ function sync() {
   if (playing && ac.state !== 'running') unlock();
   engine.set(mix ?? getSound().mix, getSound().master, playing);
   if (!engine.active()) rest();
+  report();
+}
+
+// The person's own tap on Play or Try again: the browser lets audio through, and a part that did not load is asked
+// for once more.
+export const playSound = () => sync();
+
+const watch = (cb: () => void) => {
+  watchers.add(cb);
+  return () => {
+    watchers.delete(cb);
+  };
+};
+
+export function useSoundState(): TSoundState {
+  return useSyncExternalStore(
+    watch,
+    () => state,
+    () => 'silent',
+  );
 }
 
 function listen() {
@@ -132,5 +193,13 @@ export function previewAmbient(next: TSoundMix, seconds = 5) {
     previewTimer = null;
     sync();
   }, seconds * 1000);
+  sync();
+}
+
+// Turning sound off, or choosing a mood before a session, also ends a listen that is still going.
+export function endPreview() {
+  if (!previewTimer) return;
+  clearTimeout(previewTimer);
+  previewTimer = null;
   sync();
 }

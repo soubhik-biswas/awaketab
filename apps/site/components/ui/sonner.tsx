@@ -1,71 +1,48 @@
 'use client';
 
 import * as React from 'react';
-import { CircleAlert, CircleCheck, Info, LoaderCircle, TriangleAlert, X } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { Toaster as Sonner, type ToasterProps } from 'sonner';
 
-const WIDE_QUERY = '(min-width: 1024px)';
+export const toastActionClasses =
+  'inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-key border-0 bg-transparent px-3 type-body leading-tight font-bold text-on-ink underline underline-offset-4 [transition:background-color_var(--time-quick)_var(--ease-out)] hover:bg-on-ink/16 focus-visible:outline-on-ink focus-visible:-outline-offset-4';
 
-function subscribe(onChange: () => void) {
-  const query = window.matchMedia(WIDE_QUERY);
-  query.addEventListener('change', onChange);
-  return () => query.removeEventListener('change', onChange);
-}
-
-function useWide() {
-  return React.useSyncExternalStore(
-    subscribe,
-    () => window.matchMedia(WIDE_QUERY).matches,
-    () => true,
-  );
-}
+// Sonner sets its own size and movement on the item outside any layer, so ours are marked important: the message
+// rises 8 px in panel time and leaves in quick time.
+const MESSAGE = [
+  'inset-x-0 mx-auto flex min-h-13 w-fit! max-w-full items-center gap-2 rounded-control bg-ink py-1 ps-5 pe-1.5 font-sans type-body leading-[1.3] font-medium text-on-ink shadow-e2',
+  'max-[600px]:mx-0 max-[600px]:w-[calc(100%-2*var(--mobile-offset-left))]!',
+  'motion-safe:data-[swiping=false]:[transition:transform_var(--time-panel)_var(--ease-out),opacity_var(--time-panel)_var(--ease-out)]!',
+  'data-[mounted=false]:[--y:translateY(8px)]!',
+  'data-[removed=true]:[--y:translateY(8px)]! motion-safe:data-[removed=true]:duration-(--time-quick)!',
+].join(' ');
 
 const Toaster = ({ ...props }: ToasterProps) => {
   const { resolvedTheme } = useTheme();
-  const wide = useWide();
   const theme: ToasterProps['theme'] = resolvedTheme === 'light' ? 'light' : resolvedTheme ? 'dark' : 'system';
 
   return (
     <Sonner
       theme={theme}
       className="toaster group"
-      position={wide ? 'bottom-right' : 'bottom-center'}
-      expand
-      gap={8}
-      offset={{
-        top: '24px',
-        right: 'var(--toast-offset-right, 24px)',
-        bottom: 'var(--toast-offset-bottom, 24px)',
-        left: '24px',
-      }}
-      mobileOffset={{ top: '12px', right: '12px', bottom: 'var(--toast-offset-bottom-mobile, 88px)', left: '12px' }}
-      icons={{
-        success: <CircleCheck className="size-5 text-lamp" strokeWidth={1.75} />,
-        info: <Info className="size-5 text-info" strokeWidth={1.75} />,
-        warning: <TriangleAlert className="size-5 text-warning" strokeWidth={1.75} />,
-        error: <CircleAlert className="size-5 text-destructive" strokeWidth={1.75} />,
-        loading: <LoaderCircle className="size-5 animate-spinner" strokeWidth={2.25} />,
-        close: <X className="size-4" />,
-      }}
+      position="bottom-center"
+      visibleToasts={1}
+      duration={5000}
+      offset={{ bottom: 'var(--toast-offset-bottom, 24px)' }}
+      mobileOffset={{ right: '12px', bottom: 'var(--toast-offset-bottom-mobile, 88px)', left: '12px' }}
       toastOptions={{
         unstyled: true,
         classNames: {
-          toast:
-            'flex w-full items-center gap-2.5 rounded-[16px] border bg-pop py-2.5 pr-2 pl-3.5 font-sans text-foreground shadow-e2',
-          content: 'flex min-w-0 flex-1 flex-col gap-px',
-          title: 'text-[14px] font-bold',
-          description: 'text-[12px] leading-[1.45] text-muted-foreground-strong',
-          icon: 'flex shrink-0',
-          actionButton:
-            'inline-flex h-11 shrink-0 cursor-pointer items-center px-2 text-[15px] font-semibold text-lamp underline underline-offset-3',
-          cancelButton:
-            'inline-flex h-11 shrink-0 cursor-pointer items-center px-2 text-[15px] font-semibold text-muted-foreground-strong',
-          closeButton:
-            'inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground-strong hover:bg-secondary',
+          toast: MESSAGE,
+          content: 'min-w-0 flex-1 py-2 pe-3',
+          title: 'font-semibold',
+          icon: 'hidden',
+          description: 'text-on-ink/85',
+          actionButton: toastActionClasses,
+          cancelButton: toastActionClasses,
         },
       }}
-      style={{ '--width': '400px' } as React.CSSProperties}
+      style={{ '--width': 'min(560px, calc(100vw - 24px))', zIndex: 'var(--z-toast)' } as React.CSSProperties}
       {...props}
     />
   );

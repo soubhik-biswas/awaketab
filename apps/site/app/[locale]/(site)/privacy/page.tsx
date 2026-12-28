@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { LegalPage, legalLink, type ILegalSection } from '@/components/site/legal-page';
+import { Defs } from '@/components/site/page-parts';
 import { PRO_ENABLED } from '@/lib/features';
 import { panelHref, ROUTES } from '@/lib/routes';
 import { englishOnly, pageMetadata, titleFor } from '@/lib/seo';
@@ -15,11 +16,14 @@ const KEYS: ReadonlyArray<readonly [string, string]> = [
   ['at.v1.session', 'The current or last session, so a reload can pick it up where it was.'],
   ['at.v1.stats', 'Minutes awake per day, session count and streak for “This week” in Recents, for up to 365 days.'],
   ['at.v1.presets', 'Presets you saved: name, length, face and chime.'],
+  ['at.v1.moods', 'Moods you saved: name, face, background and sound, and the mood you chose last.'],
+  ['at.v1.favourites', 'The clock faces you starred.'],
   ['at.v1.history', 'Finished sessions: label, face, start and end time, length and how each one ended.'],
   [
     'at.v1.journey',
     'The date of your first visit, how many sessions you have run and when the first one finished. It decides when the one-time “How did it go?” card shows.',
   ],
+  ['at.v1.checklists', 'The items you ticked in a guide’s checklist.'],
   ['at.v1.studio', 'The accent colour and glow you chose in Face studio.'],
   ['at.v1.onboarding', 'Tips you have dismissed, including the analytics question and language suggestions.'],
   [
@@ -29,6 +33,8 @@ const KEYS: ReadonlyArray<readonly [string, string]> = [
 ];
 const PRO_KEYS: ReadonlyArray<readonly [string, string]> = [
   ['at.v1.license', 'An offline-verifiable Pro token, plan, features, validation time and random device identifier.'],
+  ['at.v1.reminder', 'Whether the one Pro reminder was shown or turned off.'],
+  ['at.v1.checkout', 'A note that you left for the payment page, kept for one visit.'],
   ['at.v1.account', 'How you signed in (Google, GitHub or a passkey) and a display name. Never an address.'],
 ];
 
@@ -47,6 +53,7 @@ const EVENTS = [
   'client_error',
 ] as const;
 
+const ROW = 'grid gap-x-4 gap-y-1 border-t border-line py-3 leading-[1.45] min-[600px]:grid-cols-[220px_minmax(0,1fr)]';
 const Code = ({ children }: { children: string }) => <code>{children}</code>;
 // There is no contact address: every privacy question goes through feedback inside the tool.
 const feedback = (
@@ -80,16 +87,11 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
         'your settings, sessions, presets and history live in this browser, under the keys below. Nothing here is uploaded, and you can clear it from Settings or your browser.',
       body: (
         <>
-          <dl className="m-0 flex flex-col gap-3">
-            {keys.map(([key, text]) => (
-              <div key={key} className="flex flex-col gap-1">
-                <dt>
-                  <Code>{key}</Code>
-                </dt>
-                <dd className="m-0 text-muted-foreground-strong">{text}</dd>
-              </div>
-            ))}
-          </dl>
+          <Defs
+            className="max-w-none"
+            row="min-[600px]:grid-cols-[220px_minmax(0,1fr)]"
+            items={keys.map(([key, text]) => ({ key, term: <Code>{key}</Code>, text }))}
+          />
           <p className="m-0">
             This data stays in this browser. Settings → Clear history removes the history; clearing the site&apos;s data
             in your browser removes everything. <Code>{"BroadcastChannel('awaketab')"}</Code> lets open AwakeTab tabs
@@ -204,21 +206,21 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
       body: (
         <>
           <p className="m-0">AwakeTab runs on Cloudflare. It keeps these records there, and nothing else:</p>
-          <dl className="m-0 flex flex-col gap-3">
-            <div className="flex flex-col gap-1">
-              <dt id="retention-feedback" className="font-bold">
+          <dl className="m-0 max-w-none">
+            <div className={ROW}>
+              <dt id="retention-feedback" className="scroll-mt-6 font-semibold">
                 Feedback
               </dt>
-              <dd className="m-0 text-muted-foreground-strong">
+              <dd className="m-0 min-w-0">
                 What the section above lists, for up to 2 years. It carries no identity, so no one, including us, can
                 pick out yours.
               </dd>
             </div>
-            <div className="flex flex-col gap-1">
-              <dt id="retention-events" className="font-bold">
+            <div className={ROW}>
+              <dt id="retention-events" className="scroll-mt-6 font-semibold">
                 Anonymous counts and security reports
               </dt>
-              <dd className="m-0 text-muted-foreground-strong">
+              <dd className="m-0 min-w-0">
                 The events above, for people who pressed Allow, and the reports a browser may send to{' '}
                 <Code>/api/csp</Code> when it blocks something under the site&apos;s content security policy (only the
                 page path is kept). They are stored in Cloudflare Workers Analytics Engine and{' '}
@@ -226,22 +228,22 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
                 identifies you beyond the one-day visitor key.
               </dd>
             </div>
-            <div className="flex flex-col gap-1">
-              <dt id="retention-limits" className="font-bold">
+            <div className={ROW}>
+              <dt id="retention-limits" className="scroll-mt-6 font-semibold">
                 Rate-limit counters
               </dt>
-              <dd className="m-0 text-muted-foreground-strong">
+              <dd className="m-0 min-w-0">
                 To stop abuse, each API request adds one to a counter stored under a salted hash of the source IP
                 address. A counter expires after 4 minutes. Neither the address nor its hash is kept for analytics.
               </dd>
             </div>
             {PRO_ENABLED && (
               <>
-                <div className="flex flex-col gap-1">
-                  <dt id="retention-licence" className="font-bold">
+                <div className={ROW}>
+                  <dt id="retention-licence" className="scroll-mt-6 font-semibold">
                     Licence record
                   </dt>
-                  <dd className="m-0 text-muted-foreground-strong">
+                  <dd className="m-0 min-w-0">
                     If you buy Pro, we keep a record to fulfil the purchase, handle refunds and stop abuse: the plan and
                     its status, your licence key (encrypted), the payment provider&apos;s order and customer ids, and
                     for each activated device a hash of its random device id, its label and when it was last seen. It is
@@ -249,11 +251,11 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
                     the payment provider, the merchant of record, whose privacy terms apply.
                   </dd>
                 </div>
-                <div className="flex flex-col gap-1">
-                  <dt id="retention-account" className="font-bold">
+                <div className={ROW}>
+                  <dt id="retention-account" className="scroll-mt-6 font-semibold">
                     Sign-in account
                   </dt>
-                  <dd className="m-0 text-muted-foreground-strong">
+                  <dd className="m-0 min-w-0">
                     If you sign in to sync Pro, we keep the sign-in id that Google, GitHub or your passkey gives us,
                     your sessions and the screens you sync, so sync can work. No password is stored.
                   </dd>
@@ -336,7 +338,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
       lead="The short version: AwakeTab works without an account, keeps your settings on your device, and does not sell or share personal data. It sets no cookies."
       description={t(`description${FREE}`)}
       path={ROUTES.privacy}
-      updated="2026-11-13"
+      updated="2026-12-28"
       effective="2026-11-13"
       other={['Terms', ROUTES.terms]}
       sections={sections}

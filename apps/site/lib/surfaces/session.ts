@@ -1,8 +1,8 @@
 import type { TFaceState } from '@/components/face';
 import { formatTime, formatUntil, secondsSinceMidnight } from '@/lib/format';
-import { isAwake, isLive, remainSec, type IWakeSnapshot, type TWakeState } from '@/lib/wake';
+import { elapsedSec, isAwake, isLive, remainSec, type IWakeSnapshot, type TWakeState } from '@/lib/wake';
 
-export type TSurfaceTone = 'lamp' | 'warning' | 'info' | 'destructive' | 'ended' | 'muted';
+type TSurfaceTone = 'lamp' | 'warning' | 'info' | 'destructive' | 'ended' | 'muted';
 type TSurfaceLabel =
   'awake' | 'fallback' | 'starting' | 'paused' | 'hidden' | 'needsyou' | 'blocked' | 'unsupported' | 'ended' | 'idle';
 
@@ -18,6 +18,8 @@ export interface ISurfaceView {
   awake: boolean;
   canExtend: boolean;
   remain: number;
+  // Seconds awake so far, which a session with no end shows instead of the time left.
+  elapsed?: number;
   total: number;
   indef: boolean;
   nowSec: number;
@@ -56,7 +58,8 @@ const TONE: Record<TSurfaceLabel, TSurfaceTone> = {
 type TSnap = Pick<
   IWakeSnapshot,
   'state' | 'now' | 'totalSec' | 'endsAt' | 'pausedAt' | 'pauseReason' | 'endedAt' | 'mode'
->;
+> &
+  Partial<Pick<IWakeSnapshot, 'startedAt' | 'pausedMs'>>;
 
 function labelOf(s: TSnap, held: boolean): TSurfaceLabel {
   if (held && isLive(s.state) && s.pausedAt === null) return s.mode === 'video' ? 'fallback' : 'awake';
@@ -103,6 +106,9 @@ export function surfaceView(s: TSnap, opts: { held?: boolean; locale?: string; f
     awake: awake || isAwake(s.state),
     canExtend: live && s.endsAt !== null,
     remain: remainSec({ ...s, now }),
+    elapsed: live
+      ? elapsedSec({ now, startedAt: s.startedAt ?? null, pausedAt: s.pausedAt, pausedMs: s.pausedMs ?? 0 })
+      : 0,
     total: s.totalSec,
     indef: live ? s.endsAt === null : s.totalSec === 0,
     nowSec: secondsSinceMidnight(now),
@@ -112,14 +118,54 @@ export function surfaceView(s: TSnap, opts: { held?: boolean; locale?: string; f
   };
 }
 
-export const TONE_TEXT: Record<TSurfaceTone, string> = {
-  lamp: 'text-lamp',
-  warning: 'text-warning',
-  info: 'text-info',
-  destructive: 'text-destructive',
-  ended: 'text-ended',
-  muted: 'text-muted-foreground-strong',
+const SIGN: Record<TSurfaceLabel, TWakeState> = {
+  awake: 'running',
+  fallback: 'fallback',
+  starting: 'starting',
+  paused: 'paused',
+  hidden: 'needsyou',
+  needsyou: 'needsyou',
+  blocked: 'blocked',
+  unsupported: 'unsupported',
+  ended: 'ended',
+  idle: 'idle',
 };
+
+// The state the words describe, which is awake while the mini clock's own window holds the lock.
+export const signOf = (view: Pick<ISurfaceView, 'label'>): TWakeState => SIGN[view.label];
+
+export interface ISurfaceLight {
+  p: number;
+  slat: number;
+  glow: number;
+}
+
+// The window light for a reading. The edge moves in steps of `step` seconds; with no end it covers the wall.
+export function surfaceLight(
+  view: Pick<ISurfaceView, 'label' | 'remain' | 'total' | 'indef'>,
+  step = 30,
+): ISurfaceLight {
+  const left = Math.ceil(view.remain / step) * step;
+  const p = view.indef ? -0.12 : view.total > 0 ? Math.min(1, Math.max(0, 1 - left / view.total)) : 0;
+  switch (view.label) {
+    case 'awake':
+    case 'fallback':
+      return { p, slat: 1, glow: 0.93 };
+    case 'starting':
+      return { p, slat: 0.42, glow: 0.85 };
+    case 'paused':
+      return { p, slat: 0.5, glow: 0.8 };
+    case 'hidden':
+    case 'needsyou':
+      return { p, slat: 1, glow: 0.4 };
+    case 'ended':
+      return { p: 0.94, slat: 1, glow: 0.7 };
+    case 'idle':
+      return { p: 0.5, slat: 0.2, glow: 0.85 };
+    default:
+      return { p: 0, slat: 1, glow: 0 };
+  }
+}
 
 export function digits(sec: number): string {
   const total = Math.max(0, Math.ceil(sec));

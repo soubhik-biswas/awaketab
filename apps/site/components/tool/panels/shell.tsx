@@ -1,186 +1,149 @@
 'use client';
 
-import type { ReactNode } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { X } from 'lucide-react';
-import { Dialog } from 'radix-ui';
-import { Drawer as Vaul } from 'vaul';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { useTranslations } from 'next-intl';
+import { ChevronLeft, X, type LucideIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { useGlance } from '../context';
-import { EASE } from '../kit';
+import { PanelFrame } from './frame';
 
-const SCRIM = 'absolute inset-0 z-[7] bg-(--tg-scrim) backdrop-blur-[6px]';
-const SURFACE = 'tg-glass z-[8] flex flex-col overflow-hidden bg-(--tg-panel)! shadow-(--tg-shadow) outline-none';
+export { PanelFrame } from './frame';
 
 export function CloseButton({ label, className }: { label: string; className?: string }) {
   const g = useGlance();
   return (
-    <button
-      type="button"
-      onClick={() => g.a.close()}
-      aria-label={label}
-      className={cn(
-        'tg-btn inline-flex size-11 flex-none items-center justify-center rounded-[14px] border border-(--tg-border) bg-(--tg-s1) text-(--tg-text)',
-        className,
-      )}
-    >
-      <X className="size-5" strokeWidth={2} aria-hidden="true" />
-    </button>
-  );
-}
-
-function Head({ title, sub, sheet }: { title: string; sub: string; sheet: boolean }) {
-  const g = useGlance();
-  const Title = sheet ? Vaul.Title : Dialog.Title;
-  const Desc = sheet ? Vaul.Description : Dialog.Description;
-  return (
-    <div
-      className={cn('flex flex-none items-start justify-between gap-3', sheet ? 'px-5 pt-3.5 pb-3' : 'px-6 pt-6 pb-3')}
-    >
-      <div className="flex min-w-0 flex-col gap-1">
-        <Title
-          className="m-0 font-display leading-[1.05] font-bold tracking-[-0.03em]"
-          style={{ fontSize: g.phone ? 26 : 30 }}
-        >
-          {title}
-        </Title>
-        <Desc className="text-[14px] text-(--tg-t2)">{sub}</Desc>
-      </div>
-      <CloseButton label={g.t('panel.close')} />
-    </div>
+    <TooltipProvider delayDuration={500}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button variant="ghost" size="icon" aria-label={label} onClick={() => g.a.close()} className={className}>
+            <X className="size-5" strokeWidth={1.75} aria-hidden="true" />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent className="z-(--z-tooltip)">{label}</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
   );
 }
 
 export function PanelBody({ children, className }: { children: ReactNode; className?: string }) {
-  const g = useGlance();
-  return (
-    <div
-      className={cn(
-        'tg-scroll flex min-h-0 flex-col gap-3 overflow-y-auto pt-1 pb-6',
-        g.narrow ? 'flex-initial px-5' : 'flex-1 px-6',
-        className,
-      )}
-    >
-      {children}
-    </div>
-  );
+  return <div className={cn('flex flex-col gap-3', className)}>{children}</div>;
 }
+
+const FootSlot = createContext<HTMLElement | null>(null);
 
 interface IFootAction {
   label: string;
   go: () => void;
+  icon?: LucideIcon;
   disabled?: boolean;
   danger?: boolean;
+  loading?: boolean;
+  // The one main button of a view. Only Help has it, because a blocked timer has none of its own.
+  main?: boolean;
 }
 
-// The main action is pinned under the scrolling body, so it is never below the fold.
-export function PanelFoot({ primary, secondary }: { primary: IFootAction; secondary?: IFootAction }) {
-  const g = useGlance();
+function FootButton({ label, go, icon: Icon, disabled, danger, loading, main }: IFootAction) {
   return (
-    <div
-      className={cn(
-        'flex flex-none flex-col gap-2 border-t border-(--tg-border) bg-(--tg-foot) pt-3.5',
-        g.narrow ? 'px-5' : 'px-6',
-      )}
-      style={{ paddingBottom: g.phone ? 28 : 20 }}
+    <Button
+      variant={main ? 'default' : danger ? 'destructive' : 'secondary'}
+      size="md"
+      loading={loading ?? false}
+      disabled={disabled}
+      onClick={go}
+      className="h-auto min-h-14 min-w-0 px-3 py-2 leading-[1.15] whitespace-normal"
     >
-      <button
-        type="button"
-        onClick={primary.go}
-        disabled={primary.disabled}
-        aria-disabled={primary.disabled || undefined}
-        className={cn(
-          'tg-btn h-[52px] rounded-[16px] border-0 text-[16px] font-bold shadow-[0_10px_28px_color-mix(in_srgb,var(--tg-violet)_27%,transparent)] disabled:cursor-not-allowed disabled:opacity-45',
-          primary.danger ? 'bg-(--tg-red) text-(--tg-on-red)' : 'bg-(--tg-violet) text-(--tg-on-violet)',
-        )}
-      >
-        {primary.label}
-      </button>
-      {secondary ? (
-        <button
-          type="button"
-          onClick={secondary.go}
-          className="tg-btn h-12 rounded-[16px] border border-(--tg-border) bg-transparent text-[15px] font-semibold text-(--tg-text)"
-        >
-          {secondary.label}
-        </button>
-      ) : null}
-    </div>
+      {Icon ? <Icon className="size-5" strokeWidth={1.75} aria-hidden="true" /> : null}
+      {label}
+    </Button>
   );
 }
 
-// Every panel opens the same way: a right drawer (460 / 440 px, inset 16, radius 28) on desktop and tablet
-// landscape, a Vaul bottom sheet on phone and tablet portrait (inset 24 there) that fits its content and swipes down.
-export function PanelShell({
-  open,
-  title,
-  sub,
+const FOOT = 'grid flex-none gap-2 border-t border-line px-(--pad) pt-3 pb-5';
+
+// What a body pins under itself. It is drawn in the panel's foot, so it never scrolls away.
+export function PanelFoot({
+  primary,
+  secondary,
   children,
 }: {
+  primary?: IFootAction;
+  secondary?: IFootAction;
+  children?: ReactNode;
+}) {
+  const slot = useContext(FootSlot);
+  if (!slot) return null;
+  return createPortal(
+    <div className={FOOT}>
+      {(primary ?? secondary) ? (
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(148px,1fr))] gap-2">
+          {secondary ? <FootButton {...secondary} /> : null}
+          {primary ? <FootButton {...primary} /> : null}
+        </div>
+      ) : null}
+      {children}
+    </div>,
+    slot,
+  );
+}
+
+interface IPanelShellProps {
   open: boolean;
   title: string;
-  sub: string;
+  sub?: string;
   children: ReactNode;
-}) {
+  back?: () => void;
+  footer?: ReactNode;
+  tabs?: ReactNode;
+  // What is shown. The body starts at its top again when this changes.
+  view?: string;
+}
+
+// The frame every panel shares: title, Close, Back when it was opened from Settings, tabs that stay, a body that
+// scrolls inside the side padding, and a foot.
+export function PanelShell({ open, title, sub, children, back, footer, tabs, view }: IPanelShellProps) {
   const g = useGlance();
-  const close = () => g.a.close();
-  if (g.narrow) {
-    const inset = g.tabP ? 24 : 0;
-    return (
-      <Vaul.Root open={open} onOpenChange={(o) => !o && close()}>
-        <Vaul.Portal container={g.root}>
-          <Vaul.Overlay className={SCRIM} />
-          <Vaul.Content
-            className={cn(SURFACE, 'absolute')}
-            style={{
-              left: inset,
-              right: inset,
-              bottom: inset,
-              maxHeight: Math.round(g.H * (g.phone ? 0.86 : 0.7)),
-              borderRadius: g.tabP ? 32 : '28px 28px 0 0',
-            }}
-          >
-            <span
-              aria-hidden="true"
-              className="mt-2.5 h-[5px] w-11 flex-none self-center rounded-full bg-(--tg-border-hi)"
-            />
-            <Head title={title} sub={sub} sheet />
-            {children}
-          </Vaul.Content>
-        </Vaul.Portal>
-      </Vaul.Root>
-    );
-  }
+  const t = useTranslations('tool.daylight.mood');
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const read = useRef(title);
+  // Another panel in the same frame: focus goes to its title, as it does when one opens.
+  useEffect(() => {
+    if (read.current === title) return;
+    read.current = title;
+    if (open) heading.current?.focus({ preventScroll: true });
+  }, [title, open]);
+  const header = (
+    <div className="flex items-start gap-2 ps-(--pad) pe-3 pt-3.5 pb-1.5">
+      {back ? (
+        <Button variant="ghost" onClick={back} className="-ms-3 flex-none px-3">
+          <ChevronLeft className="size-5" strokeWidth={1.75} aria-hidden="true" />
+          {t('back')}
+        </Button>
+      ) : null}
+      <div className="flex min-h-11 min-w-0 flex-1 flex-col justify-center">
+        <h2 ref={heading} data-panel-title="" tabIndex={-1} className="m-0 type-lead leading-tight outline-none">
+          {title}
+        </h2>
+        {sub ? <p className="m-0 type-small text-ink-2">{sub}</p> : null}
+      </div>
+      <CloseButton label={g.t('panel.close')} className="flex-none" />
+    </div>
+  );
   return (
-    <Dialog.Root open={open} onOpenChange={(o) => !o && close()}>
-      <AnimatePresence>
-        {open ? (
-          <Dialog.Portal forceMount container={g.root}>
-            <Dialog.Overlay asChild forceMount>
-              <motion.div
-                className={SCRIM}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.36, ease: EASE }}
-              />
-            </Dialog.Overlay>
-            <Dialog.Content asChild forceMount>
-              <motion.aside
-                className={cn(SURFACE, 'absolute top-4 right-4 bottom-4 rounded-[28px]')}
-                style={{ width: g.desk ? 460 : 440 }}
-                initial={{ opacity: 0, x: 24 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 24 }}
-                transition={{ duration: 0.36, ease: EASE }}
-              >
-                <Head title={title} sub={sub} sheet={false} />
-                {children}
-              </motion.aside>
-            </Dialog.Content>
-          </Dialog.Portal>
-        ) : null}
-      </AnimatePresence>
-    </Dialog.Root>
+    <PanelFrame open={open} label={title} onClose={() => g.a.close()} header={header}>
+      {tabs ? <div className="flex-none px-(--pad)">{tabs}</div> : null}
+      <div
+        key={view}
+        data-panel-body=""
+        className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-(--pad) pt-2 pb-6 transition-opacity duration-quick ease-out starting:opacity-0"
+      >
+        <FootSlot value={slot}>{children}</FootSlot>
+      </div>
+      {footer ? <div className={FOOT}>{footer}</div> : null}
+      <div ref={setSlot} className="flex-none empty:hidden" />
+    </PanelFrame>
   );
 }

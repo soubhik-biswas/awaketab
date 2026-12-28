@@ -8,27 +8,33 @@ import { showToast } from '@/components/product/toasts';
 import { toFaceId } from '@/components/face';
 import { MiniChip, type TMiniChip } from '@/components/pip/mini-chip';
 import { MINI_CLOSE_MS, MiniView, type IMiniActions, type IMiniSound } from '@/components/pip/mini-view';
+import { blockReason } from '@/components/pip/words';
+import { useLowBattery } from '@/components/tool/hooks';
 import type { TLocale } from '@/i18n/locales';
-import { cn } from '@/lib/utils';
 import { localeDial } from '@/lib/clock-format';
 import { LAYERS, setMix, useSound, type TMix } from '@/lib/tool/sound-mix';
 import { SCENES, sceneOf } from '@/lib/tool/sound-scenes';
 import { updateSettings, useToolSettings, type IToolSettings } from '@/lib/tool/settings';
 import { isToolLang, type TToolLang } from '@/lib/tool/strings';
+import { toolUi } from '@/lib/tool/ui';
 import { useFaceTheme, useMounted, useWindowNow } from '@/lib/surfaces/hooks';
 import { hostMirror } from '@/lib/surfaces/mirror';
 import { holdOwnLock, type TOwnLock } from '@/lib/surfaces/own-lock';
 import {
   dressWindow,
+  focusTab,
   miniTier,
   openDocumentPip,
   openPopup,
   pipSupport,
   readMiniSize,
+  resizeMini,
+  saveMiniSize,
   watchAutoPip,
+  type TMiniSize,
 } from '@/lib/surfaces/pip';
 import { EXTEND_SEC, surfaceView } from '@/lib/surfaces/session';
-import { isAwake, isLive, useWake, wake, type TWakeState } from '@/lib/wake';
+import { isLive, useWake, wake, type TWakeState } from '@/lib/wake';
 
 type TPipOpen = { kind: 'document' | 'popup'; win: Window; auto: boolean } | null;
 
@@ -43,27 +49,10 @@ export function miniDial(settings: Pick<IToolSettings, 'clockSet' | 'h12'>, lang
   return settings.clockSet ? (settings.h12 ? 12 : 24) : localeDial(lang);
 }
 
-function toggleSession() {
-  const s = wake.getSnapshot().state;
-  if (s === 'paused' || s === 'needsyou') wake.resume();
-  else if (isAwake(s)) wake.pause();
-}
-
-// Space pauses or resumes and P closes the window, as in the tool's keyboard map. Closing never stops the session.
-export function pipKeys(win: Window, keys: { toggle?: () => void; close: () => void }): () => void {
-  const onKey = (e: KeyboardEvent) => {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
-    // The target lives in the mini window's own realm, so it is not an instance of this window's HTMLElement.
-    const target = e.target as Partial<Pick<Element, 'closest'>> | null;
-    const onButton = typeof target?.closest === 'function' && target.closest('button') !== null;
-    if (e.key === 'p' || e.key === 'P') keys.close();
-    else if (e.key === ' ' && !onButton && keys.toggle) {
-      e.preventDefault();
-      keys.toggle();
-    }
-  };
-  win.addEventListener('keydown', onKey);
-  return () => win.removeEventListener('keydown', onKey);
+// A refused lock is asked for again; a session that lost it to a hidden tab picks up where it was.
+export function retrySession(): void {
+  if (wake.getSnapshot().state === 'blocked') wake.checkAgain();
+  else wake.resume();
 }
 
 // `attempt` asks again from a tap in the mini window, which some browsers need after a refusal.
@@ -107,7 +96,6 @@ export function useMiniSound(): IMiniSound {
   return {
     on: ambientOn && !silent,
     name,
-    scene,
     toggle: () =>
       ambientOn && !silent ? updateSettings({ ambientOn: false }) : play(silent ? (SCENES[0]?.[1] ?? null) : null),
     step: (dir) => {
@@ -132,21 +120,34 @@ function FloatingClock({ win, onClose, leaving }: { win: Window; onClose: () => 
   const lang = miniLang(locale);
   const fmt = miniDial(settings, lang);
   const view = surfaceView({ ...snap, now }, { held, locale, fmt });
-  const canLock = 'wakeLock' in win.navigator;
-  useEffect(() => pipKeys(win, { toggle: toggleSession, close: onClose }), [win, onClose]);
+  const reason = blockReason(snap.advice, useLowBattery());
+  const [size, setSize] = useState<TMiniSize>(readMiniSize);
+  const onSize = useCallback(
+    (next: TMiniSize, resize: boolean) => {
+      setSize(next);
+      saveMiniSize(next);
+      if (resize) resizeMini(win, next);
+    },
+    [win],
+  );
   useCloseOnStop(snap.state, onClose);
   const actions: IMiniActions = {
     pause: () => wake.pause(),
     resume: () => wake.resume(),
     extend: () => wake.extend(EXTEND_SEC),
+    undo: () => wake.undoExtend(),
     stop: () => wake.stop(),
     start: () => wake.start(settings.totalSec),
-    retry: canLock
-      ? () => {
-          setAttempt((n) => n + 1);
-          wake.resume();
-        }
-      : undefined,
+    startSec: settings.totalSec,
+    retry: () => {
+      setAttempt((n) => n + 1);
+      retrySession();
+    },
+    fix: () => {
+      toolUi.open('help');
+      focusTab(window);
+    },
+    back: () => focusTab(window),
     sound,
   };
   return (
@@ -157,7 +158,10 @@ function FloatingClock({ win, onClose, leaving }: { win: Window; onClose: () => 
       lang={lang}
       fmt={fmt}
       now={now}
-      size="expanded"
+      size={size}
+      reason={reason}
+      onSize={onSize}
+      onClose={onClose}
       actions={actions}
       leaving={leaving}
       className="h-dvh w-screen"
@@ -192,6 +196,10 @@ export function PipLauncher({ className, style, label, hideButton = false, inToo
   const current = useRef<TPipOpen>(null);
   const undress = useRef<(() => void) | null>(null);
   const backAt = useRef(0);
+  const lengthRef = useRef(settings.totalSec);
+  useEffect(() => {
+    lengthRef.current = settings.totalSec;
+  }, [settings.totalSec]);
   const support = mounted ? pipSupport() : 'none';
   const tier = mounted ? miniTier() : 'none';
   const autoOn = inTool && tier === 'auto' && settings.autoMini && live;
@@ -224,6 +232,11 @@ export function PipLauncher({ className, style, label, hideButton = false, inToo
     const stopHost = hostMirror(wake.getSnapshot, wake.subscribe, {
       extend: (sec) => wake.extend(sec),
       stop: () => wake.stop(),
+      undo: () => wake.undoExtend(),
+      pause: () => wake.pause(),
+      resume: () => wake.resume(),
+      retry: retrySession,
+      start: () => wake.start(lengthRef.current),
     });
     const id = setInterval(() => {
       if (open.win.closed) show(null);
@@ -351,16 +364,7 @@ export function PipLauncher({ className, style, label, hideButton = false, inToo
   return (
     <>
       {open || hideButton ? null : (
-        <Button
-          style={style}
-          type="button"
-          size="lg"
-          className={cn(
-            'h-13 rounded-[14px] px-[18px] text-[16px] font-bold shadow-[0_12px_30px_var(--primary-glow)]',
-            className,
-          )}
-          onClick={() => void pop(false)}
-        >
+        <Button style={style} type="button" size="md" className={className} onClick={() => void pop(false)}>
           {label ?? t('open')}
         </Button>
       )}

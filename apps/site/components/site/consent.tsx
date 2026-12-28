@@ -1,14 +1,15 @@
 'use client';
 
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { useIsClient } from 'usehooks-ts';
+import { Button } from '@/components/ui/button';
 import { consentChanged } from '@/lib/telemetry/client';
+import { cn } from '@/lib/utils';
 
 const SETTINGS = 'at.v1.settings';
 const ONBOARDING = 'at.v1.onboarding';
 const TIP = 'analytics';
+const SHOWN_MS = 5000;
 
 function readJson(key: string): Record<string, unknown> | null {
   try {
@@ -20,16 +21,18 @@ function readJson(key: string): Record<string, unknown> | null {
   }
 }
 
+function readTips(): unknown[] {
+  const tips = readJson(ONBOARDING)?.dismissedTips;
+  return Array.isArray(tips) ? (tips as unknown[]) : [];
+}
+
 // The answer is the telemetry switch (docs/08 §2.1) plus one dismissed tip (§2.6); private mode keeps it per page.
-function answer(allow: boolean): void {
+function save(allow: boolean): void {
   try {
-    const settings = readJson(SETTINGS) ?? { v: 1 };
-    settings.telemetry = allow;
-    localStorage.setItem(SETTINGS, JSON.stringify(settings));
-    const onboarding = readJson(ONBOARDING) ?? { v: 1, dismissedTips: [] };
-    const tips = Array.isArray(onboarding.dismissedTips) ? (onboarding.dismissedTips as unknown[]) : [];
+    localStorage.setItem(SETTINGS, JSON.stringify({ ...(readJson(SETTINGS) ?? { v: 1 }), telemetry: allow }));
+    const tips = readTips();
     if (!tips.includes(TIP)) tips.push(TIP);
-    localStorage.setItem(ONBOARDING, JSON.stringify({ ...onboarding, v: 1, dismissedTips: tips }));
+    localStorage.setItem(ONBOARDING, JSON.stringify({ ...readJson(ONBOARDING), v: 1, dismissedTips: tips }));
   } catch {
     return;
   } finally {
@@ -38,137 +41,113 @@ function answer(allow: boolean): void {
   }
 }
 
-function answered(): boolean {
-  const onboarding = readJson(ONBOARDING);
-  const tips = onboarding && Array.isArray(onboarding.dismissedTips) ? (onboarding.dismissedTips as unknown[]) : [];
-  return tips.includes(TIP) || readJson(SETTINGS)?.telemetry === false;
-}
-
-// Both answers look the same and neither is focused or preselected (brief: "No thanks" is equal in weight).
-const choice =
-  'inline-flex h-11 cursor-pointer items-center justify-center rounded-[12px] border border-border bg-transparent px-3.5 text-[14px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring';
-
-const GAP = 12;
-// The timer's dock and buttons: the card never sits on top of one of them.
-const CONTROLS = '[data-slot="tool"] [role="toolbar"], [data-slot="tool"] button';
-
-// How far above the bottom edge the card rests so it clears every timer control under it. When nothing is in the
-// way that is the plain gap; when no clear spot fits on screen it stays at the bottom rather than leave the screen.
-function restingBottom(card: HTMLElement): number {
-  const box = card.getBoundingClientRect();
-  const view = window.innerHeight;
-  const controls = [...document.querySelectorAll<HTMLElement>(CONTROLS)]
-    .filter((el) => !el.closest('[inert]'))
-    .map((el) => el.getBoundingClientRect())
-    .filter((r) => r.width > 0 && r.height > 0 && r.left < box.right && r.right > box.left);
-  let bottom = GAP;
-  for (let pass = 0; pass < 6; pass += 1) {
-    const top = view - bottom - box.height;
-    const under = controls.filter((r) => r.top < view - bottom && r.bottom > top);
-    if (under.length === 0) break;
-    bottom = view - Math.min(...under.map((r) => r.top)) + GAP;
+// Only the two fields the answer wrote go back, so a setting changed in between is kept.
+function takeBack(before: unknown): void {
+  try {
+    const settings = { ...(readJson(SETTINGS) ?? { v: 1 }), telemetry: before };
+    localStorage.setItem(SETTINGS, JSON.stringify(settings));
+    const tips = readTips().filter((tip) => tip !== TIP);
+    localStorage.setItem(ONBOARDING, JSON.stringify({ ...readJson(ONBOARDING), v: 1, dismissedTips: tips }));
+  } catch {
+    return;
+  } finally {
+    delete document.documentElement.dataset.consent;
+    consentChanged();
   }
-  return bottom + box.height + GAP > view ? GAP : bottom;
 }
 
-// The analytics question as a small floating card at the bottom left, never in the page flow (home board). It is
-// drawn straight into the body, so no page container can clip it or move it off screen, and it rises above the
-// timer's dock when the two would overlap.
-export function Consent({
-  title,
-  body,
-  short,
-  decline,
-  allow,
-}: {
-  title: string;
-  body: string;
-  short: string;
-  decline: string;
-  allow: string;
-}) {
-  const [done, setDone] = useState(false);
-  const [bottom, setBottom] = useState(GAP);
-  const card = useRef<HTMLDivElement>(null);
-  const mounted = useIsClient();
-  const reduced = useReducedMotion();
-  // A page React renders on the client (the 404) loses the boot script's mark on <html>, so the card checks too.
+const answered = (): boolean => readTips().includes(TIP) || readJson(SETTINGS)?.telemetry === false;
+
+// The question about counting, as a plain row of the page: in the timer's foot on large views, below it on others.
+export function ConsentRow({ placement }: { placement: 'foot' | 'below' }) {
+  const t = useTranslations('site');
+  const [answer, setAnswer] = useState<{ allow: boolean; before: unknown } | null>(null);
+  const [gone, setGone] = useState(false);
+  const row = useRef<HTMLDivElement>(null);
+  const undo = useRef<HTMLButtonElement>(null);
+  const first = useRef<HTMLButtonElement>(null);
+  const undone = useRef(false);
+  const foot = placement === 'foot';
+
+  // A page React renders on the client (the 404) loses the boot script's mark on <html>, so the row checks too.
   useEffect(() => {
-    if (answered()) setDone(true);
+    if (answered()) setGone(true);
   }, []);
+
   useEffect(() => {
-    const el = card.current;
-    if (!mounted || done || !el) return;
-    let frame = 0;
-    let settle = 0;
-    const measure = () => {
-      frame = 0;
-      setBottom(restingBottom(el));
+    if (!answer) {
+      if (undone.current) first.current?.focus({ preventScroll: true });
+      undone.current = false;
+      return;
+    }
+    undo.current?.focus({ preventScroll: true });
+    let timer = 0;
+    // The row waits while someone is on it, so Undo never vanishes under a pointer or the keyboard.
+    const leave = () => {
+      const el = row.current;
+      if (el && (el.matches(':hover') || el.querySelector(':focus-visible'))) {
+        timer = window.setTimeout(leave, 1000);
+        return;
+      }
+      if (el?.contains(document.activeElement)) document.getElementById('content')?.focus({ preventScroll: true });
+      setGone(true);
     };
-    // Once now, and once after the dock has finished sliding in or out.
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(measure);
-      window.clearTimeout(settle);
-      settle = window.setTimeout(measure, 500);
-    };
-    schedule();
-    window.addEventListener('resize', schedule);
-    window.addEventListener('scroll', schedule, { passive: true });
-    const tool = document.querySelector('[data-slot="tool"]');
-    const watch = tool ? new MutationObserver(schedule) : null;
-    if (tool) watch?.observe(tool, { subtree: true, childList: true, attributeFilter: ['data-state', 'inert'] });
-    const resize = new ResizeObserver(schedule);
-    resize.observe(el);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.clearTimeout(settle);
-      window.removeEventListener('resize', schedule);
-      window.removeEventListener('scroll', schedule);
-      watch?.disconnect();
-      resize.disconnect();
-    };
-  }, [mounted, done]);
-  const pick = (yes: boolean) => () => {
-    answer(yes);
-    setDone(true);
-    document.getElementById('content')?.focus({ preventScroll: true });
+    timer = window.setTimeout(leave, SHOWN_MS);
+    return () => window.clearTimeout(timer);
+  }, [answer]);
+
+  if (gone) return null;
+
+  const pick = (allow: boolean) => () => {
+    const before = readJson(SETTINGS)?.telemetry;
+    save(allow);
+    setAnswer({ allow, before });
   };
-  if (!mounted) return null;
-  return createPortal(
-    <AnimatePresence>
-      {!done && (
-        <motion.div
-          ref={card}
-          role="dialog"
-          aria-modal="false"
-          aria-labelledby="site-consent-h"
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 14 }}
-          transition={reduced ? { duration: 0 } : { duration: 0.42, delay: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          style={{ bottom: `calc(${bottom}px + env(safe-area-inset-bottom, 0px))` }}
-          className="site-consent site-consent-card fixed right-3 left-3 z-[2147483000] box-border flex max-h-[calc(100dvh-24px)] flex-wrap items-center gap-3.5 overflow-y-auto rounded-[20px] p-4 font-sans text-foreground min-[700px]:right-auto min-[700px]:left-6 min-[700px]:w-[440px] min-[700px]:max-w-[calc(100vw-48px)]"
-        >
-          <span className="flex min-w-0 flex-1 basis-[160px] flex-col gap-1">
-            <strong id="site-consent-h" className="text-[15px]">
-              {title}
-            </strong>
-            <span className="hidden text-[16px] leading-[1.55] text-muted-foreground-strong min-[700px]:inline">
-              {body}
-            </span>
-            <span className="text-[13px] text-muted-foreground-strong min-[700px]:hidden">{short}</span>
-          </span>
-          <span className="flex flex-none gap-2">
-            <button type="button" className={choice} onClick={pick(false)}>
-              {decline}
-            </button>
-            <button type="button" className={choice} onClick={pick(true)}>
-              {allow}
-            </button>
-          </span>
-        </motion.div>
+  const back = () => {
+    if (!answer) return;
+    takeBack(answer.before);
+    undone.current = true;
+    setAnswer(null);
+  };
+
+  return (
+    <div
+      ref={row}
+      role="group"
+      aria-label={t('consent.title')}
+      data-slot="consent"
+      data-answered={answer ? '' : undefined}
+      className={cn(
+        'site-count type-small text-ink',
+        !foot && 'border-t border-line bg-sheet in-[.site-under]:border-0 in-[.site-under]:bg-transparent',
       )}
-    </AnimatePresence>,
-    document.body,
+    >
+      <div className={cn('flex flex-wrap items-center', foot ? 'gap-x-2' : 'site-wrap gap-x-6 gap-y-1 py-3')}>
+        <p aria-live="polite" className={cn('m-0', !foot && 'flex-[1_1_240px]')}>
+          <b className="font-semibold">
+            {answer ? t(answer.allow ? 'daylight.count.thanks' : 'daylight.count.kept') : t('consent.title')}
+          </b>{' '}
+          <span className="text-ink-2">
+            {answer ? t('daylight.count.where') : t(foot ? 'daylight.count.short' : 'consent.body')}
+          </span>
+        </p>
+        <div className={cn('flex flex-wrap', !foot && '-mx-3')}>
+          {answer ? (
+            <Button key="undo" ref={undo} variant="ghost" onClick={back}>
+              {t('daylight.count.undo')}
+            </Button>
+          ) : (
+            <>
+              <Button key="no" ref={first} variant="ghost" onClick={pick(false)}>
+                {t('consent.decline')}
+              </Button>
+              <Button key="yes" variant="ghost" onClick={pick(true)}>
+                {t('consent.allow')}
+              </Button>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }

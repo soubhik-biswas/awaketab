@@ -5,22 +5,29 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from 'cn';
 import { Toggle as TogglePrimitive } from 'radix-ui';
 
+const CHIP =
+  'min-h-11 rounded-control border-[1.5px] border-edge bg-transparent px-4 type-small font-medium leading-tight disabled:border-dashed data-[state=on]:border-ink';
+
 const toggleVariants = cva(
-  "inline-flex cursor-pointer items-center justify-center gap-1.5 border text-[14px] font-medium whitespace-nowrap text-foreground transition-[background-color,border-color,color] duration-fast ease-glide outline-none hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring disabled:cursor-not-allowed disabled:border-border disabled:bg-transparent disabled:text-muted-foreground data-[state=on]:border-lamp data-[state=on]:bg-accent data-[state=on]:font-bold data-[state=on]:text-lamp [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "relative inline-flex cursor-pointer items-center justify-center gap-2 text-center whitespace-nowrap text-ink select-none [transition:background-color_var(--time-quick)_var(--ease-out),border-color_var(--time-quick)_var(--ease-out),color_var(--time-quick)_var(--ease-out)] hover:bg-ink/9 active:bg-ink/16 disabled:cursor-not-allowed disabled:bg-transparent disabled:text-ink-2 data-[state=on]:bg-ink data-[state=on]:text-on-ink disabled:data-[state=on]:bg-transparent disabled:data-[state=on]:text-ink-2 [&_.lucide]:[stroke-width:1.75] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
   {
     variants: {
       variant: {
-        default: 'border-transparent bg-transparent',
-        outline: 'border-border bg-transparent',
+        chip: CHIP,
+        default: CHIP,
+        outline: CHIP,
+        segment:
+          'min-h-11 min-w-0 flex-auto rounded-key px-4.5 type-body font-medium leading-tight group-data-[marker=on]/toggle-group:data-[state=on]:bg-transparent disabled:line-through data-[state=on]:font-semibold data-text:after:font-semibold',
       },
       size: {
-        default: 'h-11 min-w-11 rounded-sm px-3',
-        sm: 'h-9 min-w-9 rounded-[8px] px-2.5 text-[13px]',
-        lg: 'h-13 min-w-13 rounded-md px-4 text-[15px]',
+        default: '',
+        sm: '',
+        lg: 'min-h-14',
       },
     },
+    compoundVariants: [{ variant: 'segment', size: 'sm', className: 'px-[11px]' }],
     defaultVariants: {
-      variant: 'outline',
+      variant: 'chip',
       size: 'default',
     },
   },

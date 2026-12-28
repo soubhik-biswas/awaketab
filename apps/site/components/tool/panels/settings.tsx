@@ -1,282 +1,290 @@
 'use client';
 
-import { useState } from 'react';
-import Link from 'next/link';
-import { Globe, Headphones, MessageCircle, Share, Sparkle, Trash2, User, type LucideIcon } from 'lucide-react';
-import { RadioGroup, ToggleGroup } from 'radix-ui';
-import { MiniSetting } from '@/components/pip/mini-setting';
-import { BorderBeam } from '@/components/ui-effects/border-beam';
-import { cn } from '@/lib/utils';
-import { priceLabel } from '@/lib/pro/plans';
-import { ROUTES } from '@/lib/routes';
-import { readTelemetry, setTelemetry, type TChimeKind, type TThemeChoice } from '@/lib/tool/settings';
-import type { TPanel } from '@/lib/tool/ui';
-import { useGlance } from '../context';
-import { AVATAR, CARD, Chevron, GHOST_BTN, Group, ROW, RowText, SecLabel, SwitchRow, Tag } from '../kit';
+import { useState, type ReactNode } from 'react';
+import { ArrowRight } from 'lucide-react';
+import { MiniSetting, useMiniSetting } from '@/components/pip/mini-setting';
+import { AccountCard } from '@/components/pro/account-card';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Button } from '@/components/ui/button';
 import { PRO_ENABLED } from '@/lib/features';
-import { PanelBody } from './shell';
+import { clockTime } from '@/lib/tool/clock';
+import { readTelemetry, setTelemetry, type TChimeKind, type TThemeChoice } from '@/lib/tool/settings';
+import { useSound } from '@/lib/tool/sound-mix';
+import { sceneOf } from '@/lib/tool/sound-scenes';
+import { useGlance, useTickValue } from '../context';
+import { ClearDialog } from './clear';
+import { carryQuery, matches } from './find';
+import { GoRow, LANG_NAMES, LIST, SearchField, SegmentRow, SwitchRow, usePanelText } from './rows';
 
-const THEMES: Array<[TThemeChoice, string, string]> = [
-  ['auto', '#0D1020', '#F4F4F9'],
-  ['light', '#F4F4F9', '#FFFFFF'],
-  ['dark', '#0D1020', '#1A1F35'],
-  ['oled', '#000000', '#0D1020'],
-];
+const THEMES: readonly TThemeChoice[] = ['auto', 'light', 'dark', 'oled'];
+const CHIMES: readonly TChimeKind[] = ['two', 'bell', 'off'];
+const FOLDS = ['clock', 'look', 'language', 'privacy', 'help'] as const;
+const GROUPS = ['common', ...FOLDS] as const;
 
-const CHIMES: TChimeKind[] = ['two', 'bell', 'off'];
+type TGroup = (typeof GROUPS)[number];
 
-export const LANG_NAMES: Record<string, string> = {
-  en: 'English',
-  de: 'Deutsch',
-  ja: '日本語',
-  zh: '中文',
-  hi: 'हिन्दी',
-  es: 'Español',
-  fr: 'Français',
-  'pt-br': 'Português (Brasil)',
-};
-
-function MoreRow({
-  icon: Icon,
-  title,
-  desc,
-  value,
-  danger = false,
-  go,
-}: {
-  icon: LucideIcon;
-  title: string;
-  desc: string;
-  value?: string;
-  danger?: boolean;
-  go: () => void;
-}) {
-  return (
-    <button type="button" onClick={go} className={cn('tg-btn', ROW, danger ? 'text-(--tg-red)' : 'text-(--tg-t2)')}>
-      <span
-        className={cn(
-          'flex size-9 flex-none items-center justify-center rounded-[12px]',
-          danger ? 'bg-(--tg-red-soft) text-(--tg-red)' : 'bg-(--tg-s2) text-(--tg-text)',
-        )}
-      >
-        <Icon className="size-[18px]" strokeWidth={2} aria-hidden="true" />
-      </span>
-      <RowText title={<span className={danger ? 'text-(--tg-red)' : undefined}>{title}</span>} desc={desc} />
-      {value ? <span className="text-[14px] whitespace-nowrap text-(--tg-t2)">{value}</span> : null}
-      <Chevron />
-    </button>
-  );
+interface ISetting {
+  id: string;
+  group: TGroup;
+  // Everything search looks in: the name, the description and the values.
+  words: string;
+  row: ReactNode;
 }
 
-// One account state at a time: signed out, or signed in (free or Pro). Billing never shows next to "Not signed in".
-function AccountCard() {
+const TEN_PM = new Date(2026, 0, 1, 22).getTime();
+
+function useSettingRows(onClear: () => void): ISetting[] {
   const g = useGlance();
-  const { t } = g;
-  const acct = g.pro.account;
-  if (!acct) {
-    return (
-      <div className={cn(CARD, 'flex items-center gap-3.5 px-4 py-3.5')}>
-        <span className={AVATAR}>
-          <User className="size-[22px]" strokeWidth={2} aria-hidden="true" />
-        </span>
-        <RowText title={t('settings.signedOut')} desc={t('settings.signedOutD')} />
-        <Link href={g.pro.expired ? ROUTES.expired : ROUTES.signin} className={GHOST_BTN}>
-          {t('settings.signIn')}
-        </Link>
-      </div>
-    );
-  }
-  const via = t(`settings.via.${acct.method}`);
+  const { t, settings, lang } = g;
+  const { open, update, feedback, setTheme } = g.a;
+  const p = usePanelText();
+  const mini = useMiniSetting();
+  const { mix } = useSound();
+  const minute = useTickValue((tick) => Math.floor(tick.now / 60_000)) * 60_000;
+  // Read when the panel opens, so an answer just given to "Count this visit?" shows here too.
+  const [counted, setCounted] = useState(readTelemetry);
+  const sessions = g.history.length;
+
+  const toggle = (
+    id: string,
+    group: TGroup,
+    title: string,
+    desc: string,
+    checked: boolean,
+    onChange: (on: boolean) => void,
+  ): ISetting => ({
+    id,
+    group,
+    words: `${title} ${desc}`,
+    row: <SwitchRow key={id} title={title} desc={desc} checked={checked} onChange={onChange} />,
+  });
+  const link = (
+    id: string,
+    group: TGroup,
+    title: string,
+    desc: string,
+    go: () => void,
+    value?: string,
+    disabled = false,
+  ): ISetting => ({
+    id,
+    group,
+    words: `${title} ${desc} ${value ?? ''}`,
+    row: <GoRow key={id} title={title} desc={desc} go={go} value={value} disabled={disabled} />,
+  });
+
+  const themes = THEMES.map((k) => [k, t(`settings.themes.${k}`)] as const);
+  const chimes = CHIMES.map((k) => [k, t(`settings.chimes.${k}`)] as const);
+  const sound = settings.ambientOn ? t(`sound.mix.${sceneOf(mix) ?? 'custom'}`) : p('settings.off');
+
+  return [
+    {
+      id: 'theme',
+      group: 'common',
+      words: [t('settings.theme'), ...themes.map(([, name]) => name)].join(' '),
+      row: (
+        <SegmentRow
+          key="theme"
+          title={t('settings.theme')}
+          value={g.themeChoice}
+          options={themes}
+          onChange={setTheme}
+        />
+      ),
+    },
+    {
+      id: 'chime',
+      group: 'common',
+      words: [t('settings.chime'), t('settings.chimeD'), ...chimes.map(([, name]) => name)].join(' '),
+      row: (
+        <SegmentRow
+          key="chime"
+          title={t('settings.chime')}
+          desc={t('settings.chimeD')}
+          value={settings.chime}
+          options={chimes}
+          onChange={(chime) => {
+            update({ chime });
+          }}
+        />
+      ),
+    },
+    toggle('keep', 'common', t('settings.keep'), p('settings.keepD'), settings.keepControls, (keepControls) => {
+      update({ keepControls });
+    }),
+    { id: 'mini', group: 'common', words: `${mini.title} ${mini.desc}`, row: <MiniSetting key="mini" /> },
+    toggle(
+      'h12',
+      'clock',
+      t('settings.h12'),
+      p('settings.h12D', { a: clockTime(minute, lang, 12), b: clockTime(minute, lang, 24) }),
+      g.fmt === 12,
+      (h12) => {
+        update({ h12, clockSet: true });
+      },
+    ),
+    toggle('secs', 'clock', p('settings.secs'), p('settings.secsD', { min: g.dur(2280) }), settings.secs, (secs) => {
+      update({ secs });
+    }),
+    toggle('dim', 'clock', t('settings.dim'), p('settings.dimD', { time: g.time(TEN_PM) }), settings.dim, (dim) => {
+      update({ dim });
+    }),
+    link(
+      'mood',
+      'look',
+      p('settings.mood'),
+      p('settings.moodD'),
+      () => {
+        open('moods');
+      },
+      g.faceName(settings.face),
+    ),
+    link('studio', 'look', t('settings.studio'), t('settings.studioD'), () => {
+      open('studio');
+    }),
+    link(
+      'sound',
+      'look',
+      t('settings.ambient'),
+      p('settings.soundD'),
+      () => {
+        open('sound');
+      },
+      sound,
+    ),
+    link(
+      'language',
+      'language',
+      t('settings.language'),
+      p('settings.languageD'),
+      () => {
+        open('language');
+      },
+      LANG_NAMES[lang],
+    ),
+    link('share', 'privacy', t('settings.share'), t('settings.shareD'), () => {
+      open('share');
+    }),
+    toggle('count', 'privacy', t('settings.count'), t('settings.countD'), counted, (on) => {
+      setTelemetry(on);
+      setCounted(on);
+    }),
+    link(
+      'clear',
+      'privacy',
+      t('settings.clear'),
+      t('settings.clearD'),
+      onClear,
+      sessions ? p('settings.sessions', { n: sessions }) : p('settings.empty'),
+      sessions === 0,
+    ),
+    link('help', 'help', p('settings.help'), p('settings.helpD'), () => {
+      open('help');
+    }),
+    link('commands', 'help', p('settings.commands'), p('settings.commandsD'), () => {
+      open('palette');
+    }),
+    toggle('keys', 'help', p('settings.oneKeys'), p('settings.oneKeysD'), settings.oneKeys, (oneKeys) => {
+      update({ oneKeys });
+    }),
+    link('feedback', 'help', t('settings.feedback'), t('settings.feedbackD'), () => {
+      feedback();
+    }),
+  ];
+}
+
+function useGroupNow(): Record<(typeof FOLDS)[number], string> {
+  const g = useGlance();
+  const { t, settings } = g;
+  const p = usePanelText();
+  const { mix } = useSound();
+  // Read again on each visit: the switch inside the group shows its own change at once.
+  const counted = readTelemetry();
+  return {
+    clock: [p(g.fmt === 12 ? 'now.h12' : 'now.h24'), ...(settings.dim ? [p('now.dim')] : [])].join(' · '),
+    look: [
+      g.faceName(settings.face),
+      t(`vibe.${settings.vibe}.n`),
+      settings.ambientOn ? t(`sound.mix.${sceneOf(mix) ?? 'custom'}`) : p('now.silent'),
+    ].join(' · '),
+    language: LANG_NAMES[g.lang],
+    privacy: p(counted ? 'now.counted' : 'now.notCounted'),
+    help: p('now.help'),
+  };
+}
+
+function Found({ query, rows }: { query: string; rows: ISetting[] }) {
+  const g = useGlance();
+  const p = usePanelText();
+  const found = rows.filter((row) => matches(query, `${row.words} ${p(`settings.group.${row.group}`)}`));
+  const groups = GROUPS.map((group) => [group, found.filter((row) => row.group === group)] as const);
   return (
-    <div className={cn(CARD, 'flex items-center gap-3.5 px-4 py-3.5')}>
-      <span className="flex size-11 flex-none items-center justify-center rounded-full bg-[linear-gradient(135deg,var(--tg-volt),var(--tg-violet))] text-[18px] font-bold text-(--tg-on-violet)">
-        {(acct.name || via).charAt(0).toUpperCase()}
-      </span>
-      <RowText
-        title={t('settings.signedIn', { via })}
-        desc={g.pro.isPro ? t('settings.proOn') : t('settings.freeOn')}
-      />
-      {g.pro.isPro ? (
-        <button type="button" onClick={() => g.a.open('plan')} className={GHOST_BTN}>
-          {t('settings.manage')}
-        </button>
-      ) : null}
-    </div>
+    <>
+      <p role="status" className={found.length ? 'm-0 my-3 type-small' : 'm-0 mt-6 mb-2 type-lead'}>
+        {found.length ? p('settings.found', { n: found.length, q: query }) : p('settings.none', { q: query })}
+      </p>
+      {groups.map(([group, list]) =>
+        list.length ? (
+          <section key={group}>
+            <h3 className="m-0 mt-4 mb-1 type-small font-semibold text-ink-2">{p(`settings.group.${group}`)}</h3>
+            <div className={LIST}>{list.map((row) => row.row)}</div>
+          </section>
+        ) : null,
+      )}
+      <Button
+        variant="secondary"
+        className="mt-6 h-auto min-h-11 w-full py-2 leading-tight whitespace-normal"
+        onClick={() => {
+          carryQuery(query);
+          g.a.open('palette');
+        }}
+      >
+        {p('settings.everywhere')}
+        <ArrowRight className="size-5" strokeWidth={1.75} aria-hidden="true" />
+      </Button>
+    </>
   );
 }
 
 export function SettingsPanel() {
+  const p = usePanelText();
   const g = useGlance();
-  const { t, settings } = g;
-  const go = (p: TPanel) => () => g.a.open(p);
-  // Read when the panel opens, so an answer just given on the analytics card shows here too.
-  const [counted, setCounted] = useState(readTelemetry);
+  const [text, setText] = useState('');
+  const [clearing, setClearing] = useState(false);
+  const rows = useSettingRows(() => {
+    setClearing(true);
+  });
+  const now = useGroupNow();
+  const query = text.trim();
+  const of = (group: TGroup) => rows.filter((row) => row.group === group).map((row) => row.row);
   return (
-    <PanelBody>
-      <SecLabel>{t('settings.appearance')}</SecLabel>
-      <RadioGroup.Root
-        value={g.themeChoice}
-        onValueChange={(v) => g.a.setTheme(v as TThemeChoice)}
-        aria-label={t('settings.theme')}
-        className="grid grid-cols-4 gap-2"
-      >
-        {THEMES.map(([k, a, b]) => {
-          const on = g.themeChoice === k;
-          return (
-            <RadioGroup.Item
-              key={k}
-              value={k}
-              className={cn(
-                'tg-btn flex flex-col items-stretch gap-2 rounded-[16px] bg-(--tg-s1) px-2 pt-2 pb-2.5 text-(--tg-text)',
-                on ? 'border-2 border-(--tg-volt)' : 'border border-(--tg-border)',
-              )}
-            >
-              <span className="flex h-11 overflow-hidden rounded-[10px] shadow-[inset_0_0_0_1px_var(--tg-border)]">
-                <span className="flex-1" style={{ background: a }} />
-                <span className="flex-1" style={{ background: b }} />
-              </span>
-              <span className={cn('text-center text-[14px]', on ? 'font-bold' : 'font-semibold')}>
-                {t(`settings.themes.${k}`)}
-              </span>
-            </RadioGroup.Item>
-          );
-        })}
-      </RadioGroup.Root>
-      <Group>
-        <SwitchRow
-          title={t('settings.keep')}
-          desc={t('settings.keepD')}
-          checked={settings.keepControls}
-          onChange={(keepControls) => g.a.update({ keepControls })}
-        />
-        <MiniSetting />
-      </Group>
-      <SecLabel>{t('settings.clock')}</SecLabel>
-      <Group>
-        <SwitchRow
-          title={t('settings.h12')}
-          desc={t('settings.h12D')}
-          checked={g.fmt === 12}
-          onChange={(h12) => g.a.update({ h12, clockSet: true })}
-        />
-        <SwitchRow
-          title={t('settings.secs')}
-          desc={t('settings.secsD')}
-          checked={settings.secs}
-          onChange={(secs) => g.a.update({ secs })}
-        />
-        <SwitchRow
-          title={t('settings.dim')}
-          desc={t('settings.dimD')}
-          checked={settings.dim}
-          onChange={(dim) => g.a.update({ dim })}
-        />
-      </Group>
-      <SecLabel>{t('settings.sound')}</SecLabel>
-      <Group>
-        <div className={cn(ROW, 'flex-wrap')}>
-          <RowText title={t('settings.chime')} desc={t('settings.chimeD')} />
-          <ToggleGroup.Root
-            type="single"
-            value={settings.chime}
-            onValueChange={(v) => v && g.a.update({ chime: v as TChimeKind })}
-            aria-label={t('settings.chime')}
-            className="flex gap-0.5 rounded-[13px] bg-(--tg-s2) p-[3px]"
-          >
-            {CHIMES.map((k) => (
-              <ToggleGroup.Item
-                key={k}
-                value={k}
-                className={cn(
-                  'tg-btn h-11 rounded-[10px] border-0 px-3 text-[14px] whitespace-nowrap',
-                  settings.chime === k
-                    ? 'bg-(--tg-s3) font-bold text-(--tg-text)'
-                    : 'bg-transparent font-semibold text-(--tg-t2)',
-                )}
-              >
-                {t(`settings.chimes.${k}`)}
-              </ToggleGroup.Item>
-            ))}
-          </ToggleGroup.Root>
-        </div>
-        <button type="button" onClick={go('sound')} className={cn('tg-btn', ROW)}>
-          <RowText title={t('settings.mixer')} desc={t('settings.mixerD')} />
-          <Tag>{t('tagNew')}</Tag>
-        </button>
-        <button type="button" onClick={go('studio')} className={cn('tg-btn', ROW)}>
-          <RowText title={t('settings.studio')} desc={t('settings.studioD')} />
-          <Tag>{t('tagNew')}</Tag>
-        </button>
-      </Group>
-      <SecLabel>{t('settings.more')}</SecLabel>
-      <Group>
-        <MoreRow icon={Headphones} title={t('settings.ambient')} desc={t('settings.ambientD')} go={go('sound')} />
-        <MoreRow
-          icon={Globe}
-          title={t('settings.language')}
-          desc={t('settings.languageD')}
-          value={LANG_NAMES[g.lang]}
-          go={go('language')}
-        />
-        <MoreRow icon={Share} title={t('settings.share')} desc={t('settings.shareD')} go={go('share')} />
-        <MoreRow icon={Trash2} title={t('settings.clear')} desc={t('settings.clearD')} danger go={go('clear')} />
-      </Group>
-      <SecLabel>{t('settings.privacy')}</SecLabel>
-      <Group>
-        <SwitchRow
-          title={t('settings.count')}
-          desc={t('settings.countD')}
-          checked={counted}
-          onChange={(on) => {
-            setTelemetry(on);
-            setCounted(on);
-          }}
-        />
-      </Group>
-      {PRO_ENABLED ? (
+    <>
+      <SearchField label={p('settings.find')} value={text} onChange={setText} />
+      {query ? (
+        <Found query={query} rows={rows} />
+      ) : (
         <>
-          <SecLabel>{t('settings.account')}</SecLabel>
-          <AccountCard />
+          <section aria-label={p('settings.group.common')} className={`mt-3 ${LIST}`}>
+            {of('common')}
+          </section>
+          <Accordion type="multiple" className="mt-2">
+            {FOLDS.map((group) => (
+              <AccordionItem key={group} value={group} className="first:border-t-2 first:border-ink">
+                <AccordionTrigger className="py-2 type-body leading-[1.35] font-semibold">
+                  <span className="min-w-0 flex-1">
+                    {p(`settings.group.${group}`)}
+                    <span className="mt-0.5 block type-small leading-[1.35] font-normal text-ink-2">{now[group]}</span>
+                  </span>
+                </AccordionTrigger>
+                <AccordionContent className={`pb-4 ${LIST}`}>{of(group)}</AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+          {PRO_ENABLED ? <AccountCard /> : null}
+          <p className="m-0 mt-4 type-small text-ink-2">{g.t('panel.settings.d')}</p>
         </>
-      ) : null}
-      <button
-        type="button"
-        onClick={() => g.a.feedback()}
-        className={cn('tg-btn', CARD, 'flex w-full items-center gap-3.5 px-4 py-3 text-(--tg-text)')}
-      >
-        <span className={AVATAR}>
-          <MessageCircle className="size-5" strokeWidth={2} aria-hidden="true" />
-        </span>
-        <RowText title={t('settings.feedback')} desc={t('settings.feedbackD')} />
-        <Chevron size={18} />
-      </button>
-      {PRO_ENABLED ? (
-        <div className="relative mt-1 overflow-hidden rounded-[22px] p-[1.5px]">
-          <BorderBeam size={160} duration={6} borderWidth={1.5} colorFrom="var(--tg-violet)" colorTo="var(--tg-volt)" />
-          <div
-            className="relative flex flex-col gap-2 rounded-[21px] p-[18px]"
-            style={{ background: 'var(--tg-pro-card)' }}
-          >
-            <span className="inline-flex items-center gap-1.5 font-mono text-[12px] tracking-[.14em] text-(--tg-violet)">
-              <Sparkle className="size-3.5" fill="currentColor" strokeWidth={0} aria-hidden="true" />
-              {t('pro.kicker')}
-            </span>
-            <strong className="font-display text-[22px] font-bold tracking-[-0.02em]">
-              {g.pro.isPro ? t('settings.proCardOn') : t('settings.proCard')}
-            </strong>
-            <span className="text-[13px] leading-[1.45] text-(--tg-t2)">
-              {g.pro.isPro ? t('settings.proCardOnD') : t('settings.proCardD', { price: priceLabel('yearly') })}
-            </span>
-            <button
-              type="button"
-              onClick={go(g.pro.isPro ? 'plan' : 'pro')}
-              className="tg-btn mt-1 h-11 self-start rounded-[14px] border-0 bg-(--tg-violet) px-[18px] text-[15px] font-bold text-(--tg-on-violet)"
-            >
-              {g.pro.isPro ? t('settings.manage') : t('settings.seePro')}
-            </button>
-          </div>
-        </div>
-      ) : null}
-    </PanelBody>
+      )}
+      <ClearDialog open={clearing} onOpenChange={setClearing} />
+    </>
   );
 }

@@ -1,20 +1,13 @@
+import * as React from 'react';
 import { cn } from 'cn';
 
-function Skeleton({
-  className,
-  tone = 'default',
-  ...props
-}: React.ComponentProps<'div'> & { tone?: 'default' | 'raised' }) {
+function Skeleton({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
+      aria-hidden="true"
       data-slot="skeleton"
-      data-tone={tone}
       className={cn(
-        'block animate-shimmer rounded-xs bg-[length:200%_100%]',
-        tone === 'default' &&
-          'bg-secondary bg-[linear-gradient(90deg,var(--secondary)_0%,var(--surface-3)_50%,var(--secondary)_100%)]',
-        tone === 'raised' &&
-          'bg-surface-3 bg-[linear-gradient(90deg,var(--surface-3)_0%,var(--border)_50%,var(--surface-3)_100%)]',
+        'block animate-shimmer rounded-key bg-ink/11 bg-[linear-gradient(100deg,transparent_40%,color-mix(in_srgb,var(--ink)_9%,transparent)_50%,transparent_60%)] bg-[length:300%_100%] bg-no-repeat [animation-duration:2.4s]! [animation-timing-function:linear]!',
         className,
       )}
       {...props}

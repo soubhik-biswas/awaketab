@@ -1,35 +1,33 @@
 import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
-import wakePkg from '../../../../../../packages/wake/package.json';
 import { CodeBlock } from '@/components/site/article/code-block';
-import { Block, DataTable, html, tx } from '@/components/site/blocks';
+import { WRAP } from '@/components/site/article/frame';
+import { Callout, DataTable, html, tx } from '@/components/site/blocks';
 import { JsonLd } from '@/components/site/json-ld';
-import { lockPillLabel } from '@/components/site/pill-copy';
-import { HeroButtons, PageHero } from '@/components/site/page-hero';
+import { Opening } from '@/components/site/page-hero';
+import { Page, Section } from '@/components/site/page-parts';
+import { Button } from '@/components/ui/button';
 import { inline, tokenize } from '@/lib/markdown';
-import { ROUTES, SITE } from '@/lib/routes';
+import { ROUTES, SITE, SOURCE_URL } from '@/lib/routes';
 import { articleSchema, englishOnly, pageMetadata, titleFor } from '@/lib/seo';
+import { LockDemo } from './lock-demo';
 
-const STATES = ['idle', 'requesting', 'held', 'lost', 'denied', 'unsupported', 'fallback'] as const;
 const CODE = `import { createWakeLock } from '@awaketab/wake';
 
 const lock = createWakeLock();
-lock.on('change', ({ from, to, reason, advice }) => {
-  pill.textContent = to;            // one of the seven states
-  hint.textContent = advice ?? '';  // e.g. 'iframe_no_allow', 'hidden_document'
+lock.on('change', ({ to, advice }) => {
+  status.textContent = to;
+  if (advice) hint.textContent = advice;
 });
-start.addEventListener('click', () => lock.request()); // a tap allows the fallback
-stop.addEventListener('click', () => lock.release());`;
-const CMP: ReadonlyArray<readonly [string, string, string]> = [
-  ['Last release', 'Maintained; semver', '16 December 2020'],
-  ['Native Wake Lock', 'Yes, first', 'Yes (when present)'],
-  ['State reporting', 'Seven states + change events with reason and advice', '`isEnabled` boolean'],
-  ['Denial diagnosis', '`classifyDenial()` advice codes', 'None'],
-  ['Fallback', 'Inlined two-frame WebM (MP4 opt-in), gesture-aware, pauses when hidden', 'Looping video, always on'],
-  ['Size (gzip)', '≤ 3.4 KB, fallback included', '≈ 3.2 KB'],
-  ['TypeScript · SSR', 'Native · inert on the server', 'Community typings · no'],
-  ['Adapters', 'React, Preact, Vue (< 400 B each)', 'No'],
-];
+start.onclick = () => lock.request();
+stop.onclick = () => lock.release();`;
+const REACT = `import { useWakeLock } from '@awaketab/wake/react';
+
+const { state, supported, request, release } =
+  useWakeLock();`;
+const OPTIONS = ['fallback', 'reacquireOnVisible', 'retry', 'nudgeIntervalMs'] as const;
+const VERSUS = ['release', 'native', 'state', 'reason', 'fallback', 'size', 'types', 'adapters'] as const;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations({ locale: 'en', namespace: 'page.library' });
@@ -37,17 +35,26 @@ export async function generateMetadata(): Promise<Metadata> {
     title: titleFor(t('h1')),
     description: t('description'),
     path: ROUTES.library,
-    og: { template: 'guide', kicker: 'Open source', title: t('h1'), scene: 'history' },
+    og: { template: 'guide', kicker: 'Open source', title: t('h1') },
   });
 }
 
-export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
+export default async function LibraryPage({ params }: { params: Promise<{ locale: string }> }) {
   await englishOnly(params);
   const t = await getTranslations({ locale: 'en', namespace: 'page.library' });
-  const tt = await getTranslations({ locale: 'en', namespace: 'tool' });
+  const td = await getTranslations({ locale: 'en', namespace: 'page.daylight.library' });
   const tc = await getTranslations({ locale: 'en', namespace: 'content' });
   const canonical = `${SITE}${ROUTES.library}`;
-  const lines = (code: string, lang: string) => code.split('\n').map((l) => tokenize(l, lang));
+  const block = (file: string, code: string, lang: string) => (
+    <CodeBlock
+      file={file}
+      lines={code.split('\n').map((l) => tokenize(l, lang))}
+      copy={tc('copy')}
+      copied={tc('copied')}
+      copyLabel={tc('copyFile', { file })}
+      scrollLabel={tc('codeScroll', { file })}
+    />
+  );
   return (
     <>
       <JsonLd
@@ -63,56 +70,117 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
           ],
         })}
       />
-      <PageHero
-        crumbs={[{ label: 'Developers' }, { label: '@awaketab/wake' }]}
-        eyebrow={`Open source · v${wakePkg.version}`}
-        h1={t('h1')}
-        lead={t('description')}
-        actions={
-          <HeroButtons
-            primary={{ href: 'https://github.com/soubhik-biswas/awaketab', label: 'View on GitHub' }}
-            secondary={{ href: '/learn/screen-wake-lock-api-guide', label: 'Read the API guide' }}
+      <Page>
+        <Opening>
+          <div className="grid gap-8 pt-4 pb-10 min-[1000px]:grid-cols-2 min-[1000px]:items-center min-[1000px]:gap-16 min-[1000px]:pt-6 min-[1000px]:pb-14">
+            <div className="min-w-0">
+              <p className="m-0 mb-2 font-mono font-semibold">@awaketab/wake</p>
+              <h1 className="m-0 type-title">{td('h1')}</h1>
+              <p className="m-0 mt-4.5 at-lead">{td('lead')}</p>
+              <div className="mt-6 mb-4 flex flex-wrap gap-3">
+                <Button asChild size="lg" className="w-full min-[600px]:w-auto">
+                  <a href={SOURCE_URL}>{td('github')}</a>
+                </Button>
+                <Button asChild variant="secondary" size="lg" className="w-full min-[600px]:w-auto">
+                  <a href="/learn/screen-wake-lock-api-guide">{td('guide')}</a>
+                </Button>
+              </div>
+              <p className="m-0 type-small">{td('facts')}</p>
+            </div>
+            <div className="min-w-0">{block('main.js', CODE, 'js')}</div>
+          </div>
+        </Opening>
+
+        <Section id="lib-install">
+          <div className="grid gap-6 min-[1000px]:grid-cols-[4fr_7fr] min-[1000px]:gap-18">
+            <div className="min-w-0">
+              <h2 className="m-0 mb-3 type-heading">{td('install.title')}</h2>
+              <p className="m-0 max-w-[68ch]">{td.rich('install.body', { code: (c) => <Mono>{c}</Mono> })}</p>
+            </div>
+            <div className="grid min-w-0 gap-4">
+              {block(td('install.now'), 'pnpm -F @awaketab/wake build', 'sh')}
+              {block(td('install.later'), 'npm install @awaketab/wake', 'sh')}
+            </div>
+          </div>
+        </Section>
+
+        <section
+          id="lib-states"
+          aria-label={td('demo.title')}
+          className="scroll-mt-6 bg-wall-hi py-12 [--hole:var(--wall-hi)] min-[1000px]:py-16"
+        >
+          <div className={WRAP}>
+            <LockDemo
+              labels={{
+                title: td('demo.title'),
+                browser: td('demo.browser'),
+                browsers: { real: td('demo.real'), refuses: td('demo.refuses'), none: td('demo.none') },
+                states: td('demo.states'),
+                state: {
+                  idle: td('demo.state.idle'),
+                  requesting: td('demo.state.requesting'),
+                  held: td('demo.state.held'),
+                  lost: td('demo.state.lost'),
+                  denied: td('demo.state.denied'),
+                  unsupported: td('demo.state.unsupported'),
+                  fallback: td('demo.state.fallback'),
+                },
+                hide: td('demo.hide'),
+                show: td('demo.show'),
+                log: td('demo.log'),
+                empty: td('demo.empty'),
+              }}
+            />
+          </div>
+        </section>
+
+        <Section id="lib-use">
+          <div className="grid gap-12 min-[1000px]:grid-cols-2 min-[1000px]:gap-18">
+            <div className="min-w-0">
+              <h2 className="m-0 mb-3 type-heading">{td('adapters.title')}</h2>
+              <p className="m-0 mb-4 max-w-[68ch]">{td('adapters.body')}</p>
+              {block('Timer.jsx', REACT, 'js')}
+            </div>
+            <div className="min-w-0">
+              <h2 className="m-0 mb-3 type-heading">{td('options.title')}</h2>
+              <DataTable
+                label={td('options.title')}
+                cols={[td('options.name'), td('options.default'), td('options.does')]}
+                template="1.2fr 1fr 1.6fr"
+                rows={OPTIONS.map((key) => [
+                  tx(<Mono>{key}</Mono>, true),
+                  tx(td(`options.${key}.default`)),
+                  tx(td(`options.${key}.does`)),
+                ])}
+              />
+            </div>
+          </div>
+        </Section>
+
+        <Section id="lib-compare" h={td('versus.title')}>
+          <DataTable
+            label={td('versus.title')}
+            cols={[td('versus.feature'), '@awaketab/wake', 'NoSleep.js 0.12.0']}
+            template="1fr 1.4fr 1.2fr"
+            mark={1}
+            rows={VERSUS.map((key) => [
+              tx(td(`versus.${key}.name`), true),
+              html(inline(td(`versus.${key}.us`))),
+              html(inline(td(`versus.${key}.them`))),
+            ])}
           />
-        }
-      />
-      <Block id="lib-install" h="Install">
-        <CodeBlock
-          file="terminal"
-          lines={lines('npm install @awaketab/wake', 'sh')}
-          copy={tc('copy')}
-          copied={tc('copied')}
-          copyLabel={tc('copyFile', { file: 'terminal' })}
-          scrollLabel={tc('codeScroll', { file: 'terminal' })}
-        />
-        <CodeBlock
-          file="main.js"
-          lines={lines(CODE, 'js')}
-          copy={tc('copy')}
-          copied={tc('copied')}
-          copyLabel={tc('copyFile', { file: 'main.js' })}
-          scrollLabel={tc('codeScroll', { file: 'main.js' })}
-        />
-      </Block>
-      <Block
-        id="lib-states"
-        h="Seven honest states"
-        sub="The seven lock states, in the words AwakeTab’s own pill uses."
-      >
-        <DataTable
-          label="Lock states"
-          cols={['State', 'What AwakeTab’s pill says']}
-          template="1fr 1.6fr"
-          rows={STATES.map((s) => [tx(s, true), tx(lockPillLabel(tt, s))])}
-        />
-      </Block>
-      <Block id="lib-compare" h="@awaketab/wake vs NoSleep.js">
-        <DataTable
-          label="@awaketab/wake vs NoSleep.js"
-          cols={['', '@awaketab/wake', 'NoSleep.js']}
-          template="1fr 1.4fr 1.2fr"
-          rows={CMP.map(([what, us, them]) => [tx(what, true), html(inline(us)), html(inline(them))])}
-        />
-      </Block>
+        </Section>
+
+        <Section label={td('limits.title')} className="pt-0 min-[600px]:pt-0">
+          <Callout tone="info" title={td('limits.title')} className="max-w-[860px]">
+            {td('limits.body')}
+          </Callout>
+        </Section>
+      </Page>
     </>
   );
 }
+
+const Mono = ({ children }: { children: ReactNode }) => (
+  <code className="font-mono text-[0.92em] font-medium wrap-anywhere">{children}</code>
+);

@@ -5,6 +5,8 @@ import { cn } from 'cn';
 import type { LucideIcon } from 'lucide-react';
 import { RadioGroup as RadioGroupPrimitive } from 'radix-ui';
 
+import { heavyCopy, HEAVY_COPY, Marker } from '@/components/ui/marker';
+
 interface ISegmentOption {
   value: string;
   label: React.ReactNode;
@@ -24,17 +26,25 @@ export function SegmentedControl({ options, className, ...props }: ISegmentedCon
     <RadioGroupPrimitive.Root
       data-slot="segmented-control"
       orientation="horizontal"
-      className={cn('flex gap-1 rounded-[12px] border bg-secondary p-[3px]', className)}
+      className={cn(
+        'group/segments relative isolate flex gap-0.5 rounded-control bg-well p-1 inset-ring-[1.5px] inset-ring-edge',
+        className,
+      )}
       {...props}
     >
+      <Marker className="-z-1 rounded-key bg-ink" />
       {options.map(({ value, label, icon: Icon, disabled }) => (
         <RadioGroupPrimitive.Item
           key={value}
           value={value}
           disabled={disabled}
-          className="inline-flex h-11 min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[9px] border-0 bg-transparent px-2 text-[14px] font-medium text-muted-foreground-strong transition-[background-color,color,box-shadow] duration-fast ease-glide outline-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring disabled:cursor-not-allowed disabled:text-muted-foreground data-[state=checked]:bg-raised data-[state=checked]:font-bold data-[state=checked]:text-foreground data-[state=checked]:shadow-[0_1px_2px_rgba(0,0,0,.2)]"
+          className={cn(
+            'relative inline-flex min-h-11 min-w-0 flex-auto cursor-pointer items-center justify-center gap-2 rounded-key border-0 bg-transparent px-[11px] py-1 text-center type-body leading-tight font-medium text-ink [transition:background-color_var(--time-quick)_var(--ease-out),color_var(--time-quick)_var(--ease-out)] group-data-[marker=on]/segments:data-[state=checked]:bg-transparent hover:bg-ink/9 focus-visible:z-1 disabled:cursor-not-allowed disabled:bg-transparent disabled:text-ink-2 disabled:line-through data-[state=checked]:bg-ink data-[state=checked]:font-semibold data-[state=checked]:text-on-ink data-text:after:font-semibold',
+            Icon ? undefined : HEAVY_COPY,
+          )}
+          {...(Icon ? {} : heavyCopy(label))}
         >
-          {Icon ? <Icon className="size-4 shrink-0" aria-hidden="true" /> : null}
+          {Icon ? <Icon className="size-5 shrink-0" strokeWidth={1.75} aria-hidden="true" /> : null}
           {label}
         </RadioGroupPrimitive.Item>
       ))}

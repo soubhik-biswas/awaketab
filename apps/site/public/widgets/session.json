@@ -2,7 +2,10 @@
   "type": "AdaptiveCard",
   "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
   "version": "1.6",
-  "selectAction": { "type": "Action.Execute", "verb": "${if(live, 'extend', 'open')}" },
+  "backgroundImage": {
+    "url": "${art}light-${light}-${if($host.widgetSize == 'small', 'wide', 'tall')}-${if($host.hostTheme == 'light', 'light', 'dark')}.png",
+    "fillMode": "Cover"
+  },
   "body": [
     {
       "type": "ColumnSet",
@@ -11,38 +14,88 @@
           "type": "Column",
           "width": "auto",
           "verticalContentAlignment": "Center",
-          "items": [{ "type": "TextBlock", "text": "${digits}", "size": "ExtraLarge", "weight": "Lighter" }]
+          "items": [
+            {
+              "type": "Image",
+              "url": "${art}sign-${sign}-${if($host.hostTheme == 'light', 'light', 'dark')}.png",
+              "altText": "",
+              "width": "20px"
+            }
+          ]
         },
         {
           "type": "Column",
           "width": "stretch",
+          "spacing": "Small",
           "verticalContentAlignment": "Center",
           "items": [
             {
               "type": "TextBlock",
-              "text": "${pill}",
-              "size": "Small",
+              "text": "${status}",
               "weight": "Bolder",
-              "color": "${if(awake, 'Good', 'Default')}",
-              "wrap": true
-            },
-            {
-              "type": "TextBlock",
-              "text": "${label}",
-              "size": "Large",
-              "weight": "Bolder",
-              "spacing": "Small",
-              "wrap": true
-            },
-            {
-              "type": "TextBlock",
-              "text": "${ends}",
-              "size": "Small",
-              "isSubtle": true,
-              "spacing": "Small",
               "wrap": true
             }
           ]
+        },
+        {
+          "type": "Column",
+          "width": "auto",
+          "verticalContentAlignment": "Center",
+          "items": [
+            {
+              "type": "TextBlock",
+              "text": "${side}",
+              "size": "Small",
+              "horizontalAlignment": "Right",
+              "wrap": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "TextBlock",
+      "text": "${time}",
+      "$when": "${time != ''}",
+      "size": "ExtraLarge",
+      "weight": "Bolder",
+      "spacing": "Small"
+    },
+    {
+      "type": "TextBlock",
+      "text": "${note}",
+      "$when": "${note != '' && $host.widgetSize != 'small'}",
+      "size": "Small",
+      "spacing": "Small",
+      "wrap": true
+    },
+    {
+      "type": "Image",
+      "url": "${art}line-${line}-${if($host.hostTheme == 'light', 'light', 'dark')}.png",
+      "altText": "",
+      "$when": "${line != '' && $host.widgetSize != 'small'}",
+      "size": "Stretch",
+      "spacing": "Small"
+    },
+    {
+      "type": "ActionSet",
+      "actions": [
+        {
+          "type": "Action.Execute",
+          "title": "${main.title}",
+          "verb": "${main.verb}",
+          "data": {
+            "preset": "${main.preset}"
+          },
+          "style": "positive"
+        },
+        {
+          "type": "Action.Execute",
+          "title": "${second.title}",
+          "verb": "${second.verb}",
+          "data": {
+            "preset": "${second.preset}"
+          }
         }
       ]
     }

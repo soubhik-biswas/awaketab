@@ -12,7 +12,7 @@ function BreadcrumbList({ className, ...props }: React.ComponentProps<'ol'>) {
     <ol
       data-slot="breadcrumb-list"
       className={cn(
-        'flex flex-wrap items-center gap-1.5 text-sm break-words text-muted-foreground sm:gap-2.5',
+        'm-0 flex list-none flex-wrap items-center gap-x-1.5 p-0 type-small break-words text-ink',
         className,
       )}
       {...props}
@@ -34,21 +34,19 @@ function BreadcrumbLink({
   const Comp = asChild ? Slot.Root : 'a';
 
   return (
-    <Comp data-slot="breadcrumb-link" className={cn('transition-colors hover:text-foreground', className)} {...props} />
+    <Comp
+      data-slot="breadcrumb-link"
+      className={cn(
+        'inline-flex min-h-11 items-center text-ink no-underline underline-offset-4 hover:underline',
+        className,
+      )}
+      {...props}
+    />
   );
 }
 
 function BreadcrumbPage({ className, ...props }: React.ComponentProps<'span'>) {
-  return (
-    <span
-      data-slot="breadcrumb-page"
-      role="link"
-      aria-disabled="true"
-      aria-current="page"
-      className={cn('font-normal text-foreground', className)}
-      {...props}
-    />
-  );
+  return <span data-slot="breadcrumb-page" aria-current="page" className={cn('text-ink-2', className)} {...props} />;
 }
 
 function BreadcrumbSeparator({ children, className, ...props }: React.ComponentProps<'li'>) {
@@ -57,10 +55,10 @@ function BreadcrumbSeparator({ children, className, ...props }: React.ComponentP
       data-slot="breadcrumb-separator"
       role="presentation"
       aria-hidden="true"
-      className={cn('[&>svg]:size-3.5', className)}
+      className={cn('text-ink-2 [&>svg]:size-4', className)}
       {...props}
     >
-      {children ?? <ChevronRight />}
+      {children ?? <ChevronRight strokeWidth={1.75} />}
     </li>
   );
 }
@@ -71,10 +69,10 @@ function BreadcrumbEllipsis({ className, ...props }: React.ComponentProps<'span'
       data-slot="breadcrumb-ellipsis"
       role="presentation"
       aria-hidden="true"
-      className={cn('flex size-9 items-center justify-center', className)}
+      className={cn('flex size-11 items-center justify-center', className)}
       {...props}
     >
-      <MoreHorizontal className="size-4" />
+      <MoreHorizontal className="size-5" />
       <span className="sr-only">More</span>
     </span>
   );

@@ -20,21 +20,14 @@
         "h1": "Usa AwakeTab en tu dispositivo"
       },
       "vs": {
-        "h1": "Compara herramientas para la pantalla",
-        "pick": "Pick it when",
-        "instead": "{name} instead when",
-        "more": "Read the comparison"
+        "h1": "Compara herramientas para la pantalla"
       },
       "guides": {
-        "h1": "Guías de resolución de wake lock",
-        "more": "Read the fix"
+        "h1": "Guías de resolución de wake lock"
       },
       "learn": {
         "h1": "Aprende sobre los wake locks"
-      },
-      "start": "Start",
-      "readGuide": "Read the guide",
-      "native": "Native wake lock"
+      }
     },
     "about": {
       "h1": "Acerca de AwakeTab"
@@ -61,6 +54,17 @@
       "title": "AwakeTab — Mantén esta pantalla despierta",
       "description": "Un clic y la pantalla sigue encendida. Un reloj tranquilo muestra el tiempo restante. 75 esferas, seis fondos vivos, gratis, sin instalar nada ni cuenta.",
       "ogAlt": "Reloj de AwakeTab con 38:12 restantes"
+    },
+    "daylight": {
+      "offline": {
+        "line": "Sin conexión a internet",
+        "retry": "Probar la página otra vez",
+        "retrying": "Comprobando…"
+      },
+      "notFound": {
+        "code": "Error 404",
+        "looking": "¿Buscabas una de estas páginas?"
+      }
     }
   },
   "tool": {
@@ -660,7 +664,6 @@
       "yesterday": "{time} yesterday"
     },
     "glance": {
-      "tagNew": "Nuevo",
       "tagHot": "Popular",
       "tagPick": "Selección",
       "tagNight": "Noche",
@@ -712,7 +715,6 @@
       "set": {
         "h1a": "Mantén esta pantalla",
         "h1b": "despierta.",
-        "howLong": "Cuánto tiempo",
         "cta": "Mantener despierta · {len}",
         "noEnd": "sin fin",
         "noEndCap": "Sin fin",
@@ -735,13 +737,7 @@
         "ends": "Termina a las {time}"
       },
       "first": {
-        "kicker": "PRIMERA SESIÓN LISTA · {dur}",
         "h": "¿Qué tal fue?"
-      },
-      "rate": {
-        "love": "Me encantó",
-        "good": "Funcionó",
-        "bad": "Algo falló"
       },
       "dock": {
         "label": "Controles de la sesión",
@@ -750,7 +746,6 @@
         "addAria": "Añadir {dur}",
         "pause": "Pausar",
         "resume": "Reanudar",
-        "again": "Empezar de nuevo",
         "fix": "Ver la solución",
         "video": "Usar video",
         "stop": "Parar",
@@ -760,57 +755,16 @@
         "exitFull": "Salir de pantalla completa"
       },
       "hint": {
-        "move": "Mueve el puntero para ver los controles",
-        "tap": "Toca en cualquier lugar para ver los controles",
         "show": "Mostrar controles"
       },
       "banner": {
-        "blocked": {
-          "battery": {
-            "t": "El ahorro de batería está bloqueando el wake lock.",
-            "d": "Tu pantalla podría apagarse igualmente.",
-            "btn": "Ver la solución"
-          },
-          "unknown": {
-            "t": "El navegador rechazó el wake lock.",
-            "d": "Tu pantalla podría apagarse igualmente.",
-            "btn": "Ver la solución"
-          },
-          "insecure": {
-            "t": "Los wake locks necesitan una página segura.",
-            "d": "Tu pantalla podría apagarse igualmente.",
-            "btn": "Ver la solución"
-          },
-          "policy": {
-            "t": "Esta página no permite un wake lock.",
-            "d": "Tu pantalla podría apagarse igualmente.",
-            "btn": "Ver la solución"
-          }
-        },
-        "unsupported": {
-          "t": "Este navegador no tiene wake lock.",
-          "d": "Un video silencioso e invisible puede mantener la pantalla encendida.",
-          "btn": "Usar video"
-        },
-        "fallback": {
-          "t": "Despierta gracias a un video silencioso.",
-          "d": "Funciona en este navegador; deja esta pestaña a la vista.",
-          "btn": ""
-        },
-        "needsyou": {
-          "t": "La pestaña se ocultó y el navegador la soltó.",
-          "d": "Un toque y la pantalla vuelve a quedarse encendida.",
-          "btn": "Reanudar"
-        },
         "conflict": {
           "t": "Otra pestaña ya mantiene esta pantalla despierta.",
           "d": "Basta con una.",
           "btn": "Tomar el control"
         },
         "offline": {
-          "t": "Estás sin conexión.",
-          "d": "El temporizador sigue funcionando; la sincronización espera a que vuelvas.",
-          "btn": ""
+          "t": "Estás sin conexión."
         },
         "update": {
           "t": "Hay una versión nueva lista.",
@@ -821,12 +775,6 @@
       "toast": {
         "extended": "Tiempo añadido: {dur} · ahora hasta las {time}",
         "undo": "Deshacer"
-      },
-      "nudge": {
-        "h": "Ya lo has hecho tuyo.",
-        "d": "{sessions, plural, one {# sesión} other {# sesiones}} y {presets, plural, one {# preajuste} other {# preajustes}}. ¿Usas más de una pantalla? Pro las mantiene todas sincronizadas.",
-        "try": "Probar Pro gratis",
-        "later": "Ahora no"
       },
       "tab": {
         "left": "quedan {t}",
@@ -866,7 +814,7 @@
           "d": "Gratis · haz tuya cualquier esfera"
         },
         "feedback": {
-          "t": "Comentarios",
+          "t": "Enviar comentarios",
           "d": "Tus primeras sesiones deciden lo próximo que creamos"
         },
         "vibes": {
@@ -907,14 +855,7 @@
         }
       },
       "faces": {
-        "title": "Esferas",
-        "sub": "Toca una: se aplica al momento detrás de este panel. Las {n} son gratis.",
         "search": "Buscar entre {n} esferas",
-        "close": "Cerrar esferas",
-        "collections": "Colecciones",
-        "label": "Esfera",
-        "featuredTag": "Destacada · {tag}",
-        "none": "Ninguna esfera se llama «{q}».",
         "filter": {
           "featured": "Destacadas",
           "motion": "Números",
@@ -925,29 +866,14 @@
         }
       },
       "recents": {
-        "week": "ESTA SEMANA",
-        "awake": "{dur} despierta",
-        "streak": "racha de {n} días",
-        "longest": "la más larga hasta ahora",
-        "noStreak": "Las sesiones que uses aparecerán aquí",
-        "hours": "Horas despierta",
-        "chart": "Horas despierta cada día de esta semana",
         "presets": "Preajustes",
         "emptyH": "Aún no hay preajustes",
-        "emptyD": "Empieza una sesión que te guste y guárdala aquí. Un toque la recupera: duración, esfera y ambiente.",
-        "save": "Guardar lo actual como preajuste",
         "saved": "Guardado como preajuste: {name}",
         "history": "Historial",
         "this": "Esta sesión",
-        "sinceNow": "{time} – ahora",
-        "awakeBadge": "Despierta",
-        "untitled": "Sesión con {face}",
-        "today": "Hoy · {date}",
-        "yesterday": "Ayer · {date}",
-        "note": "El historial se queda en este dispositivo. Bórralo cuando quieras en Configuración."
+        "untitled": "Sesión con {face}"
       },
       "settings": {
-        "appearance": "Apariencia",
         "theme": "Tema",
         "themes": {
           "auto": "Sistema",
@@ -955,16 +881,10 @@
           "dark": "Oscuro",
           "oled": "OLED"
         },
-        "clock": "Reloj",
         "h12": "Reloj de 12 horas",
-        "h12D": "Muestra 11:42 AM en lugar de 11:42",
-        "secs": "Mostrar segundos",
-        "secsD": "En el título de la pestaña",
         "dim": "Atenuar de noche",
-        "dimD": "Brillo más suave después de las 22:00",
         "keep": "Mantener los controles visibles",
         "keepD": "La barra superior y el dock no se ocultan mientras la pantalla está despierta",
-        "sound": "Sonido",
         "chime": "Aviso al final",
         "chimeD": "Suena una vez cuando se acaba el tiempo",
         "chimes": {
@@ -972,20 +892,14 @@
           "bell": "Campana",
           "off": "Apagado"
         },
-        "mixer": "Mezclador de ambiente",
-        "mixerD": "Naturaleza, lugares, ruido y música en vivo",
         "studio": "Estudio de esferas",
         "studioD": "Tu propio color de acento y brillo",
-        "more": "Más",
         "ambient": "Sonido ambiente",
-        "ambientD": "Naturaleza, lugares, ruido y música en vivo",
         "language": "Idioma",
-        "languageD": "Cambia el texto y el formato de hora",
         "share": "Compartir esta configuración",
         "shareD": "Un enlace que se abre listo para empezar",
         "clear": "Borrar historial",
         "clearD": "Los preajustes y la configuración se quedan",
-        "privacy": "Privacidad",
         "count": "Contar mis visitas",
         "countD": "Sin cookies y anónimo. AwakeTab funciona igual en los dos casos.",
         "account": "Cuenta",
@@ -1010,57 +924,15 @@
         "seePro": "Ver Pro"
       },
       "help": {
-        "checked": "Lo comprobamos a las {time}.",
         "video": "Usar el video de respaldo",
         "again": "Comprobar de nuevo",
-        "battery": {
-          "h": "El navegador dijo que no",
-          "d": "Parece que el ahorro de batería está activo (la batería está baja y desenchufada), y este navegador ignora las peticiones para mantener la pantalla encendida mientras lo está.",
-          "s1": "Enchúfalo o desactiva el ahorro de batería",
-          "s1d": "El wake lock vuelve solo; seguimos comprobando.",
-          "s2": "O usa el video de respaldo",
-          "s2d": "Un video silencioso e invisible mantiene encendidas la mayoría de las pantallas.",
-          "s3": "¿Sigue atenuándose?",
-          "s3d": "La aplicación de escritorio también puede impedir que el sistema se suspenda."
-        },
-        "unknown": {
-          "h": "El navegador dijo que no",
-          "d": "Este navegador rechazó la petición sin decir por qué. Suele deberse a un ajuste de energía o de batería.",
-          "s1": "Enchúfalo o desactiva el ahorro de batería",
-          "s1d": "Luego toca Comprobar de nuevo; tarda un segundo.",
-          "s2": "O usa el video de respaldo",
-          "s2d": "Un video silencioso e invisible mantiene encendidas la mayoría de las pantallas.",
-          "s3": "¿Sigue atenuándose?",
-          "s3d": "La aplicación de escritorio también puede impedir que el sistema se suspenda."
-        },
-        "insecure": {
-          "h": "Esta página no es segura",
-          "d": "Los navegadores solo permiten wake locks en páginas seguras (https).",
-          "s1": "Abre awaketab.com con https",
-          "s1d": "Comprueba que la dirección empiece por https://.",
-          "s2": "O usa el video de respaldo",
-          "s2d": "Un video silencioso e invisible mantiene encendidas la mayoría de las pantallas."
-        },
-        "policy": {
-          "h": "No está permitido en esta página",
-          "d": "La página que incrusta AwakeTab no permite wake locks.",
-          "s1": "Abre AwakeTab en su propia pestaña",
-          "s1d": "awaketab.com funciona igual, con el wake lock permitido.",
-          "s2": "O usa el video de respaldo",
-          "s2d": "Un video silencioso e invisible mantiene encendidas la mayoría de las pantallas."
-        },
         "ok": {
-          "h": "Todo está bien",
-          "awake": "El navegador mantiene el wake lock, así que esta pantalla sigue encendida.",
-          "rest": "No hay ninguna sesión en marcha. Si el navegador rechaza el wake lock, aquí verás el motivo y la solución."
+          "h": "Todo está bien"
         }
       },
       "studio": {
         "accent": "Color de acento",
-        "glow": "Brillo de la sala",
-        "note": "Los colores de estado nunca cambian (pausa sigue en ámbar, bloqueado sigue en rojo), así que el reloj siempre dice la verdad.",
         "save": "Guardar como mi esfera",
-        "reset": "Restablecer",
         "swatch0": "Volt",
         "swatch1": "Lima",
         "swatch2": "Ámbar",
@@ -1070,54 +942,35 @@
         "swatch6": "Brasa"
       },
       "vibes": {
-        "label": "Ambiente de fondo",
         "motion": "Movimiento",
         "still": "Quieto",
         "calm": "Tranquilo",
-        "lively": "Animado",
-        "note": "Los ambientes se pausan con el ahorro de batería y con movimiento reducido. El reloj siempre se lee bien."
+        "lively": "Animado"
       },
       "vibe": {
         "aurora": {
-          "n": "Aurora",
-          "d": "Suave luz del norte, a la deriva"
+          "n": "Aurora"
         },
         "night": {
-          "n": "Cielo nocturno",
-          "d": "Estrellas, una luna y alguna estrella fugaz"
+          "n": "Cielo nocturno"
         },
         "rain": {
-          "n": "Lluvia en el cristal",
-          "d": "Una ventana tranquila y lluviosa"
+          "n": "Lluvia en el cristal"
         },
         "sunset": {
-          "n": "Atardecer",
-          "d": "Luz cálida para la tarde"
+          "n": "Atardecer"
         },
         "lava": {
-          "n": "Lámpara de lava",
-          "d": "Color intenso que se derrite despacio"
+          "n": "Lámpara de lava"
         },
         "calm": {
-          "n": "Calma",
-          "d": "Solo se mueve el reloj"
+          "n": "Calma"
         }
       },
       "sound": {
-        "playing": "Sonando: {name}",
-        "ready": "Listo: {name}",
-        "off": "Apagado · {name}",
-        "silent": "Todas las capas están apagadas",
-        "silentHint": "Elige una escena o activa una capa",
-        "fades": "Aparece poco a poco al empezar la sesión y se desvanece al pausarla o al terminar",
-        "waits": "Suena mientras la pantalla está despierta",
-        "preview": "Eso fue una muestra de cinco segundos; suena mientras la pantalla está despierta",
-        "turnOn": "Reproducir sonido ambiente mientras está despierta",
-        "turnOff": "Apagar el sonido ambiente",
         "volume": "Volumen",
         "shuffle": "Aleatorio",
         "mixes": "Escenas",
-        "count": "{n} activas",
         "group": {
           "nature": "Naturaleza",
           "places": "Lugares",
@@ -1155,44 +1008,26 @@
         }
       },
       "feedback": {
-        "how": "¿Qué tal fue?",
-        "note": "¿Algo que debamos saber? (opcional)",
-        "placeholder": "Qué funcionó, qué no y qué te gustaría que hiciera",
-        "topics": "Temas",
         "topic": {
           "faces": "Esferas",
           "ease": "Facilidad de uso",
           "battery": "Batería",
           "other": "Otra cosa"
         },
-        "privacy": "Se envía de forma anónima con el tipo de navegador y de dispositivo. Tus respuestas deciden lo próximo que creamos.",
         "send": "Enviar comentarios",
         "sending": "Enviando…",
-        "retry": "Intentar de nuevo",
-        "later": "Quizá más tarde",
-        "failed": "No se pudo enviar: revisa tu conexión e inténtalo de nuevo. No se ha perdido nada.",
-        "thanks": "Gracias: leemos cada mensaje."
+        "retry": "Intentar de nuevo"
       },
       "share": {
-        "card": "Se abre listo para empezar: un toque y arranca.",
         "link": "Enlace",
-        "copy": "Copiar",
-        "copied": "Copiado",
-        "include": "Incluir",
         "look": "Esfera y ambiente",
         "lookD": "Se abre con el mismo aspecto",
         "length": "Duración",
-        "lengthD": "Empieza el mismo temporizador",
         "start": "Empezar al instante",
-        "startOn": "Activado: empieza en cuanto se abre",
-        "startOff": "Desactivado: la otra persona toca Mantener despierta",
-        "note": "Los enlaces nunca incluyen tu nombre, historial, nombres de dispositivos ni ubicación.",
-        "copyLink": "Copiar enlace",
-        "via": "Compartir por…"
+        "copyLink": "Copiar enlace"
       },
       "clear": {
         "h": "¿Borrar {n, plural, one {# sesión} other {# sesiones}}?",
-        "d": "Se borrarán el historial y tu racha semanal en este dispositivo. Los preajustes, las esferas y la configuración se quedan. No se puede deshacer.",
         "type": "Escribe CLEAR para confirmar",
         "note": "El botón se desbloquea cuando coinciden las cinco letras.",
         "go": "Borrar {n, plural, one {# sesión} other {# sesiones}}",
@@ -1207,107 +1042,420 @@
         "hi": "Hindi",
         "es": "Español",
         "fr": "Francés",
-        "pt-br": "Portugués (Brasil)",
-        "note": "La hora sigue al idioma: 11:42 AM en inglés, 11:42 en alemán, 午前11:42 en japonés."
-      },
-      "pro": {
-        "kicker": "AWAKETAB PRO",
-        "h1a": "Una configuración.",
-        "h1b": "Todas las pantallas.",
-        "d": "Todo lo que usas hoy sigue siendo gratis. Pro añade sincronización para quien usa más de una pantalla.",
-        "plan": "Plan",
-        "yearly": "Anual",
-        "yearlyPrice": "{price} / año",
-        "yearlyD": "Mejor precio · 14 días gratis",
-        "monthly": "Mensual",
-        "monthlyPrice": "{price} / mes",
-        "monthlyD": "Cancela cuando quieras",
-        "save": "AHORRA UN {n} %",
-        "f1": "Una configuración sincronizada en hasta 5 pantallas",
-        "f2": "Inicia o detén cualquier pantalla desde una",
-        "f3": "Historial entre dispositivos, con exportación",
-        "f4": "Ayuda prioritaria de una persona",
-        "f5": "Acceso anticipado a nuevas esferas y ambientes",
-        "note": "14 días gratis y después {price} al año. Cancela cuando quieras en Configuración → Gestionar plan. Pago seguro con Polar.",
-        "trial": "Empezar la prueba gratis de 14 días",
-        "later": "Quizá más tarde"
-      },
-      "proDone": {
-        "h1a": "Pro está activo.",
-        "h1b": "Gracias.",
-        "d": "Tu prueba de 14 días ha empezado. La sincronización está lista: abre AwakeTab en otra pantalla e inicia sesión de la misma manera.",
-        "s1": "Abre AwakeTab en tu otra pantalla",
-        "s1d": "La tableta de la cocina, la tele, un segundo portátil.",
-        "s2": "Inicia sesión de la misma manera",
-        "s2d": "Google, GitHub o una llave de acceso, sin contraseña.",
-        "s3": "Recoge tu configuración",
-        "s3d": "Esferas, ambientes y preajustes llegan en un segundo.",
-        "back": "Volver a mi reloj",
-        "manage": "Gestionar plan"
-      },
-      "plan": {
-        "renews": {
-          "yearly": "Pro · anual · se renueva el {date}",
-          "monthly": "Pro · mensual · se renueva el {date}",
-          "lifetime": "Pro · pago único"
-        },
-        "active": "Activo",
-        "plan": "Plan",
-        "yearly": "Pro · anual",
-        "yearlyD": "{price} / año · próximo pago el {date}",
-        "change": "Cambiar",
-        "payment": "Método de pago",
-        "paymentD": "Gestionado por Polar",
-        "update": "Actualizar",
-        "screens": "Pantallas",
-        "screensD": "{n} de {max} en uso",
-        "manage": "Gestionar",
-        "cancel": "Cancelar Pro",
-        "cancelD": "Sigue activo hasta el {date}",
-        "cancelBtn": "Cancelar",
-        "receipts": "Recibos",
-        "r1": "Pro · anual · $12",
-        "r2": "Prueba iniciada · $0",
-        "download": "Descargar",
-        "note": "Cancela cuando quieras: Pro sigue activo hasta el final del periodo pagado. Tus pantallas conservan todas las funciones gratis.",
-        "done": "Listo",
-        "receipt": "Obtener un recibo",
-        "monthly": "Pro · mensual",
-        "monthlyD": "{price} / mes · próximo pago el {date}",
-        "lifetime": "Pro · pago único",
-        "lifetimeD": "Sin renovaciones",
-        "allReceipts": "Todos los recibos",
-        "allReceiptsD": "Polar guarda uno por cada pago",
-        "open": "Abrir"
-      },
-      "devices": {
-        "kicker": "TUS PANTALLAS · {n} DE {max}",
-        "awake": "{n} despiertas ahora mismo",
-        "d": "Inicia o detén esta pantalla desde aquí; las demás muestran cuándo se unieron.",
-        "none": "Aún no hay pantallas",
-        "noneD": "La sincronización empieza con Pro. Todo lo demás funciona en esta pantalla sin él.",
-        "asleep": "Dormida",
-        "start": "Iniciar",
-        "stop": "Parar",
-        "note": "Pro · sincronización. Quitar una pantalla cierra su sesión al momento.",
-        "add": "Añadir una pantalla",
-        "done": "Listo"
+        "pt-br": "Portugués (Brasil)"
       },
       "pal": {
-        "placeholder": "Escribe un comando o busca",
         "session": "Sesión",
         "goto": "Ir a",
-        "extend": "Ampliar 15 minutos",
         "start": "Mantener despierta",
-        "extension": "Obtener la extensión del navegador",
-        "pip": "Abrir el minirreloj",
-        "none": "Nada coincide con «{q}».",
         "move": "mover",
-        "run": "ejecutar",
-        "count": "{n, plural, one {# comando} other {# comandos}}"
+        "run": "ejecutar"
       }
     },
-    "skipTimer": "Ir al temporizador"
+    "skipTimer": "Ir al temporizador",
+    "daylight": {
+      "line": {
+        "endTime": "Hora de fin",
+        "lengths": "Duraciones habituales",
+        "now": "Ahora",
+        "orType": "o escríbelo",
+        "placeholder": "{time}, o 1 h 25 min",
+        "type": "Escribe una hora de fin o una duración",
+        "typeNow": "Escribe una hora de fin o una duración, ahora {value}",
+        "sheetTitle": "¿Cuándo debe terminar?",
+        "field": "Hora de fin o duración",
+        "use": "Usar esta duración",
+        "until": "hasta las {time}",
+        "untilStop": "hasta que la pares",
+        "stays": "Sigue despierta hasta que la pares.",
+        "started": "Empezó a las {start}, termina a las {end}",
+        "startedOpen": "Empezó a las {start}, sin fin",
+        "short": {
+          "0": "15 min",
+          "1": "30 min",
+          "2": "1 h",
+          "3": "2 h"
+        },
+        "error": {
+          "unread": "No podemos leer eso. Prueba con {time}, o 1 h 25 min.",
+          "time": "Eso no es una hora. Prueba con {time}.",
+          "short": "La sesión más corta es de 1 minuto.",
+          "long": "La sesión más larga es de 7 días."
+        }
+      },
+      "mood": {
+        "title": "Conjunto",
+        "back": "Volver",
+        "tab": {
+          "moods": "Conjuntos",
+          "faces": "Esfera",
+          "vibes": "Ambiente",
+          "sound": "Sonido"
+        },
+        "lead": "Un toque cambia la esfera, la luz y el sonido.",
+        "noSound": "Sin sonido",
+        "change": "Cambiar una parte",
+        "changed": "cambiado",
+        "changes": "{n, plural, one {con un cambio} other {con dos cambios}}",
+        "name": {
+          "rain": "Lluvia en la ventana",
+          "late": "Sol de la tarde",
+          "quiet": "Noche tranquila",
+          "clear": "Claro y en silencio",
+          "deep": "Trabajo profundo",
+          "train": "Último tren",
+          "lake": "Lago del norte",
+          "fire": "Junto al fuego"
+        },
+        "saveName": "Nombre de este conjunto",
+        "save": "Guardar",
+        "cancel": "Cancelar",
+        "saved": "{name} se ha guardado",
+        "saveAs": "Guardar como conjunto",
+        "putBack": "Volver a {name}",
+        "putBackAll": "Recuperar el conjunto",
+        "others": "Otros conjuntos",
+        "own": "Tus conjuntos",
+        "delete": "Eliminar {name}",
+        "deleted": "{name} se ha eliminado",
+        "undo": "Deshacer",
+        "nowOn": "Ahora en tu temporizador:",
+        "loved": "favorita",
+        "tryAgain": "Reintentar",
+        "percent": "{n} por ciento",
+        "faces": {
+          "all": "Todas las esferas",
+          "favourites": "Favoritas",
+          "isFavourite": "Favorita",
+          "add": "Añadir a favoritas",
+          "addThis": "Añadir {name} a favoritas",
+          "compare": "Comparar",
+          "compareWith": "Comparar {name} con",
+          "using": "Ahora en tu temporizador",
+          "use": "Usar {name}",
+          "failed": "Las esferas no se han cargado.",
+          "howAbout": "¿Qué tal",
+          "another": "Otra",
+          "backTo": "Volver a {name}",
+          "surprise": "Sorpréndeme",
+          "found": "{n, plural, one {# esfera} other {# esferas}} para «{q}»",
+          "group": "Grupo",
+          "count": "{name}, {n, plural, one {# esfera} other {# esferas}}",
+          "none": "No hay ninguna esfera llamada «{q}».",
+          "noneHelp": "La búsqueda mira nombres y descripciones. Prueba con «luna», «reloj» o «anillo».",
+          "showAll": "Mostrar las {n}",
+          "hands": "Esferas con manecillas",
+          "results": "Resultados",
+          "empty": "Aún no hay favoritas.",
+          "emptyHelp": "Elige una esfera que te guste y toca el corazón junto a su nombre. Te esperará aquí."
+        },
+        "vibe": {
+          "lead": "La luz de tu pared. Sigue mostrando el tiempo que queda.",
+          "aurora": "Luz del norte, de violeta a rosa",
+          "night": "Luz de luna y algunas estrellas",
+          "rain": "Agua que baja por la ventana",
+          "sunset": "Luz baja y cálida del atardecer",
+          "lava": "Formas lentas en colores cálidos",
+          "calm": "Luz del día, sin nada más",
+          "help": "Se queda quieta con el ahorro de batería o cuando tu dispositivo pide menos movimiento.",
+          "held": "Quieta porque este dispositivo está ahorrando batería. Vuelve sola a {motion}."
+        },
+        "studio": {
+          "lead": "Tu propio color y tu luz, en cualquier esfera. El reloj junto a este panel lo muestra al momento.",
+          "glow": "Brillo",
+          "softer": "Más suave",
+          "stronger": "Más intenso",
+          "help": "Las palabras y señales de estado conservan sus colores, así el reloj siempre dice la verdad.",
+          "reset": "Restablecer",
+          "saved": "Guardado en este dispositivo"
+        },
+        "sound": {
+          "isOff": "El sonido está apagado",
+          "turnOff": "Apagar",
+          "play": "Reproducir",
+          "playMine": "Reproducir tu mezcla",
+          "say": {
+            "off": "Elige una escena y empezará a sonar.",
+            "none": "No hay sonidos en esta mezcla. Elige una escena o añade un sonido.",
+            "failed": "Este sonido no ha podido empezar.",
+            "tap": "Aún no suena. Tu navegador retiene el sonido hasta que toques.",
+            "starting": "Empezando…",
+            "playing": "Sonando · para cuando termina la sesión",
+            "listen": "Una escucha breve. Suena durante la sesión.",
+            "paused": "En pausa con la sesión. Vuelve cuando la reanudes.",
+            "ready": "Listo. Empieza con la sesión."
+          },
+          "count": "{n, plural, one {# sonido} other {# sonidos}}",
+          "inMix": "En esta mezcla",
+          "level": "{name}, nivel",
+          "remove": "Quitar {name}",
+          "add": "Añadir un sonido",
+          "build": "O crea la tuya",
+          "help": "El sonido nunca mantiene la pantalla encendida. Entra poco a poco con la sesión y se va cuando se pausa o termina."
+        }
+      },
+      "panels": {
+        "newTab": "se abre en una pestaña nueva",
+        "clearSearch": "Borrar la búsqueda",
+        "week": {
+          "title": "Esta semana",
+          "empty": "Aquí verás las horas que tu pantalla pasa despierta.",
+          "total": "{dur} <small>despierta esta semana</small>",
+          "days": "{days, plural, one {# día} other {# días}} hasta ahora.",
+          "run": "{days, plural, one {# día} other {# días}} hasta ahora, los últimos {run} seguidos.",
+          "later": "aún por llegar",
+          "none": "nada",
+          "soFar": "{dur} hasta ahora",
+          "today": "Hoy"
+        },
+        "presets": {
+          "ends": "Empieza ahora, hasta las {time}",
+          "noEnd": "Empieza ahora, sin fin",
+          "name": "Preajuste {n}",
+          "replaced": "{name} en marcha, hasta las {time}",
+          "replacedNoEnd": "{name} en marcha, sin fin",
+          "empty": "Guarda una duración, una esfera y un ambiente con un solo nombre y empieza con un toque.",
+          "saveSetup": "Guardar {setup}",
+          "save": "Guardar lo actual"
+        },
+        "history": {
+          "today": "Hoy",
+          "yesterday": "Ayer",
+          "sinceThen": "{from} hasta ahora",
+          "span": "{from} a {to}",
+          "empty": "Nada todavía. Una sesión aparece cuando termina, y solo en este dispositivo.",
+          "note": "El historial se queda en este dispositivo. Puedes borrarlo en Configuración."
+        },
+        "clear": {
+          "d": "El historial y la vista semanal se borran de este dispositivo. Los preajustes, las esferas y la configuración se quedan. No se puede deshacer.",
+          "match": "Coincide. Ya puedes borrar."
+        },
+        "language": {
+          "lead": "Cambia el texto y la forma de escribir las horas.",
+          "keys": "Las flechas recorren la lista. Intro o Espacio cambia el idioma."
+        },
+        "help": {
+          "battery": {
+            "h": "El ahorro de batería lo impide",
+            "d": "La batería está baja y no se está cargando. Hasta que eso cambie, este navegador no mantendrá la pantalla encendida.",
+            "plug": {
+              "t": "Enchúfalo o desactiva el ahorro de batería",
+              "d": "AwakeTab sigue comprobando y empieza solo."
+            }
+          },
+          "unknown": {
+            "h": "El navegador no dio ningún motivo",
+            "d": "Rechazó la petición sin decir por qué. Suele deberse a un ajuste de energía o de batería.",
+            "plug": {
+              "t": "Enchúfalo o desactiva el ahorro de batería",
+              "d": "Luego elige Comprobar de nuevo. Tarda un segundo."
+            }
+          },
+          "insecure": {
+            "h": "Esta página no es segura",
+            "d": "Los navegadores solo mantienen la pantalla encendida en páginas que empiezan por https.",
+            "open": {
+              "t": "Abrir la página segura",
+              "d": "La dirección debe empezar por https://awaketab.com."
+            },
+            "btn": "Abrir la página segura"
+          },
+          "policy": {
+            "h": "Este sitio web no lo permite",
+            "d": "AwakeTab se muestra dentro de otra página, y esa página no le ha dado permiso.",
+            "open": {
+              "t": "Abre AwakeTab en su propia pestaña",
+              "d": "Allí funciona igual, con permiso."
+            },
+            "btn": "Abrir en su propia pestaña"
+          },
+          "video": {
+            "t": "O usa el video de respaldo",
+            "d": "Un video silencioso e invisible mantiene encendidas la mayoría de las pantallas. Gasta un poco más de batería."
+          },
+          "timeout": {
+            "t": "¿Se sigue apagando?",
+            "d": "Elige un tiempo de espera de pantalla más largo en los ajustes de energía de este dispositivo."
+          },
+          "checking": "Comprobando…",
+          "checked": "Comprobado a las {time}",
+          "needsyou": {
+            "h": "El navegador soltó la pantalla",
+            "d": "Ahora puede apagarse. El reloj siguió en marcha. Elige Reanudar para mantenerla encendida otra vez."
+          },
+          "unsupported": {
+            "h": "Este navegador no puede mantener la pantalla encendida",
+            "d": "Un video silencioso e invisible puede hacerlo en la mayoría de las pantallas. Gasta un poco más de batería."
+          },
+          "ok": {
+            "awake": "El navegador mantiene esta pantalla encendida. Lo comprobamos a las {time}.",
+            "paused": "La sesión está en pausa, así que la pantalla puede apagarse. Reanúdala cuando quieras.",
+            "rest": "No hay ninguna sesión en marcha. Si el navegador se niega a mantener la pantalla encendida, aquí verás el motivo y la solución."
+          },
+          "facts": {
+            "browser": "Navegador",
+            "tab": "Pestaña",
+            "page": "Página",
+            "ends": "Fin",
+            "lock": "Mantiene la pantalla encendida desde las {time}",
+            "video": "Un video silencioso la mantiene encendida desde las {time}",
+            "front": "A la vista, como debe estar",
+            "secure": "Segura",
+            "plain": "No segura",
+            "at": "{time}, después la pantalla puede apagarse",
+            "open": "Cuando la pares"
+          },
+          "dark": "¿Se sigue apagando?",
+          "device": "Ajusta este dispositivo",
+          "deviceD": "Pasos para Windows, macOS, iPhone y Android",
+          "limits": "Lo que un navegador no puede hacer",
+          "limitsD": "Tapas cerradas, políticas de empresa, modo de bajo consumo",
+          "tell": "Cuéntanos qué pasó"
+        },
+        "share": {
+          "noLength": "La duración que elijan",
+          "own": "Su propia esfera y su ambiente",
+          "see": "Esto es lo que ven. Un toque y arranca.",
+          "seeStarts": "Esto es lo que ven. Empieza en cuanto se abre.",
+          "lengthD": "{dur} desde que empiecen",
+          "lengthOpen": "Sigue hasta que lo paren",
+          "startOn": "Activado, empieza en cuanto se abre",
+          "startOff": "Desactivado, tocan Mantener despierta",
+          "copied": "Enlace copiado",
+          "note": "El enlace no lleva nombre, historial, dispositivo ni lugar.",
+          "app": "Compartir con una app"
+        },
+        "feedback": {
+          "thanks": "Gracias.",
+          "thanksD": "Leemos cada mensaje. No hay respuesta, porque no sabemos quién lo envió.",
+          "while": "Ya que estás aquí",
+          "changes": "Qué ha cambiado últimamente",
+          "changesD": "Todas las versiones, de la más nueva a la más antigua",
+          "back": "Volver al reloj",
+          "failed": "No se envió.",
+          "failedD": "Revisa tu conexión e inténtalo de nuevo. Tus respuestas siguen aquí.",
+          "how": "¿La pantalla siguió encendida?",
+          "about": "¿De qué se trata?",
+          "rate": {
+            "love": "Funcionó",
+            "good": "Casi siempre",
+            "bad": "Se apagó"
+          },
+          "note": "¿Algo que debamos saber?",
+          "optional": "Opcional",
+          "example": "Qué funcionó, qué no y qué te gustaría que hiciera",
+          "privacy": "Se envía sin tu nombre, con el tipo de navegador y de dispositivo.",
+          "first": "Elige una respuesta a la primera pregunta para enviar."
+        },
+        "settings": {
+          "find": "Buscar un ajuste",
+          "found": "{n, plural, one {# ajuste} other {# ajustes}} para «{q}»",
+          "none": "Ningún ajuste para «{q}».",
+          "everywhere": "Buscar en todo",
+          "on": "Activado",
+          "off": "Desactivado",
+          "keepD": "Los botones siguen en pantalla mientras está despierta",
+          "miniD": "Un pequeño reloj se queda encima cuando cambias de pestaña. El navegador puede preguntarte una vez.",
+          "h12D": "{a} en lugar de {b}",
+          "secs": "Segundos en el título de la pestaña",
+          "secsD": "quedan 38:12 en lugar de {min}",
+          "dimD": "Luz más suave después de las {time}",
+          "mood": "Conjunto",
+          "moodD": "Esfera, ambiente y sonido a la vez",
+          "soundD": "Naturaleza, lugares, ruido y música",
+          "languageD": "Cambia el texto y el formato de hora",
+          "sessions": "{n, plural, one {# sesión} other {# sesiones}}",
+          "empty": "Vacío",
+          "help": "Ayuda y soluciones",
+          "helpD": "Por qué la pantalla aún puede apagarse",
+          "commands": "Comandos y teclas",
+          "commandsD": "Cada acción con su tecla",
+          "oneKeys": "Atajos de una sola tecla",
+          "oneKeysD": "F, V, R y otras actúan solas. Desactívalo si usas control por voz.",
+          "group": {
+            "common": "Lo más usado",
+            "clock": "Reloj y hora",
+            "look": "Aspecto y sonido",
+            "language": "Idioma",
+            "privacy": "Compartir y privacidad",
+            "help": "Ayuda"
+          }
+        },
+        "now": {
+          "h12": "12 horas",
+          "h24": "24 horas",
+          "dim": "se atenúa de noche",
+          "silent": "sin sonido",
+          "counted": "Las visitas se cuentan",
+          "notCounted": "Las visitas no se cuentan",
+          "help": "Soluciones, teclas, comentarios"
+        },
+        "cmd": {
+          "placeholder": "Prueba esferas, sonido o 17:30",
+          "start": "Empezar",
+          "length": "Cambiar la duración",
+          "add": "Añadir {dur}",
+          "less": "Quitar {dur}",
+          "mini": "Minirreloj",
+          "sound": "Sonido",
+          "extension": "Extensión del navegador",
+          "pick": "{name}: {value}",
+          "now": "En uso",
+          "face": "Esfera {face}",
+          "vibe": "Ambiente {vibe}",
+          "preset": "Empezar {name}",
+          "until": "Mantener despierta hasta las {time}",
+          "fromNow": "{dur} desde ahora",
+          "for": "Mantener despierta {dur}",
+          "change": "Cambiar a {dur} desde ahora",
+          "awakeUntil": "Despierta hasta las {time}",
+          "before": "Antes de una sesión",
+          "count": "{n, plural, one {# resultado} other {# resultados}} para «{q}»",
+          "none": "Nada para «{q}».",
+          "noneD": "Prueba con una hora, una esfera o un ajuste.",
+          "try": "Prueba con esto",
+          "clear": "borrar",
+          "close": "cerrar"
+        }
+      },
+      "timer": {
+        "mood": "Conjunto",
+        "until": "hasta las {time}",
+        "free": "sin instalar nada, sin cuenta",
+        "in": "en {dur}",
+        "stays": "Sigue hasta que la pares",
+        "again": "Empezar de nuevo · {len}",
+        "upH": "Se acabó el tiempo.",
+        "upD": "Despierta durante {dur}, desde las {time}",
+        "clockStopped": "el reloj está parado",
+        "notCounting": "sin cuenta atrás",
+        "since": "Despierta desde las {time}",
+        "startedAt": "Empezó a las {time}",
+        "resumeEnd": "{time} si reanudas ahora",
+        "gotIt": "Entendido",
+        "offline": "El temporizador sigue funcionando.",
+        "closeMessage": "Cerrar mensaje",
+        "thanks": "Gracias.",
+        "story": "Qué lo hace diferente",
+        "mini": "Minirreloj",
+        "added": "Tiempo añadido: {dur} · quedan {left}",
+        "stopped": "Parada después de {dur}",
+        "stoppedShort": "Detenido",
+        "low": "Quedan menos de 5 minutos. Pulsa Parar para terminar.",
+        "why": {
+          "tap": "El navegador soltó la pantalla cuando la pestaña se ocultó, así que puede apagarse. El reloj siguió en marcha.",
+          "battery": "Parece que el ahorro de batería está activado, así que la pantalla aún puede apagarse.",
+          "unknown": "El navegador no dio ningún motivo, así que la pantalla aún puede apagarse. Suele deberse a un ajuste de energía.",
+          "insecure": "Esta dirección no empieza por https, así que la pantalla aún puede apagarse.",
+          "policy": "La página que contiene este temporizador no lo permite, así que la pantalla aún puede apagarse.",
+          "none": "Un video sin sonido puede mantener la pantalla encendida."
+        },
+        "video": {
+          "t": "Despierta gracias a un video silencioso.",
+          "d": "Deja esta pestaña a la vista. Gasta un poco más de batería."
+        }
+      }
+    }
   },
   "ambient": {
     "mode": {
@@ -1962,9 +2110,7 @@
       "_": "Relacionado",
       "for": "Dispositivos y guías relacionados"
     },
-    "start": "Iniciar esta sesión",
     "author": {
-      "role": "Crea y prueba AwakeTab.",
       "about": "Acerca de AwakeTab"
     },
     "toc": "En esta página",
@@ -1978,42 +2124,42 @@
       "guides": "Solución",
       "learn": "Documentación"
     },
-    "readTime": "{n} min de lectura",
     "updated": "Actualizado el {date}",
-    "try": {
-      "title": "Pruébalo",
-      "body": "Inicia una sesión, cambia de pestaña y vuelve para ver el indicador."
-    },
-    "skip": {
-      "title": "O sáltate los ajustes: abre AwakeTab",
-      "body": "Si solo necesitas la pantalla encendida para una tarea, no hace falta tocar el ajuste. AwakeTab mantiene la pantalla encendida mientras su pestaña está visible; al salir, vuelve tu tiempo de espera normal."
-    },
     "breadcrumb": "Ruta de navegación",
     "translation": {
       "pending": "Traducido del inglés — pendiente de revisión nativa.",
       "original": "Leer el original en inglés"
     },
-    "step": "Paso {n}",
-    "stepLink": "Enlace al paso {n}",
-    "nextUp": "Siguiente",
-    "done": "Hecho",
-    "markDone": "Marcar como hecho",
-    "clearProgress": "Borrar mi progreso",
-    "progress": "Tu progreso",
-    "progressCount": "{n} de {total} hechos",
-    "progressNext": "{n} de {total} hechos · siguiente: paso {next}",
-    "progressAll": "Los {total} pasos hechos",
-    "stepsNav": "Pasos",
-    "jumpTool": "Ir a la herramienta",
-    "screenshot": "Captura",
-    "placeholder": "Marcador: {what}",
-    "placeholderAlt": "Marcador de captura: {what}",
     "same": "Igual",
     "copy": "Copiar",
     "copied": "Copiado",
     "copyFile": "Copiar {file}",
     "codeScroll": "{file}, se desplaza en horizontal",
-    "checked": "{n} de {total} marcados"
+    "checked": "{n} de {total} marcados",
+    "daylight": {
+      "runs": "Sigue hasta que la detenga",
+      "lengths": "Duración",
+      "use": "Usar {name}",
+      "adEmpty": "Hoy no hay anuncio.",
+      "copyFailed": "Este navegador no ha permitido copiar. El texto está seleccionado: pulse Ctrl o Cmd y C.",
+      "imageFailed": "La imagen no se ha cargado.",
+      "cook": {
+        "far": "Se lee desde el otro lado de la cocina.",
+        "name": "Pan plano",
+        "now": "Amase hasta que quede liso, unos 10 minutos. Tape y deje reposar.",
+        "next": "Después divida en seis y estire bien fino.",
+        "caption": "Una receta y AwakeTab lado a lado. El reloj es la esfera de cifras grandes."
+      },
+      "share": {
+        "in": "En el enlace",
+        "never": "Nunca en un enlace",
+        "sender": "El nombre de quien lo envía",
+        "history": "Etiquetas o historial de sesiones",
+        "device": "Nada sobre su dispositivo",
+        "leadChime": "{length} con la esfera {face} y un aviso sonoro al final.",
+        "leadQuiet": "{length} con la esfera {face}, sin sonido al final."
+      }
+    }
   },
   "end": {
     "notify": {
@@ -2042,37 +2188,44 @@
       "title": "Mantener la pantalla encendida"
     },
     "start": "Iniciar",
-    "cook": {
-      "pause": "Toca el temporizador para pausar",
-      "resume": "Temporizador en pausa. Tócalo para reanudar."
-    },
     "timers": {
       "title": "Temporizadores de cocina",
-      "addLabel": "Añadir un temporizador de cocina de {minutes} minutos",
-      "empty": "Añade hasta tres. La pantalla sigue encendida mientras funcionan."
+      "addLabel": "Añadir un temporizador de cocina de {minutes} minutos"
     },
     "advice": {
-      "iframe_no_allow": "Pide al propietario del sitio que permita el bloqueo de pantalla activa en este widget.",
-      "fix": "Cómo solucionarlo",
       "tapToStart": "Toca Iniciar para mantener la pantalla encendida."
     },
     "attribution": "Pantalla activa con AwakeTab",
-    "meta": {
-      "requesting": "Consultando a tu navegador…",
-      "since": "Desde {time}",
-      "clock": "La hora, siempre en pantalla"
-    },
     "foot": "Funciona mientras esta página esté visible",
     "minimal": {
       "idle": "Mantiene esta pantalla encendida mientras lees.",
-      "live": "Pantalla encendida mientras esta página esté visible.",
-      "liveShort": "Encendida mientras la página esté visible."
+      "live": "Pantalla encendida mientras esta página esté visible."
     },
     "digits": {
       "pause": "Pausar el temporizador, {time}",
-      "resume": "Reanudar el temporizador, {time}",
-      "start": "Mantener la pantalla encendida, {time}",
-      "clock": "Hora actual {time}"
+      "resume": "Reanudar el temporizador, {time}"
+    },
+    "daylight": {
+      "startLabel": "Iniciar, mantener esta pantalla encendida",
+      "pause": "Pausar",
+      "resume": "Reanudar",
+      "tryAgain": "Reintentar",
+      "fix": "Cómo arreglarlo",
+      "fixLabel": "Cómo arreglarlo, abre AwakeTab",
+      "timersEmpty": "Temporizadores de cocina, hasta tres. La pantalla sigue encendida mientras funcionan.",
+      "timersAdd": "Añade otro, en minutos",
+      "minutes": "min",
+      "nameLabel": "Nombre del temporizador de {length}",
+      "clear": "Quitar {name}, ya terminó",
+      "tomorrow": "{time} de mañana",
+      "pausedLine": "El temporizador está en pausa. La pantalla sigue encendida.",
+      "why": {
+        "site": "El sitio que muestra esto no lo ha permitido. Su responsable puede arreglarlo.",
+        "secure": "Solo funciona en una página segura, que empiece por https.",
+        "browser": "Puede que el ahorro de batería esté activado. Deja esta página a la vista e inténtalo de nuevo.",
+        "old": "Este navegador es demasiado antiguo. Actualízalo e inténtalo de nuevo.",
+        "unsupported": "Este navegador no puede mantener la pantalla encendida. Otro navegador sí."
+      }
     }
   },
   "library": {
@@ -2312,7 +2465,36 @@
       "blob": "Una esfera degradada que cambia de forma, como un asistente de voz en reposo.",
       "hud": "Un arco de segmentos como el salpicadero de un coche, con cifras en cursiva y testigos.",
       "constellation": "Cada minuto que queda es una estrella; juntas forman una constelación.",
-      "halo": "Un anillo degradado luminoso que se cierra hacia las 12."
+      "halo": "Un anillo degradado luminoso que se cierra hacia las 12.",
+      "countup": "Las cifras suben hasta el tiempo que queda sobre una línea que es la sesión.",
+      "slot": "Cuatro rodillos tras una línea de premio; los de los minutos dan una vuelta entera cuando pasa un minuto.",
+      "digitroll": "Una T de cuenta atrás de lanzamiento y cifras que giran solo lo necesario.",
+      "scramble": "Cifras en clave que pasan por el ruido y se asientan en la nueva hora.",
+      "blur": "Cada cambio pasa como un trazo y deja una estela suave bajo la hora.",
+      "push": "Minutos gigantes: el siguiente valor sube desde abajo y empuja al anterior.",
+      "pop": "Un estallido de rayos en torno a la hora, uno por cada cuarentavo de la sesión.",
+      "retype": "Un campo de texto que borra lo que ya no vale y escribe la nueva hora.",
+      "stagger": "La hora baja por una escalera, una cifra tras otra.",
+      "dotmatrix": "Un panel de lámparas redondas que se funden de una cifra a la siguiente.",
+      "progress": "Lo que queda, como un porcentaje que viaja en la punta de su barra.",
+      "stopwatch": "Un cronómetro de bolsillo: el sector iluminado son los minutos que quedan y la aguja lleva los segundos.",
+      "pricedrop": "Una etiqueta de precio que solo baja, con el último minuto tachado.",
+      "delta": "El tiempo que queda sobre una insignia con el cambio desde el inicio.",
+      "barlabels": "Minutos, segundos y la parte que queda en un pequeño gráfico de barras.",
+      "sparkline": "La sesión como una línea que baja: continua hasta ahora, discontinua hasta el final.",
+      "bigcount": "Toda la sesión en una sola gran cuenta de segundos.",
+      "stepper": "El minuto que acaba de pasar, el que corre y el que viene, en una sola cápsula.",
+      "like": "Un corazón lleno hasta el tiempo que queda, que late suave cada segundo.",
+      "badge": "Una campana con los minutos que quedan como aviso; se balancea cuando cambia el número.",
+      "rating": "Cinco estrellas al empezar y ninguna al final, que se vacían segundo a segundo.",
+      "dice": "Cuatro dados que ruedan hasta cada nueva cifra.",
+      "abacus": "Cuatro varillas de cuentas, una por cada cifra del tiempo que queda.",
+      "tally": "Los minutos que quedan contados de cinco en cinco y borrados uno a uno.",
+      "scoreboard": "Minutos contra segundos, con una luz por cada cuarto que queda por jugar.",
+      "calendar": "Un bloc de hojas que se arrancan, una por minuto.",
+      "elevator": "Un ascensor que baja un piso por minuto.",
+      "dial": "Un dial de caja fuerte que gira hasta poner los minutos que quedan bajo el puntero.",
+      "particles": "Cifras de granos sueltos que se deslizan hacia la siguiente forma."
     },
     "t": {
       "top": {
@@ -2421,16 +2603,7 @@
       "title": "Tu pantalla, despierta con un clic.",
       "desc": "Funciona en Chrome, Edge, Firefox y Safari."
     },
-    "ctaShort": "Abrir temporizador",
-    "tool": {
-      "eyebrow": "Pruébalo aquí",
-      "ends": "Termina a las {time} si empiezas ahora.",
-      "noEnd": "Sin hora de fin: mantiene la pantalla encendida hasta que la detengas.",
-      "adNote": "Un espacio publicitario por página, debajo de la herramienta, nunca junto a un botón y nunca animado. Marcador de posición: aún no se eligió red publicitaria."
-    },
     "article": {
-      "open": "Abrir AwakeTab",
-      "read": "Leer la guía",
       "eyebrow": {
         "for": "Para {crumb}",
         "on": "Guía de dispositivo",
@@ -2442,8 +2615,7 @@
     "hub": {
       "for": {
         "eyebrow": "Usos",
-        "h1": "Lo que la gente mantiene despierto",
-        "lead": "Elige un momento. Cada página tiene una sesión lista que puedes empezar ahí mismo."
+        "h1": "Lo que la gente mantiene despierto"
       },
       "on": {
         "eyebrow": "Guías de dispositivos"
@@ -2455,66 +2627,44 @@
         "eyebrow": "Guías"
       },
       "learn": {
-        "eyebrow": "Aprender",
-        "start": "Empieza aquí",
-        "more": "Más ayuda",
-        "read": "Leer"
-      },
-      "all": "Todo",
-      "honest": "Cómo se comprueba la compatibilidad"
+        "eyebrow": "Aprender"
+      }
     },
     "sys": {
       "retry": "Reintentar",
-      "home": "Ir a la página de inicio",
       "help": "Visitar el centro de ayuda",
       "notfound": {
         "h1": "Esta página se quedó dormida",
         "lead": "Puede que el enlace sea antiguo o esté mal escrito. El temporizador sigue aquí.",
-        "guides": "Guías populares",
-        "eyebrow": "404",
-        "description": "Esta página de AwakeTab se quedó dormida: puede que el enlace sea antiguo o tenga un error. El temporizador sigue aquí, y la ayuda y las guías están a un toque.",
-        "help": "Busca en los temas de ayuda o cuéntanos qué salió mal."
+        "description": "Esta página de AwakeTab se quedó dormida: puede que el enlace sea antiguo o tenga un error. El temporizador sigue aquí, y la ayuda y las guías están a un toque."
       },
       "offline": {
-        "eyebrow": "Sin conexión",
         "h1": "Estás sin conexión. El temporizador no.",
         "lead": "Mantener la pantalla despierta no necesita internet. La sincronización y los enlaces compartidos esperan a que vuelvas a conectarte.",
-        "timer": "Seguir usando el temporizador",
         "leadFree": "Mantener la pantalla despierta no necesita internet. Las páginas que aún no has abierto esperan a que te reconectes.",
         "description": "Estás sin conexión, pero mantener la pantalla despierta no necesita internet. El temporizador sigue funcionando; la sincronización y los enlaces compartidos esperan a que te reconectes.",
         "descriptionFree": "Estás sin conexión, pero mantener la pantalla despierta no necesita internet. El temporizador sigue funcionando y las demás páginas cargan de nuevo cuando te reconectes."
       },
       "status": {
-        "eyebrow": "Mantenimiento",
         "h1": "Mantenimiento programado.",
-        "lead": "El inicio de sesión y la sincronización están en pausa hasta aproximadamente las {time}. El temporizador funciona con normalidad en todos los dispositivos.",
-        "okEyebrow": "Estado",
-        "okH1": "Todo funciona.",
-        "okLead": "El temporizador, el inicio de sesión y la sincronización funcionan. Cuando haya mantenimiento previsto, se anunciará primero aquí."
+        "okH1": "Todo funciona."
       },
       "removed": {
-        "eyebrow": "Configuración eliminada",
         "h1": "Esta configuración compartida se desactivó.",
         "lead": "Quien la compartió quitó el enlace. Aun así puedes empezar tu propia sesión con un clic.",
         "start": "Empezar la mía"
       },
       "error": {
-        "eyebrow": "Algo se rompió",
         "h1": "Algo salió mal por nuestra parte.",
-        "lead": "La página no se pudo cargar. No se cambió nada en tu dispositivo. Vuelve a intentarlo o abre el temporizador: funciona sin conexión."
+        "lead": "La página no se pudo cargar. No se cambió nada en tu dispositivo. Vuelve a intentarlo o abre el temporizador: funciona sin conexión.",
+        "short": "La página no se pudo cargar. No se cambió nada en tu dispositivo.",
+        "note": "El temporizador funciona aunque esta página no lo haga. Si sigue pasando, <feedback>envía comentarios</feedback> desde el temporizador."
       }
     },
     "share": {
       "eyebrow": "Una configuración compartida",
-      "loading": "Abriendo una sesión compartida…",
-      "loadingLead": "Leyendo la duración, la esfera y el aviso del enlace.",
       "h1": "Alguien compartió una sesión contigo.",
-      "leadChime": "Este enlace abre una sesión de {length} con la esfera {face} y un aviso al final. Pulsa iniciar y tu pantalla se mantendrá despierta hasta las {time}.",
-      "leadQuiet": "Este enlace abre una sesión de {length} con la esfera {face}, sin aviso al final. Pulsa iniciar y tu pantalla se mantendrá despierta hasta las {time}.",
       "leadOpen": "Este enlace abre una sesión sin fin con la esfera {face}. Pulsa iniciar y tu pantalla se mantendrá despierta hasta que la detengas.",
-      "minutes": "{n} minutos",
-      "hour": "{n} hora",
-      "hours": "{n} horas",
       "noEnd": "Sin fin",
       "startMin": "Iniciar {n} minutos",
       "startHour": "Iniciar 1 hora",
@@ -2522,18 +2672,11 @@
       "startOpen": "Iniciar la sesión",
       "change": "Cambiarla antes",
       "contains": "Qué contiene este enlace",
-      "containsSub": "Los enlaces compartidos nunca llevan nada personal.",
-      "col": {
-        "setting": "Ajuste",
-        "value": "Valor"
-      },
       "row": {
         "length": "Duración",
         "face": "Esfera",
-        "chime": "Aviso",
-        "private": "Etiqueta, nombre, dispositivo"
+        "chime": "Aviso"
       },
-      "never": "Nunca incluido",
       "chimeOn": "Activado · dos notas",
       "chimeOff": "Apagado",
       "install": "Nada que instalar",
@@ -2543,20 +2686,11 @@
       "eyebrow": "Centro de ayuda",
       "h1": "¿En qué podemos ayudarte?",
       "searchLabel": "Buscar en la ayuda",
-      "placeholder": "Buscar en la ayuda: prueba «batería» o «iPad»",
-      "chips": "Preguntas frecuentes",
-      "count": "{n} temas · actualizado el {date}",
-      "countPlain": "{n} temas",
       "one": "1 tema coincide con «{q}»",
       "many": "{n} temas coinciden con «{q}»",
-      "none": "Nada coincide con «{q}». Prueba «batería», «iPad» o «facturación».",
-      "popular": "Temas populares",
-      "stuck": "¿Sigues atascado?",
-      "allTopics": "Todos los temas"
+      "stuck": "¿Sigues atascado?"
     },
     "changelog": {
-      "crumb": "Novedades",
-      "eyebrow": "NOVEDADES",
       "h1": "Qué hay de nuevo"
     },
     "pro": {
@@ -2565,23 +2699,17 @@
     "consent": {
       "title": "¿Contamos esta visita?",
       "body": "Sin cookies y anónimo. AwakeTab funciona igual en ambos casos.",
-      "short": "Sin cookies, anónimo",
       "decline": "No, gracias",
       "allow": "Permitir"
     },
     "foot": {
-      "kicker": "GRATIS · SIN CUENTA · CÓDIGO ABIERTO",
-      "headline": "Cuéntanos qué lo haría <accent>tuyo.</accent>",
-      "ctaLine": "Dos toques dentro de la herramienta: Configuración → Enviar comentarios. Leemos cada mensaje.",
       "feedback": "Enviar comentarios",
       "help": "Centro de ayuda",
-      "tagline": "Mantiene una pantalla despierta desde el navegador y luego la deja dormir. Gratis, para siempre.",
       "status": {
         "native": "Este navegador puede mantener tu pantalla despierta",
         "fallback": "Aquí no hay wake lock, así que AwakeTab usa un vídeo"
       },
       "social": {
-        "github": "AwakeTab en GitHub",
         "rss": "Novedades por RSS"
       },
       "groups": {
@@ -2618,7 +2746,6 @@
         "privacy": "Privacidad",
         "terms": "Términos"
       },
-      "new": "NUEVO",
       "newTab": "se abre en una pestaña nueva",
       "copyright": "© {year} AwakeTab",
       "made": "Hecho con <heart>amor</heart> por <name></name>",
@@ -2633,18 +2760,7 @@
       "language": "Idioma"
     },
     "story": {
-      "cue": "Desplázate: lo que lo hace distinto",
-      "faces": {
-        "eyebrow": "75 ESFERAS · TODAS GRATIS",
-        "h": "Un reloj para cada sala",
-        "accent": "en la que trabajas.",
-        "lead": "Elige una como eliges un fondo de pantalla. Solo se mueven mientras la pantalla está despierta y se quedan quietas con movimiento reducido."
-      },
       "vibes": {
-        "eyebrow": "AMBIENTES · NUEVO",
-        "h": "Crea el ambiente.",
-        "accent": "Seis fondos vivos.",
-        "lead": "Aurora, un cielo nocturno con estrellas fugaces, lluvia en el cristal, un atardecer lento, una lámpara de lava que se derrite o calma total. Se pausan con el ahorro de batería y el reloj siempre se lee bien.",
         "items": {
           "aurora": {
             "name": "Aurora",
@@ -2672,90 +2788,10 @@
           }
         }
       },
-      "bento": {
-        "eyebrow": "HECHO PARA UN VISTAZO",
-        "h": "Tócalo tres segundos.",
-        "accent": "Confía en él una hora.",
-        "read": {
-          "h": "Se lee desde el otro lado de la sala",
-          "d": "Dígitos enormes, mucho contraste y un solo color para el tiempo restante. Nada de forzar la vista al portátil desde los fogones."
-        },
-        "tap": {
-          "h": "Un toque. Eso es todo.",
-          "d": "Sin instalar nada, sin cuenta y sin configurar nada antes.",
-          "cta": "Mantener despierta · 1 h"
-        },
-        "honest": {
-          "h": "Nunca finge",
-          "d": "Si el navegador dice que no, lo ves con palabras, y también la solución.",
-          "awake": "Despierta · hasta las 12:26",
-          "paused": "En pausa · quedan 57 min",
-          "blocked": "No despierta · ahorro de batería"
-        },
-        "free": {
-          "h": "Gratis. Todo.",
-          "d": "Cada esfera, tema, preajuste y sonido. Pro solo sincroniza muchas pantallas.",
-          "zero": "$0",
-          "dFree": "Cada esfera, tema, preajuste y sonido. No hay nada que comprar."
-        },
-        "devices": {
-          "h": "Móvil, tableta, portátil, pared",
-          "d": "El mismo reloj tranquilo en cada pantalla que pongas de pie."
-        },
-        "palette": {
-          "h": "⌘K para todo",
-          "d": "Amplía, cambia de esfera o abre un preajuste sin tocar el ratón.",
-          "q": "amp",
-          "r1": "Ampliar 15 minutos",
-          "r2": "Ampliar 1 hora"
-        }
-      },
-      "how": {
-        "1": {
-          "t": "Elige una duración",
-          "d": "15 minutos, una hora o sin fin. Al llegar ya tienes una hora lista."
-        },
-        "2": {
-          "t": "Toca Mantener despierta",
-          "d": "El Screen Wake Lock de tu navegador mantiene la pantalla encendida. El indicador se pone verde."
-        },
-        "3": {
-          "t": "Sigue con lo tuyo",
-          "d": "Un aviso suave cuando se acaba el tiempo y la pantalla vuelve a dormirse con normalidad."
-        },
-        "eyebrow": "CÓMO FUNCIONA",
-        "h": "Tres pasos.",
-        "accent": "Dos son opcionales."
-      },
-      "uses": {
-        "eyebrow": "HECHO PARA",
-        "h": "Los momentos en que una pantalla apagada",
-        "accent": "estorba.",
-        "cooking": {
-          "t": "Cocinar",
-          "d": "Las recetas siguen encendidas mientras tienes las manos ocupadas.",
-          "l": "Para cocinar"
-        },
-        "presenting": {
-          "t": "Presentar",
-          "d": "Nada de atenuarse a mitad de tu mejor diapositiva.",
-          "l": "Para presentar"
-        },
-        "dashboards": {
-          "t": "Paneles",
-          "d": "Pantallas de pared y paneles de estado que siguen encendidos.",
-          "l": "Para paneles"
-        },
-        "nightdesk": {
-          "t": "Escritorio de noche",
-          "d": "Leer, estudiar: un reloj tranquilo cuando oscurece.",
-          "l": "Para el escritorio de noche"
-        }
-      },
       "faq": {
         "1": {
           "q": "¿Funciona en iPhone y iPad?",
-          "a": "Sí, en Safari con iOS y iPadOS 16.4 o posterior. Las versiones anteriores usan un video silencioso de respaldo, y el indicador te dice cuál está funcionando."
+          "a": "Sí, en Safari con iOS y iPadOS 16.4 o posterior. Las versiones anteriores usan un video silencioso, y el estado te dice cuál está funcionando."
         },
         "2": {
           "q": "¿Necesito una cuenta?",
@@ -2763,7 +2799,7 @@
         },
         "3": {
           "q": "¿Impedirá que se bloquee el portátil del trabajo?",
-          "a": "Mantiene la pantalla despierta mientras la pestaña está abierta. Las políticas de bloqueo de tu empresa siguen aplicándose, y así debe ser."
+          "a": "Mantiene la pantalla despierta mientras la pestaña está visible. Las políticas de bloqueo de tu empresa siguen aplicándose, y así debe ser."
         },
         "4": {
           "q": "¿De verdad es gratis?",
@@ -2774,17 +2810,73 @@
           "q": "¿Qué pasa cuando se acaba el tiempo?",
           "a": "Un aviso suave y luego la pantalla se duerme como lo haría normalmente."
         },
-        "eyebrow": "PREGUNTAS",
-        "h": "Respuestas claras.",
-        "before": "¿Algo más? Toca ",
-        "link": "Configuración → Enviar comentarios",
-        "after": " dentro de la herramienta. Leemos cada mensaje."
+        "h": "Respuestas claras."
       },
       "cta": {
-        "h": "Tu pantalla, despierta",
-        "accent": "con un toque.",
-        "lead": "Funciona en Chrome, Edge, Firefox y Safari. No hay nada que instalar.",
-        "button": "Mantener esta pantalla despierta"
+        "lead": "Funciona en Chrome, Edge, Firefox y Safari. No hay nada que instalar."
+      }
+    },
+    "daylight": {
+      "frame": {
+        "menu": "Menú",
+        "close": "Cerrar"
+      },
+      "count": {
+        "thanks": "Gracias. Las visitas se cuentan.",
+        "kept": "De acuerdo. Las visitas no se cuentan.",
+        "where": "Puedes cambiarlo en Configuración.",
+        "short": "Sin cookies y anónimo.",
+        "undo": "Deshacer"
+      },
+      "day": {
+        "report": {
+          "h": "Un informe por leer, en un portátil donde no puedes instalar nada.",
+          "p": "Tres pasos. Dos son opcionales.",
+          "1": {
+            "t": "Elige una duración",
+            "d": "15 minutos, 2 horas, sin fin, o escribe 11:30. Al llegar ya tienes una hora lista."
+          },
+          "2": {
+            "t": "Toca Mantener despierta",
+            "d": "Se le pide a tu navegador que mantenga la pantalla encendida. No se instala nada."
+          },
+          "3": {
+            "t": "Sigue con lo tuyo",
+            "d": "Un aviso suave cuando se acaba el tiempo y la pantalla vuelve a dormirse con normalidad."
+          }
+        },
+        "lecture": {
+          "h": "Una clase que termina a las 11:30.",
+          "p": "El estado muestra solo lo que el navegador ha confirmado de verdad. Si la pantalla aún puede apagarse, lo dice y ofrece la solución. Nueve estados, cada uno con sus palabras y su forma.",
+          "running": "El navegador lo ha confirmado.",
+          "fallback": "Aquí no hay wake lock, así que lo hace un video silencioso.",
+          "starting": "Suele tardar menos de un segundo.",
+          "idle": "Todavía no se ha pedido nada.",
+          "paused": "Has pulsado Pausa.",
+          "needsyou": "El navegador la soltó. Un toque la recupera.",
+          "blocked": "Se ha rechazado. Ves por qué y cómo arreglarlo.",
+          "unsupported": "Usa el video silencioso en su lugar.",
+          "ended": "La sesión ha terminado."
+        },
+        "wall": {
+          "h": "Un panel en la pared y un reloj que va con la sala.",
+          "p": "75 esferas, todas gratis. Solo se mueven mientras la pantalla está despierta.",
+          "all": "Ver las 75 esferas"
+        },
+        "bread": {
+          "h": "Pan que amasar, una receta que seguir.",
+          "p": "Números que puedes leer desde la cocina, y nada que tocar hasta que termines.",
+          "mood": "Crea el ambiente.",
+          "moods": "Seis fondos vivos para poner detrás de cualquier reloj. También pueden quedarse quietos."
+        },
+        "answers": {
+          "more": "¿Algo más? En el temporizador, abre <link>Configuración y luego Enviar comentarios</link>."
+        },
+        "job": {
+          "h": "Un trabajo que dura hasta la mañana.",
+          "p": "Sin fin mantiene la pantalla encendida hasta que la pares. Deja la pestaña visible, la tapa abierta y el cargador conectado."
+        },
+        "h": "Tócalo tres segundos. Míralo una hora."
       }
     }
   },
@@ -2827,16 +2919,10 @@
       "again": "Empezar de nuevo",
       "retry": "Reintentar",
       "back": "Volver a la pestaña",
-      "paused": "la pantalla puede apagarse",
-      "needs": "la pantalla puede apagarse · toca Reintentar",
       "stopAsk": "¿Dejar de mantener la pantalla encendida?",
       "stopYes": "Parar",
       "stopNo": "Seguir",
       "soundName": "Sonido de concentración",
-      "soundLabel": "Sonido de concentración: {name}",
-      "soundOn": "Sonando",
-      "soundOff": "Apagado",
-      "soundPlay": "Reproducir sonido de enfoque",
       "soundPause": "Pausar sonido de enfoque",
       "soundPrev": "Escena anterior",
       "soundNext": "Escena siguiente",
@@ -2854,14 +2940,6 @@
     "widgets": {
       "small": "Despierta · {time}",
       "smallNoEnd": "Despierta · sin fin",
-      "presets": "Preajustes",
-      "presetsLabel": "Iniciar un preajuste",
-      "presenting": "Presentación",
-      "cooking": "Cocina",
-      "reading": "Lectura",
-      "hour": "1 h",
-      "min45": "45 min",
-      "min30": "30 min",
       "session": "Manteniendo la pantalla despierta",
       "awakeUntil": "Despierta hasta las {time}",
       "awakeNoEnd": "Despierta · sin fin",
@@ -2870,52 +2948,20 @@
       "stop": "Parar",
       "start": "Iniciar",
       "left": "quedan {dur}",
-      "ends": "Termina a las {time} · toca para ampliar",
-      "quick": "Mantener despierta · 1 h",
-      "quickLabel": "Mantener esta pantalla despierta 1 hora",
-      "name": "Esta pantalla"
+      "quick": "Mantener despierta · 1 h"
     },
     "kiosk": {
-      "section": "Modo quiosco en una pantalla compartida",
-      "region": "Pantalla de quiosco",
       "kicker": "RECEPCIÓN",
       "headline": "Toma asiento, por favor.",
       "line": "Te llamaremos por tu nombre.",
-      "hold": "Mantén 3 s para salir",
-      "holding": "Sigue manteniendo…",
-      "holdLabel": "Mantén pulsado 3 segundos para salir del modo quiosco",
-      "unlocked": "Quiosco desbloqueado",
-      "unlockedBody": "Cambia la esfera, el horario o el mensaje, o sal del modo quiosco. Se vuelve a bloquear tras 30 segundos sin tocar.",
-      "back": "Volver al quiosco",
-      "leave": "Salir del modo quiosco",
-      "face": "ESFERA",
-      "screen": "PANTALLA",
-      "midnight": "Medianoche",
-      "oled": "Negro OLED",
-      "schedule": "Horario",
-      "scheduleBody": "{days} {from} – {to}. Fuera de ese horario la pantalla puede apagarse.",
-      "weekdays": "Días laborables",
-      "everyday": "Todos los días",
-      "alwaysBody": "Todos los días, todo el día. La pantalla sigue despierta hasta que salgas del modo quiosco.",
       "burn": "Cuidado contra el quemado",
-      "burnBody": "Todo el diseño se desplaza unos píxeles cada 3 minutos, OLED usa negro puro y la pantalla se atenúa al 40 % después de las 10 PM. Prueba “Desplazar ahora”.",
       "shift": "Desplazar ahora",
-      "start": "Iniciar el modo quiosco",
       "asleep": "Fuera del horario: la pantalla puede apagarse hasta las {time}.",
-      "licensed": "Licencia de quiosco activa",
       "invalid": "No se pudo verificar este enlace de quiosco. Vuelve a abrir el enlace que te dieron."
     },
     "embedPage": {
-      "eyebrow": "Widget para sitios web",
       "h1": "Mantén despiertas las pantallas de tus lectores",
-      "lead": "Añade un botón de Modo cocina que mantiene despiertas las pantallas de tus lectores: una etiqueta script, un estado honesto y ninguna petición a terceros. Gratis, con un enlace de crédito.",
       "builder": "Crea tu widget",
-      "builderSub": "Elige su aspecto. La demo y el código cambian al momento.",
-      "demo": "Demo en vivo",
-      "demoNote": "Este es el widget real, con la línea de crédito que el cargador añade debajo.",
-      "snippet": "Instalación: una línea",
-      "snippetNote": "Pégala donde deba aparecer el widget. El cargador añade el enlace de crédito.",
-      "copy": "Copiar",
       "copied": "Copiado",
       "mode": {
         "_": "Modo",
@@ -2950,29 +2996,259 @@
         "_": "Idioma",
         "page": "Igual que la página"
       },
-      "allow": "Por qué importa el atributo allow",
-      "allowBody": "Los navegadores solo dejan que una página incrustada mantenga la pantalla despierta si el sitio lo permite con allow=\"screen-wake-lock\". El cargador siempre lo añade. Si tu plataforma elimina las etiquetas script, pega este iframe y conserva el atributo allow.",
-      "api": "API de JavaScript",
-      "apiBody": "El cargador expone window.AwakeTabEmbed con on(\"state\", callback), start('{ preset, ms, until }'), stop() y setTheme(theme). Llama a start() desde un clic: el respaldo de video necesita un toque.",
       "licence": "La línea de crédito",
       "licenceBody": "El widget es gratis. El cargador añade debajo un pequeño enlace de crédito, y mantener la pantalla despierta funciona igual en todos los sitios."
     },
     "embed": {
       "stop": "Parar",
-      "retry": "Reintentar",
-      "fixLabel": "Cómo arreglarlo (abre AwakeTab)",
       "timers": {
         "remove": "Quitar {name}",
-        "done": "{name} terminó",
-        "default": "Temporizador de {minutes} minutos",
         "quick": "{minutes} min",
-        "left": "quedan {time}",
         "finished": "Listo"
       }
     },
     "unit": {
       "min": "min",
       "h": "h"
+    },
+    "daylight": {
+      "mini": {
+        "added": "15 minutos más · ahora hasta las {time}",
+        "addedPaused": "15 minutos más · quedan {dur}",
+        "undo": "Deshacer",
+        "sound": "Sonido",
+        "fix": "Ver la solución",
+        "againFor": "Empezar de nuevo · {dur}",
+        "open": "Abrir",
+        "stopUntil": "Seguiría encendida hasta las {time}.",
+        "why": {
+          "tap": "El navegador dejó de mantenerla, así que la pantalla puede apagarse. El reloj siguió en marcha.",
+          "battery": "Parece que el ahorro de batería está activado, así que la pantalla aún puede apagarse.",
+          "unknown": "El navegador dijo que no, así que la pantalla aún puede apagarse.",
+          "insecure": "Esta página no es segura, así que la pantalla aún puede apagarse.",
+          "policy": "Esta página no lo permite, así que la pantalla aún puede apagarse."
+        }
+      },
+      "widgets": {
+        "region": "Widget de AwakeTab",
+        "noEnd": "Sin fin",
+        "canSleep": "la pantalla puede apagarse",
+        "hour": "1 hora",
+        "would": "Si empiezas ahora, termina en una hora aproximadamente.",
+        "quick": "Mantener encendida 1 hora",
+        "other": "Otras duraciones"
+      }
+    },
+    "wall": {
+      "region": "Modo pared",
+      "preview": "Vista previa de la pared",
+      "leave": "Mantén pulsado 3 segundos para salir",
+      "leaveLabel": "Mantén pulsado 3 segundos para salir del modo pared",
+      "holding": "Sigue pulsando · {seconds, plural, one {# segundo} other {# segundos}}",
+      "unlocked": "El modo pared está desbloqueado",
+      "unlockedBody": "Se bloquea otra vez tras 30 segundos sin tocar.",
+      "back": "Volver a la pared",
+      "setup": "Cambiar la configuración",
+      "exit": "Salir del modo pared",
+      "resume": "Reanudar",
+      "useVideo": "Usar video",
+      "seeFix": "Ver la solución",
+      "tryAgain": "Reintentar",
+      "why": {
+        "needsyou": "El navegador soltó la pantalla, así que puede apagarse. El reloj siguió en marcha.",
+        "paused": "El reloj está en pausa, así que la pantalla puede apagarse.",
+        "battery": "Parece que el ahorro de batería está activado, así que la pantalla puede apagarse.",
+        "unknown": "El navegador se negó, así que la pantalla puede apagarse.",
+        "insecure": "Esta página no es segura, así que la pantalla puede apagarse.",
+        "policy": "Esta página no puede mantener la pantalla, así que puede apagarse.",
+        "unsupported": "Un video sin sonido puede mantener la pantalla encendida."
+      },
+      "fixTitle": "Cómo arreglarlo",
+      "fix": {
+        "battery": "Enchufa este dispositivo o desactiva el ahorro de batería. Luego inténtalo de nuevo.",
+        "unknown": "Deja esta página a la vista y comprueba que el ahorro de batería esté desactivado. Luego inténtalo de nuevo.",
+        "insecure": "Abre esta página con una dirección que empiece por https.",
+        "policy": "Abre la pared en su propia ventana del navegador, no dentro de otra página."
+      },
+      "checked": "Última comprobación: {time}."
+    }
+  },
+  "proflow": {
+    "daylight": {
+      "house": {
+        "say": {
+          "all": "Una casa con cinco pantallas: un móvil en el dormitorio, un portátil en el estudio, una tableta en la cocina, un televisor en el salón y una tableta en el pasillo. La misma luz atraviesa todas, y cada reloj marca 38:12.",
+          "first": "Una casa con cinco pantallas. La luz atraviesa la primera, el portátil del estudio. Las otras cuatro siguen a oscuras.",
+          "none": "Una casa con cinco pantallas, todas a oscuras todavía."
+        },
+        "bed": "Dormitorio",
+        "study": "Estudio",
+        "kitchen": "Cocina",
+        "living": "Salón",
+        "hall": "Pasillo"
+      },
+      "plan": {
+        "on": "Pro está activo",
+        "lifetime": "Pago único. No hay nada que renovar.",
+        "now": {
+          "yearly": "Anual, {price}.",
+          "monthly": "Mensual, {price}."
+        },
+        "until": "Este periodo dura hasta el {date}.",
+        "card": "Método de pago",
+        "byPolar": "Lo guarda Polar",
+        "update": "Cambiar",
+        "screens": "Tus pantallas",
+        "used": "{n} de {max} en uso",
+        "upTo": "Hasta {max}",
+        "see": "Ver pantallas",
+        "receipts": "Recibos",
+        "receiptsD": "Polar guarda todos los recibos",
+        "seeReceipts": "Ver recibos",
+        "cancel": "Cancelar Pro",
+        "stays": "Pro sigue activo hasta el {date}"
+      },
+      "screens": {
+        "h1": "Tus pantallas",
+        "lead": "Todas las pantallas que comparten tu Pro. Quita una que ya no uses para dejar sitio a otra.",
+        "billing": "Facturación en Polar",
+        "here": "Esta pantalla",
+        "hereOn": "Pro está activo aquí",
+        "seen": "Vista por última vez: {date}",
+        "count": "{n} de {max} con Pro",
+        "loading": "Cargando tus pantallas",
+        "start": "Iniciar",
+        "stop": "Parar",
+        "resume": "Reanudar",
+        "remove": {
+          "ask": "¿Quitar {name}?",
+          "here": "Pro se desactiva aquí. El temporizador sigue en marcha y tus preajustes se quedan en esta pantalla.",
+          "other": "Pro se desactiva allí la próxima vez que esa pantalla se conecte. Su temporizador sigue en marcha y sus preajustes se quedan en ella.",
+          "go": "Quitar pantalla",
+          "keep": "Conservarla",
+          "failed": "No ha funcionado, así que la pantalla sigue en la lista. Comprueba tu conexión e inténtalo de nuevo.",
+          "name": "Quitar {name}",
+          "word": "Quitar"
+        },
+        "add": {
+          "alone": "De momento, solo esta pantalla",
+          "h": "Añadir una pantalla",
+          "d": "Abre awaketab.com/pro/activate en la otra pantalla y escribe la clave de tu recibo de Polar. Después aparecerá en esta lista.",
+          "copy": "Copiar la dirección",
+          "copied": "Copiada",
+          "go": "Añadir una pantalla"
+        },
+        "offline": {
+          "h": "Tus pantallas no se han cargado",
+          "d": "No ha cambiado nada. Conéctate e inténtalo de nuevo.",
+          "again": "Intentar de nuevo"
+        },
+        "full": {
+          "h": "Las {max} pantallas están en uso",
+          "d": "Quita una de la lista para dejar sitio a otra."
+        }
+      },
+      "none": {
+        "h": "Pro no está activo aquí",
+        "d": "AwakeTab funciona por completo en esta pantalla sin él. Con Pro, las pantallas que añadas aparecen en esta lista.",
+        "key": "Escribir una clave",
+        "about": "Acerca de Pro"
+      },
+      "newTab": ", se abre en una pestaña nueva",
+      "lapse": {
+        "grace": {
+          "h": "Pro sigue activo hasta el {date}",
+          "d": "La última renovación no se completó. Si no haces nada, Pro termina ese día. Tus pantallas conservan todas las funciones gratis."
+        },
+        "lapsed": {
+          "h": "Pro terminó el {date}",
+          "d": "La última renovación no se completó. Tus pantallas conservan todas las funciones gratis."
+        },
+        "fix": "Cambiar la tarjeta en Polar"
+      },
+      "reminder": {
+        "label": "Acerca de Pro",
+        "ask": "¿Usas también otras pantallas?",
+        "say": "Pro mantiene una misma configuración en hasta {max}. Esta pantalla sigue siendo gratis.",
+        "see": "Ver qué añade",
+        "never": "No volver a mostrar",
+        "gone": "No volverás a ver ese aviso. Pro está en Configuración.",
+        "undo": "Deshacer"
+      },
+      "about": {
+        "lead": "Pro es para quien mantiene despiertas varias pantallas. En esta, todo sigue siendo gratis.",
+        "setup": {
+          "h": "La misma configuración en todas partes",
+          "d": "La esfera, el fondo, el sonido y los preajustes coinciden en todas tus pantallas."
+        },
+        "start": {
+          "h": "Inicia o detén desde donde estés",
+          "d": "Enciende la tableta de la cocina desde el estudio."
+        },
+        "history": {
+          "h": "Un solo historial",
+          "d": "Las horas de todas tus pantallas juntas, y en un solo archivo si quieres."
+        },
+        "help": {
+          "h": "Ayuda prioritaria de una persona",
+          "d": "Tu mensaje desde «Enviar comentarios» se responde primero."
+        },
+        "price": "{price} al año.",
+        "terms": "Los primeros {days} días son gratis. Ves la fecha y el importe antes de aceptar nada.",
+        "more": "Leer todo sobre Pro",
+        "try": "Probar gratis {days} días",
+        "later": "Ahora no"
+      },
+      "welcome": {
+        "h": "Pro está activo. Gracias.",
+        "d": "Esta pantalla ya tiene Pro. Puedes añadir la siguiente en «Tus pantallas».",
+        "back": "Volver a mi reloj",
+        "screens": "Ver mis pantallas"
+      },
+      "cancel": {
+        "h": "Pro sigue activo hasta el {date}",
+        "d": "El último paso está en la página de Polar, porque Polar cobra los pagos. Después no se te vuelve a cobrar.",
+        "stops": "Qué termina ese día",
+        "stop": {
+          "sync": "La sincronización entre tus pantallas",
+          "start": "Iniciar y detener otras pantallas",
+          "history": "El historial de todas las pantallas en un solo lugar"
+        },
+        "stays": "Qué se queda",
+        "stay": {
+          "look": "Todas las duraciones, esferas, fondos y sonidos",
+          "data": "Los preajustes y el historial de cada pantalla"
+        },
+        "keep": "Conservar Pro",
+        "go": "Cancelar en Polar"
+      }
+    }
+  },
+  "account": {
+    "daylight": {
+      "card": {
+        "title": "Cuenta",
+        "none": "No la necesitas para usar AwakeTab. Una cuenta solo une varias pantallas con Pro.",
+        "signIn": "Iniciar sesión",
+        "again": "Iniciar sesión de nuevo",
+        "about": "Acerca de Pro",
+        "in": "Has iniciado sesión con {via}.",
+        "via": {
+          "google": "Google",
+          "github": "GitHub",
+          "passkey": "una llave de acceso"
+        },
+        "proOn": "Pro está activo, {n} de {max} pantallas en uso.",
+        "pro": "Pro está activo.",
+        "free": "Todo en esta pantalla es gratis.",
+        "screens": "Tus pantallas",
+        "plan": "Gestionar plan",
+        "out": "Cerrar sesión",
+        "expired": {
+          "h": "Inicia sesión de nuevo",
+          "d": "Ha pasado un tiempo y se cerró la sesión en esta pantalla. El temporizador y tus preajustes de aquí no cambian."
+        }
+      }
     }
   }
 }

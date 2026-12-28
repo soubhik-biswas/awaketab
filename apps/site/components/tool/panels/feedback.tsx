@@ -1,118 +1,187 @@
 'use client';
 
-import { useState } from 'react';
-import { RadioGroup, ToggleGroup } from 'radix-ui';
-import { cn } from '@/lib/utils';
-import { sendFeedback, TOPICS, type TTopic } from '@/lib/tool/feedback';
+import { useEffect, useId, useRef, useState } from 'react';
+import { RotateCw, Send, WifiOff } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { localePath } from '@/i18n/locales';
+import { ROUTES } from '@/lib/routes';
+import { RATINGS, sendFeedback, TOPICS, type TTopic } from '@/lib/tool/feedback';
 import { toolUi, type TRating } from '@/lib/tool/ui';
 import { useGlance } from '../context';
-import { Note, SecLabel } from '../kit';
-import { showNote } from '../overlays';
-import { RATES } from '../stage';
-import { PanelBody, PanelFoot } from './shell';
+import { GoRow, LIST, PanelHeading, usePanelText } from './rows';
+import { PanelFoot } from './shell';
 
-// Three big choices, an optional note and topic chips. Sent anonymously; no address is asked for or kept.
+const MAX = 1000;
+const FOOT_BTN = 'h-auto min-h-14 w-full px-3 py-2 leading-[1.15] whitespace-normal';
+
+type TStep = 'rest' | 'sending' | 'failed' | 'thanks';
+
+function Thanks() {
+  const g = useGlance();
+  const p = usePanelText();
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true });
+  }, []);
+  return (
+    <>
+      <h3 ref={heading} tabIndex={-1} className="m-0 type-heading outline-none">
+        {p('feedback.thanks')}
+      </h3>
+      <p className="m-0">{p('feedback.thanksD')}</p>
+      <PanelHeading>{p('feedback.while')}</PanelHeading>
+      <div className={LIST}>
+        <GoRow
+          title={p('settings.help')}
+          desc={p('settings.helpD')}
+          go={() => {
+            g.a.open('help');
+          }}
+        />
+        <GoRow
+          title={p('feedback.changes')}
+          desc={p('feedback.changesD')}
+          href={localePath(g.lang, ROUTES.changelog)}
+        />
+      </div>
+      <PanelFoot>
+        <Button
+          variant="secondary"
+          size="md"
+          className={FOOT_BTN}
+          onClick={() => {
+            g.a.close();
+          }}
+        >
+          {p('feedback.back')}
+        </Button>
+      </PanelFoot>
+    </>
+  );
+}
+
 export function FeedbackPanel() {
   const g = useGlance();
   const { t } = g;
-  const [rating, setRating] = useState<TRating>(g.ui.rating ?? 'good');
+  const p = usePanelText();
+  const id = useId();
+  const [rating, setRating] = useState<TRating | null>(g.ui.rating);
   const [topics, setTopics] = useState<TTopic[]>([]);
   const [text, setText] = useState('');
-  const [state, setState] = useState<'ready' | 'sending' | 'failed'>('ready');
+  const [step, setStep] = useState<TStep>('rest');
+  const sending = step === 'sending';
+
   const send = async () => {
-    setState('sending');
+    if (!rating || sending) return;
+    setStep('sending');
     const ok = await sendFeedback({ rating, topics, text, device: g.device, sessions: g.journey.sessions });
-    if (!ok) {
-      setState('failed');
-      return;
-    }
-    toolUi.set({ first: false, rating: null });
-    g.a.close();
-    showNote(t('feedback.thanks'));
+    if (ok) toolUi.set({ first: false, rating: null });
+    setStep(ok ? 'thanks' : 'failed');
   };
+
+  if (step === 'thanks') return <Thanks />;
   return (
     <>
-      <PanelBody>
-        <SecLabel>{t('feedback.how')}</SecLabel>
-        <RadioGroup.Root
-          value={rating}
-          onValueChange={(v) => setRating(v as TRating)}
-          aria-label={t('feedback.how')}
-          className="grid grid-cols-3 gap-2.5"
+      {step === 'failed' ? (
+        <div
+          role="alert"
+          className="mt-2 mb-6 flex gap-3 rounded-control border-[1.5px] border-blocked p-4 leading-[1.4]"
         >
-          {RATES.map(([k, e]) => {
-            const on = rating === k;
-            return (
-              <RadioGroup.Item
-                key={k}
-                value={k}
-                className={cn(
-                  'tg-btn flex h-24 flex-col items-center justify-center gap-2 rounded-[18px] text-[14px] text-(--tg-text)',
-                  on
-                    ? 'border-2 border-(--tg-volt) bg-(--tg-volt-soft) font-bold'
-                    : 'border border-(--tg-border) bg-(--tg-s1) font-semibold',
-                )}
-              >
-                <span aria-hidden="true" className="text-[26px] leading-none">
-                  {e}
-                </span>
-                <span>{t(`rate.${k}`)}</span>
-              </RadioGroup.Item>
-            );
-          })}
-        </RadioGroup.Root>
-        <label htmlFor="tg-feedback" className="mt-2.5 font-mono text-[12px] tracking-[.14em] text-(--tg-t2) uppercase">
-          {t('feedback.note')}
-        </label>
-        <textarea
-          id="tg-feedback"
-          value={text}
-          onChange={(e) => setText(e.target.value.slice(0, 1000))}
-          rows={4}
-          placeholder={t('feedback.placeholder')}
-          className="min-h-28 resize-none rounded-[16px] border-[1.5px] border-(--tg-violet) bg-(--tg-field) px-4 py-3.5 text-[15px] leading-[1.5] text-(--tg-text) shadow-[0_0_0_4px_var(--tg-violet-soft2)] outline-none placeholder:text-(--tg-t3)"
-        />
-        <ToggleGroup.Root
+          <WifiOff className="size-6 flex-none text-blocked" strokeWidth={1.75} aria-hidden="true" />
+          <p className="m-0 leading-[1.4]">
+            <strong className="font-bold">{p('feedback.failed')}</strong> {p('feedback.failedD')}
+          </p>
+        </div>
+      ) : null}
+      <fieldset disabled={sending} className="m-0 min-w-0 border-0 p-0">
+        <p id={`${id}-how`} className="m-0 type-subhead">
+          {p('feedback.how')}
+        </p>
+        <ToggleGroup
+          type="single"
+          variant="chip"
+          value={rating ?? ''}
+          onValueChange={(value) => {
+            const hit = RATINGS.find((r) => r === value);
+            if (hit) setRating(hit);
+          }}
+          aria-labelledby={`${id}-how`}
+          className="mt-3 grid w-full grid-cols-3 gap-2"
+        >
+          {RATINGS.map((r) => (
+            <ToggleGroupItem
+              key={r}
+              value={r}
+              className="h-auto min-h-14 w-full min-w-0 rounded-control px-2 type-body leading-[1.1] font-semibold whitespace-normal"
+            >
+              {p(`feedback.rate.${r}`)}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+        <p id={`${id}-topics`} className="m-0 mt-7 type-subhead">
+          {p('feedback.about')}
+        </p>
+        <ToggleGroup
           type="multiple"
+          variant="chip"
           value={topics}
-          onValueChange={(v) => setTopics(v as TTopic[])}
-          aria-label={t('feedback.topics')}
-          className="flex flex-wrap gap-2"
+          onValueChange={(values) => {
+            setTopics(TOPICS.filter((topic) => values.includes(topic)));
+          }}
+          aria-labelledby={`${id}-topics`}
+          className="mt-3 flex w-full flex-wrap gap-2"
         >
-          {TOPICS.map((k) => {
-            const on = topics.includes(k);
-            return (
-              <ToggleGroup.Item
-                key={k}
-                value={k}
-                className={cn(
-                  'tg-btn inline-flex h-11 items-center rounded-full px-3.5 text-[14px] font-semibold',
-                  on
-                    ? 'border border-transparent bg-(--tg-text) text-(--tg-bg)'
-                    : 'border border-(--tg-border) bg-(--tg-s1) text-(--tg-text)',
-                )}
-              >
-                {t(`feedback.topic.${k}`)}
-              </ToggleGroup.Item>
-            );
-          })}
-        </ToggleGroup.Root>
-        {state === 'failed' ? (
-          <span role="alert" className="text-[13px] leading-[1.45] text-(--tg-red)">
-            {t('feedback.failed')}
-          </span>
-        ) : null}
-        <Note>{t('feedback.privacy')}</Note>
-      </PanelBody>
-      <PanelFoot
-        primary={{
-          label:
-            state === 'sending' ? t('feedback.sending') : state === 'failed' ? t('feedback.retry') : t('feedback.send'),
-          disabled: state === 'sending',
-          go: () => void send(),
-        }}
-        secondary={{ label: t('feedback.later'), go: () => g.a.close() }}
-      />
+          {TOPICS.map((topic) => (
+            <ToggleGroupItem key={topic} value={topic}>
+              {t(`feedback.topic.${topic}`)}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+        <label htmlFor={`${id}-note`} className="mt-7 mb-1.5 block type-small font-semibold">
+          {p('feedback.note')} <span className="font-normal text-ink-2">{p('feedback.optional')}</span>
+        </label>
+        <Textarea
+          id={`${id}-note`}
+          value={text}
+          maxLength={MAX}
+          onChange={(e) => {
+            setText(e.target.value);
+          }}
+          placeholder={p('feedback.example')}
+          aria-describedby={`${id}-privacy`}
+          className="min-h-28 w-full"
+        />
+      </fieldset>
+      <p id={`${id}-privacy`} className="m-0 mt-4 type-small text-ink-2">
+        {p('feedback.privacy')}
+      </p>
+      <PanelFoot>
+        <Button
+          variant="secondary"
+          size="md"
+          loading={sending}
+          disabled={!rating}
+          aria-describedby={rating ? undefined : `${id}-first`}
+          className={FOOT_BTN}
+          onClick={() => {
+            void send();
+          }}
+        >
+          {step === 'failed' ? (
+            <RotateCw className="size-5" strokeWidth={1.75} aria-hidden="true" />
+          ) : (
+            <Send className="size-5" strokeWidth={1.75} aria-hidden="true" />
+          )}
+          {sending ? t('feedback.sending') : step === 'failed' ? t('feedback.retry') : t('feedback.send')}
+        </Button>
+        {rating ? null : (
+          <p id={`${id}-first`} className="m-0 text-center type-small text-ink-2">
+            {p('feedback.first')}
+          </p>
+        )}
+      </PanelFoot>
     </>
   );
 }

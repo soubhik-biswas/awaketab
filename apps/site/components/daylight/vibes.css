@@ -1,0 +1,303 @@
+.vibe-aurora {
+  --vibe-shade: #c0c8da;
+  --vibe-a: #d9d0fa;
+  --vibe-b: #cbe6f8;
+  --vibe-c: #f8d3e8;
+}
+
+.vibe-night {
+  --vibe-shade: #bac4df;
+  --vibe-a: #eef2ff;
+  --vibe-b: #dfe6fd;
+  --vibe-c: #fbfcff;
+}
+
+.vibe-rain {
+  --vibe-shade: #bbc8d0;
+  --vibe-a: #edf4f6;
+  --vibe-b: #dce8ed;
+  --vibe-c: #b3c3cd;
+}
+
+.vibe-sunset {
+  --vibe-shade: #c9c4d2;
+  --vibe-a: #ffe9b8;
+  --vibe-b: #ffcfa6;
+  --vibe-c: #f3bfc4;
+}
+
+.vibe-lava {
+  --vibe-shade: #cdc4cc;
+  --vibe-a: #ffc4ae;
+  --vibe-b: #fbbbd6;
+  --vibe-c: #ffdd9c;
+}
+
+:is(.dark, .oled) .vibe-aurora {
+  --vibe-shade: #10142a;
+  --vibe-a: #46398a;
+  --vibe-b: #1d4e70;
+  --vibe-c: #6a2c5e;
+}
+
+:is(.dark, .oled) .vibe-night {
+  --vibe-shade: #0c1224;
+  --vibe-a: #2b3b6c;
+  --vibe-b: #21305c;
+  --vibe-c: #c9d4ff;
+}
+
+:is(.dark, .oled) .vibe-rain {
+  --vibe-shade: #0f161c;
+  --vibe-a: #2f4856;
+  --vibe-b: #263b47;
+  --vibe-c: #131d24;
+}
+
+:is(.dark, .oled) .vibe-sunset {
+  --vibe-shade: #17121c;
+  --vibe-a: #6b4318;
+  --vibe-b: #713524;
+  --vibe-c: #542844;
+}
+
+:is(.dark, .oled) .vibe-lava {
+  --vibe-shade: #190f17;
+  --vibe-a: #7c2d24;
+  --vibe-b: #6c2454;
+  --vibe-c: #664016;
+}
+
+.oled .vibe-aurora {
+  --vibe-a: #a594ff;
+  --vibe-b: #7cc4f2;
+  --vibe-c: #f0a0d4;
+}
+
+.oled .vibe-night {
+  --vibe-a: #8fa3e8;
+  --vibe-b: #c9d4ff;
+  --vibe-c: #8fa3e8;
+}
+
+.oled .vibe-rain {
+  --vibe-a: #8fb4c6;
+  --vibe-b: #4f6b79;
+  --vibe-c: #4f6b79;
+}
+
+.oled .vibe-sunset {
+  --vibe-a: #ffc566;
+  --vibe-b: #ff8a5c;
+  --vibe-c: #c76a94;
+}
+
+.oled .vibe-lava {
+  --vibe-a: #ff7a5c;
+  --vibe-b: #e05aa5;
+  --vibe-c: #ffb547;
+}
+
+.window-light[class*="vibe-"] {
+  background: var(--vibe-shade, transparent);
+}
+
+.window-light b {
+  display: none;
+}
+
+.window-light:is(.vibe-aurora, .vibe-night, .vibe-rain, .vibe-sunset, .vibe-lava) i {
+  --light-panes: repeating-linear-gradient(
+    90deg,
+    #000 0 var(--light-pane),
+    transparent var(--light-pane) calc(var(--light-pane) + var(--light-bar))
+  );
+  overflow: hidden;
+  background: none;
+}
+
+.window-light:is(.vibe-aurora, .vibe-night, .vibe-rain, .vibe-sunset, .vibe-lava) b {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.window-light.vibe-aurora b {
+  width: 200%;
+  background:
+    linear-gradient(
+        96deg,
+        transparent 8%,
+        var(--vibe-c) 22%,
+        transparent 38%,
+        transparent 52%,
+        var(--vibe-a) 66%,
+        transparent 84%
+      )
+      0 0 / 50% 100%,
+    linear-gradient(var(--vibe-a), var(--vibe-b) 48%, var(--vibe-c));
+}
+
+.window-light.vibe-night b {
+  background: linear-gradient(var(--vibe-a), var(--vibe-b));
+}
+
+.window-light.vibe-rain b {
+  background:
+    repeating-linear-gradient(97deg, transparent 0 38px, var(--vibe-c) 42px 44px, transparent 50px 117px),
+    repeating-linear-gradient(98deg, transparent 0 71px, var(--vibe-c) 74px, transparent 79px 183px),
+    linear-gradient(var(--vibe-a), var(--vibe-b));
+}
+
+.window-light.vibe-sunset {
+  --light-angle: -24deg;
+}
+
+.window-light.vibe-sunset b {
+  background: linear-gradient(var(--vibe-c), var(--vibe-b) 45%, var(--vibe-a));
+}
+
+.window-light.vibe-sunset b::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--vibe-c), var(--vibe-b));
+  opacity: calc(var(--p) * 0.7);
+  transition: opacity var(--time-light) var(--ease-light);
+}
+
+.window-light.vibe-lava {
+  --light-angle: -4deg;
+}
+
+.window-light.vibe-lava b {
+  height: 200%;
+  background:
+    radial-gradient(22% 26% at 12% 74%, var(--vibe-b) 55%, transparent 100%) 0 0 / 100% 50%,
+    radial-gradient(15% 30% at 34% 32%, var(--vibe-b) 50%, transparent 100%) 0 0 / 100% 50%,
+    radial-gradient(18% 22% at 52% 74%, var(--vibe-c) 50%, transparent 100%) 0 0 / 100% 50%,
+    radial-gradient(12% 16% at 8% 18%, var(--vibe-c) 50%, transparent 100%) 0 0 / 100% 50%,
+    var(--vibe-a);
+}
+
+.window-light:is(.vibe-night, .vibe-rain)::before,
+.window-light:is(.vibe-night, .vibe-rain)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.window-light.vibe-night::after {
+  background-image:
+    radial-gradient(circle at 18% 22%, var(--vibe-c) 1.5px, transparent 2.5px),
+    radial-gradient(circle at 71% 64%, var(--vibe-c) 1px, transparent 2px);
+  background-size:
+    calc(340px * var(--vibe-k, 1)) calc(300px * var(--vibe-k, 1)),
+    calc(270px * var(--vibe-k, 1)) calc(390px * var(--vibe-k, 1));
+}
+
+.window-light.vibe-night::before {
+  background: radial-gradient(circle at 31% 17%, var(--vibe-c) 2px, transparent 3px);
+}
+
+.window-light.vibe-rain::before {
+  top: calc(-300px * var(--vibe-k, 1));
+  background: radial-gradient(ellipse 3px 5px at 24% 30%, var(--vibe-shade) 70%, transparent) 0 0 /
+    calc(340px * var(--vibe-k, 1)) calc(300px * var(--vibe-k, 1));
+}
+
+.window-light.vibe-rain::after {
+  top: calc(-390px * var(--vibe-k, 1));
+  background: radial-gradient(ellipse 2px 4px at 68% 72%, var(--vibe-shade) 70%, transparent) 0 0 /
+    calc(270px * var(--vibe-k, 1)) calc(390px * var(--vibe-k, 1));
+}
+
+.window-light.vibe-moving.vibe-aurora b {
+  animation: vibe-drift calc(90s * var(--vibe-pace, 1)) linear infinite;
+}
+
+.window-light.vibe-moving.vibe-lava b {
+  animation: vibe-climb calc(60s * var(--vibe-pace, 1)) linear infinite;
+}
+
+.window-light.vibe-moving.vibe-night::before {
+  animation: vibe-star calc(12s * var(--vibe-pace, 1)) var(--ease-light) infinite;
+}
+
+.window-light.vibe-moving.vibe-rain::before {
+  animation: vibe-fall-near calc(14s * var(--vibe-pace, 1)) linear infinite;
+}
+
+.window-light.vibe-moving.vibe-rain::after {
+  animation: vibe-fall-far calc(14s * var(--vibe-pace, 1)) linear infinite;
+}
+
+.window-light.vibe-lively {
+  --vibe-pace: 0.5;
+}
+
+.window-light:is(.vibe-held, [data-away] *) :is(b, i),
+.window-light:is(.vibe-held, [data-away] *)::before,
+.window-light:is(.vibe-held, [data-away] *)::after {
+  animation-play-state: paused;
+}
+
+.oled .window-light:is(.vibe-aurora, .vibe-night, .vibe-rain, .vibe-sunset, .vibe-lava) {
+  background: var(--wall);
+}
+
+.oled .window-light:is(.vibe-aurora, .vibe-night, .vibe-rain, .vibe-sunset, .vibe-lava) i {
+  width: 3px;
+  background: linear-gradient(var(--vibe-a), var(--vibe-b) 50%, var(--vibe-c));
+}
+
+.oled .window-light.vibe-rain i {
+  mask: repeating-linear-gradient(#000 0 34px, transparent 34px 46px, #000 46px 52px, transparent 52px 70px);
+}
+
+.oled .window-light.vibe-lava i {
+  width: 6px;
+  border-radius: 3px;
+  mask: repeating-linear-gradient(#000 0 90px, transparent 90px 120px);
+}
+
+.oled .window-light[class*="vibe-"] b,
+.oled .window-light[class*="vibe-"]::before,
+.oled .window-light[class*="vibe-"]::after {
+  display: none;
+}
+
+@keyframes vibe-drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes vibe-climb {
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+@keyframes vibe-star {
+  0%,
+  60%,
+  100% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0;
+  }
+}
+
+@keyframes vibe-fall-near {
+  to {
+    transform: translateY(calc(300px * var(--vibe-k, 1)));
+  }
+}
+
+@keyframes vibe-fall-far {
+  to {
+    transform: translateY(calc(390px * var(--vibe-k, 1)));
+  }
+}

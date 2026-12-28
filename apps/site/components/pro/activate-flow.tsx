@@ -1,59 +1,61 @@
 'use client';
 
-import { Copy } from 'lucide-react';
+import { Copy, RotateCcw, WifiOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react';
-import { StatusAlert } from '@/components/product/status-alert';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Spinner } from '@/components/ui/spinner';
 import { deviceLabel } from '@/lib/pro/device';
+import { takeHandover } from '@/lib/pro/flow';
 import {
   activateLicense,
   deviceId,
-  keyTail,
   lookupCheckoutKey,
   normaliseLicenseKey,
+  renewsAt,
   type TActivateResult,
 } from '@/lib/pro/license';
-import { cn } from '@/lib/utils';
-import { FlowHeader, H1, LEAD, LINK, Outcome, PRIMARY, Processing, Rise } from './flow';
+import { isTrialPeriod, MAX_DEVICES, planDate, priceLabel } from '@/lib/pro/plans';
+import { BTNS, Facts, FlowFrame, FlowLead, FlowTitle, Say, TEXT_LINK, type IFact } from './flow';
+import { KeyForm } from './key-form';
+import { PayClosed, PayFailed } from './pay-views';
 
-type TState =
-  | 'idle'
-  | 'checking'
-  | 'error'
-  | 'success'
-  | 'ext-key'
-  | 'processing'
-  | 'checkout-success'
-  | 'failed'
-  | 'help'
-  | 'cancelled';
+type TView = 'key' | 'waiting' | 'slow' | 'done' | 'failed' | 'closed' | 'ext';
 
-const ERR_CODE: Record<string, string> = {
-  invalid_key: 'invalid_key',
+interface IDone {
+  count: number;
+  end: number | null;
+  trial: boolean;
+}
+
+const ERRORS = new Set(['invalid_key', 'activation_limit', 'revoked', 'polar_unavailable', 'offline', 'bad_token']);
+const ERROR_OF: Record<string, string> = {
   bad_request: 'invalid_key',
-  activation_limit: 'activation_limit',
-  revoked: 'revoked',
   refunded: 'revoked',
-  polar_unavailable: 'polar_unavailable',
-  offline: 'offline',
-  rate_limited: 'offline',
-  bad_token: 'bad_token',
+  rate_limited: 'polar_unavailable',
 };
+const errorOf = (code: string): string => (ERRORS.has(code) ? code : (ERROR_OF[code] ?? 'invalid_key'));
 
-const CHECKOUT_RETRY_MS: readonly number[] = [3000, 6000, 12000];
+// Asked every three seconds, not two: the licence API answers ten requests a minute, and "Check again" needs some.
+const ASK_MS = 3000;
+const ASKS = 6;
 
-async function whileSyncing<T extends { ok: boolean; error?: string }>(attempt: () => Promise<T>): Promise<T> {
-  let result = await attempt();
-  for (const ms of CHECKOUT_RETRY_MS) {
-    if (result.ok || result.error !== 'polar_unavailable') break;
-    await new Promise((resolve) => setTimeout(resolve, ms));
-    result = await attempt();
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const notReady = (error?: string) => error === 'polar_unavailable' || error === 'rate_limited';
+
+async function untilReady<T extends { ok: boolean; error?: string }>(ask: () => Promise<T>): Promise<T> {
+  let result = await ask();
+  for (let i = 0; i < ASKS && notReady(result.error); i += 1) {
+    await wait(ASK_MS);
+    result = await ask();
   }
   return result;
 }
 
-// /pro/activate: where the payment provider returns, and where a licence key from the receipt turns Pro on by hand.
+const thisScreen = () => ({ deviceId: deviceId(), deviceLabel: deviceLabel() || 'Browser' });
+
+// /pro/activate: where Polar returns, and where a licence key from the receipt turns Pro on by hand.
 export function ActivateFlow({
   timerHref,
   manageHref,
@@ -65,87 +67,90 @@ export function ActivateFlow({
   checkoutHref: string;
   plansHref: string;
 }) {
-  const t = useTranslations('proflow');
+  const t = useTranslations('proflow.daylight');
   const ta = useTranslations('proflow.activate');
-  const [state, setState] = useState<TState>('idle');
-  const [error, setError] = useState('invalid_key');
-  const [key, setKey] = useState('');
+  const [view, setView] = useState<TView>('key');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [offline, setOffline] = useState(false);
+  const [done, setDone] = useState<IDone | null>(null);
   const [shown, setShown] = useState('');
-  const [ext, setExt] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [ext, setExt] = useState(false);
+  const [bought, setBought] = useState(false);
   const checkoutId = useRef<string | null>(null);
-  const root = useRef<HTMLDivElement>(null);
-  const inputId = useId();
-  const errorId = useId();
 
-  const focusHeading = () => requestAnimationFrame(() => root.current?.querySelector<HTMLElement>('h1, h2')?.focus());
+  const finish = useCallback((result: Extract<TActivateResult, { ok: true }>, fromCheckout: boolean) => {
+    const end = renewsAt(result);
+    setDone({
+      count: Math.max(1, result.activations.length),
+      end,
+      trial: fromCheckout && end !== null && isTrialPeriod(end, Date.now()),
+    });
+    setView('done');
+  }, []);
 
-  const fromCheckout = useCallback(async (id: string) => {
-    setState('processing');
-    const result: TActivateResult = await whileSyncing(() =>
-      activateLicense({ checkoutId: id, deviceId: deviceId(), deviceLabel: deviceLabel() || 'This browser' }),
-    );
-    if (result.ok) setState('checkout-success');
-    else if (result.error === 'polar_unavailable') setState('help');
-    else if (result.error === 'invalid_key') setState('failed');
-    else {
-      setError(ERR_CODE[result.error] ?? 'invalid_key');
-      setState('error');
-    }
-    focusHeading();
+  const fromCheckout = useCallback(
+    async (id: string) => {
+      setOffline(false);
+      setView('waiting');
+      const result = await untilReady(() => activateLicense({ checkoutId: id, ...thisScreen() }));
+      if (result.ok) finish(result, true);
+      else if (notReady(result.error) || result.error === 'offline') {
+        setOffline(result.error === 'offline');
+        setView('slow');
+      } else if (result.error === 'invalid_key') setView('failed');
+      else {
+        setError(errorOf(result.error));
+        setView('key');
+      }
+    },
+    [finish],
+  );
+
+  const forExtension = useCallback(async (id: string) => {
+    setBusy(true);
+    const result = await untilReady(() => lookupCheckoutKey(id));
+    setBusy(false);
+    if (result.ok) {
+      setShown(result.key);
+      setView('ext');
+    } else setError(errorOf(result.error));
   }, []);
 
   useEffect(() => {
+    takeHandover();
     const params = new URLSearchParams(window.location.search);
     const id = params.get('checkout_id');
     const direct = params.get('checkout');
     const isExt = params.get('ext') === '1';
-    setExt(isExt);
     checkoutId.current = id;
-    if (!isExt && (direct === 'cancelled' || direct === 'failed' || direct === 'help')) setState(direct);
-    else if (isExt && id) {
-      setState('checking');
-      void whileSyncing(() => lookupCheckoutKey(id)).then((result) => {
-        if (result.ok) {
-          setShown(result.key);
-          setState('ext-key');
-        } else {
-          setError(ERR_CODE[result.error] ?? 'invalid_key');
-          setState('error');
-        }
-      });
-    } else if (id) void fromCheckout(id);
-  }, [fromCheckout]);
+    setExt(isExt);
+    setBought(id !== null || direct !== null);
+    if (isExt) {
+      if (id) void forExtension(id);
+    } else if (direct === 'cancelled') setView('closed');
+    else if (direct === 'failed') setView('failed');
+    else if (direct === 'help') setView('slow');
+    else if (id) void fromCheckout(id);
+  }, [fromCheckout, forExtension]);
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    if (state === 'checking') return;
-    const typed = normaliseLicenseKey(key);
-    if (ext) {
-      if (typed) {
-        setShown(typed);
-        setState('ext-key');
-        focusHeading();
-      } else {
-        setError('invalid_key');
-        setState('error');
-      }
+  const onKey = async (raw: string) => {
+    const typed = normaliseLicenseKey(raw);
+    if (!typed) {
+      setError('invalid_key');
       return;
     }
-    setState('checking');
-    const result = await activateLicense({
-      key: typed ?? key.trim().toUpperCase(),
-      deviceId: deviceId(),
-      deviceLabel: deviceLabel() || 'This browser',
-    });
-    if (result.ok) {
-      setShown(typed ?? key);
-      setState('success');
-      focusHeading();
-    } else {
-      setError(ERR_CODE[result.error] ?? 'invalid_key');
-      setState('error');
+    if (ext) {
+      setShown(typed);
+      setView('ext');
+      return;
     }
+    setBusy(true);
+    const result = await activateLicense({ key: typed, ...thisScreen() });
+    setBusy(false);
+    if (result.ok) finish(result, false);
+    else setError(errorOf(result.error));
   };
 
   const copy = () => {
@@ -158,153 +163,149 @@ export function ActivateFlow({
     );
   };
 
-  const step = { processing: 2, failed: 2, help: 2, cancelled: 2, 'checkout-success': 3 }[state as string];
-  const input =
-    'h-[52px] w-full rounded-[12px] border-2 border-input bg-card px-3.5 font-mono text-[15px] text-foreground outline-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring aria-invalid:border-destructive';
+  const again = () => {
+    if (checkoutId.current) void fromCheckout(checkoutId.current);
+    else setView('key');
+  };
 
+  const pay = () => window.location.assign(`${checkoutHref}#pay`);
+  const onEdit = () => setError(null);
+
+  if (view === 'failed' || view === 'closed')
+    return (
+      <FlowFrame step={2} foot={t('pay.polar')} timerHref={timerHref}>
+        {view === 'failed' ? (
+          <PayFailed timerHref={timerHref} onAgain={pay} />
+        ) : (
+          <PayClosed plan="yearly" timerHref={timerHref} onPay={pay} />
+        )}
+      </FlowFrame>
+    );
+
+  if (view === 'ext')
+    return (
+      <FlowFrame timerHref={timerHref}>
+        <FlowTitle key="ext" focus>
+          {ta('ext.title')}
+        </FlowTitle>
+        <FlowLead>{ta('ext._')}</FlowLead>
+        <div className="mt-6 flex flex-wrap gap-2">
+          <Input readOnly value={shown} aria-label={ta('ext.title')} className="h-14 w-auto min-w-0 flex-[1_1_200px]" />
+          <Button type="button" variant="secondary" size="md" onClick={copy}>
+            <Copy aria-hidden="true" />
+            <span aria-live="polite">{copied ? ta('copied') : ta('copy')}</span>
+          </Button>
+        </div>
+        <p className="m-0 mt-3 type-small text-ink-2">{ta('ext.note')}</p>
+        <div className={BTNS}>
+          <Button type="button" variant="ghost" onClick={() => setView('key')}>
+            {ta('reset')}
+          </Button>
+        </div>
+      </FlowFrame>
+    );
+
+  // One frame for the rest, so the house stays in place and its first screen lights up when Pro turns on.
   return (
-    <div ref={root} className="relative flex flex-col">
-      {step !== undefined ? <FlowHeader step={step} backHref={timerHref} /> : null}
-
-      {state === 'processing' ? <Processing title={t('done.processing.h1')} lead={t('done.processing.lead')} /> : null}
-
-      {state === 'checkout-success' ? (
-        <Outcome
-          scene="success"
-          title={t('done.success.h1')}
-          lead={t('done.success.lead')}
-          primary={{ label: t('done.success.open'), href: timerHref }}
-          secondary={{ label: t('done.success.add'), href: manageHref }}
-        />
-      ) : null}
-
-      {state === 'failed' ? (
-        <Outcome
-          scene="error"
-          tone="alert"
-          title={t('done.failed.h1')}
-          lead={t('done.failed.lead')}
-          primary={{ label: t('done.failed.again'), href: `${checkoutHref}#pay` }}
-          secondary={{ label: t('done.failed.plans'), href: `${checkoutHref}#plans` }}
-        />
-      ) : null}
-
-      {state === 'help' ? (
-        <Outcome
-          scene="error"
-          tone="alert"
-          title={t('done.syncing.h1')}
-          lead={t('done.syncing.lead')}
-          primary={{
-            label: t('done.syncing.retry'),
-            onClick: () => (checkoutId.current ? void fromCheckout(checkoutId.current) : setState('idle')),
-          }}
-          secondary={{ label: t('done.syncing.key'), onClick: () => setState('idle') }}
-        />
-      ) : null}
-
-      {state === 'cancelled' ? (
-        <Outcome
-          scene="noitems"
-          title={t('done.cancelled.h1')}
-          lead={t('done.cancelled.lead')}
-          primary={{ label: t('done.cancelled.open'), href: timerHref }}
-          secondary={{ label: t('done.cancelled.plans'), href: plansHref }}
-        />
-      ) : null}
-
-      {state === 'success' ? (
-        <Outcome
-          scene="success"
-          title={ta('ok.title')}
-          lead={ta('ok.key', { tail: keyTail(shown) })}
-          primary={{ label: ta('ok.open'), href: timerHref }}
-          secondary={{ label: ta('manage'), href: manageHref }}
-        />
-      ) : null}
-
-      {state === 'ext-key' ? (
-        <Rise>
-          <h1 className={H1} tabIndex={-1}>
-            {ta('ext.title')}
-          </h1>
-          <p className={LEAD}>{ta('ext._')}</p>
-          <div className="flex w-full gap-2">
-            <input readOnly value={shown} aria-label={ta('ext.title')} className={cn(input, 'flex-1')} />
-            <Button type="button" variant="outline" className="h-[52px] gap-2 rounded-[12px] px-4" onClick={copy}>
-              <Copy className="size-[18px]" strokeWidth={2} aria-hidden="true" />
-              <span aria-live="polite">{copied ? ta('copied') : ta('copy')}</span>
+    <FlowFrame
+      step={bought ? (view === 'done' ? 4 : 3) : undefined}
+      house={view === 'done' ? 'first' : 'none'}
+      timerHref={timerHref}
+    >
+      {view === 'waiting' ? (
+        <>
+          <div role="status">
+            <FlowTitle key="waiting">{t('on.waiting.h1')}</FlowTitle>
+            <FlowLead>{t('on.waiting.lead')}</FlowLead>
+          </div>
+          <div className="mt-6 flex items-center gap-4 border-y border-line py-5 leading-[1.4]">
+            <Spinner />
+            <span>{t('on.waiting.now')}</span>
+          </div>
+        </>
+      ) : view === 'slow' ? (
+        <>
+          <FlowTitle key="slow" focus>
+            {t('on.slow.h1')}
+          </FlowTitle>
+          <FlowLead>{t('on.slow.lead')}</FlowLead>
+          {offline ? (
+            <Say icon={WifiOff} tone="info" title={t('on.offline.h')} className="mt-6">
+              {t('on.offline.d')}
+            </Say>
+          ) : null}
+          <div className={BTNS}>
+            <Button type="button" size="md" onClick={again}>
+              <RotateCcw aria-hidden="true" />
+              {t('on.slow.again')}
+            </Button>
+            <Button asChild variant="secondary" size="md">
+              <a href={timerHref}>{t('pay.timer')}</a>
             </Button>
           </div>
-          <p className="m-0 text-[13px] text-muted-foreground-strong">{ta('ext.note')}</p>
-          <button type="button" className={LINK} onClick={() => setState('idle')}>
-            {ta('reset')}
-          </button>
-        </Rise>
-      ) : null}
+          <KeyForm
+            label={t('key.or')}
+            button={t('key.go')}
+            help={t('key.help')}
+            busy={busy}
+            error={error}
+            manageHref={manageHref}
+            onKey={(key) => void onKey(key)}
+            onEdit={onEdit}
+          />
+        </>
+      ) : view === 'done' && done ? (
+        <Done done={done} timerHref={timerHref} manageHref={manageHref} />
+      ) : (
+        <>
+          <FlowTitle key="key">{ext ? ta('ext.title') : t('key.h1')}</FlowTitle>
+          <FlowLead>{ext ? ta('ext.lead') : t('key.lead', { max: MAX_DEVICES })}</FlowLead>
+          <KeyForm
+            label={ta('label')}
+            button={ext ? ta('ext.submit') : t('key.go')}
+            help={ext ? ta('hint.ext') : t('key.help')}
+            main
+            busy={busy}
+            error={error}
+            manageHref={manageHref}
+            onKey={(key) => void onKey(key)}
+            onEdit={onEdit}
+          />
+          <p className="m-0 mt-4">
+            <a href={plansHref} className={`${TEXT_LINK} inline-flex min-h-11 items-center`}>
+              {t('key.none')}
+            </a>
+          </p>
+        </>
+      )}
+    </FlowFrame>
+  );
+}
 
-      {state === 'idle' || state === 'checking' || state === 'error' ? (
-        <Rise>
-          <h1 className={H1} tabIndex={-1}>
-            {ext ? ta('ext.title') : ta('h1')}
-          </h1>
-          <p className={LEAD}>{ext ? ta('ext.lead') : ta('lead')}</p>
-          <form
-            className="flex w-full flex-col gap-[14px] text-left"
-            onSubmit={(e) => void submit(e)}
-            noValidate
-            aria-busy={state === 'checking'}
-          >
-            <label htmlFor={inputId} className="flex w-full flex-col gap-1.5">
-              <span className="text-[14px] font-semibold">{ta('label')}</span>
-              <input
-                id={inputId}
-                name="key"
-                autoComplete="off"
-                spellCheck={false}
-                placeholder={ta('placeholder')}
-                value={key}
-                readOnly={state === 'checking'}
-                aria-invalid={state === 'error' || undefined}
-                aria-describedby={state === 'error' ? errorId : undefined}
-                onChange={(event) => {
-                  setKey(event.target.value);
-                  if (state === 'error') setState('idle');
-                }}
-                className={input}
-              />
-              <span className="text-[13px] font-semibold text-muted-foreground-strong">
-                {ext ? ta('hint.ext') : ta('hint._')}
-              </span>
-            </label>
-            {state === 'error' ? (
-              <StatusAlert
-                id={errorId}
-                role="alert"
-                variant={error === 'polar_unavailable' || error === 'offline' ? 'paused' : 'refused'}
-                title={ta(`err.${error}`)}
-                className="w-full text-left"
-              >
-                {ta(`errText.${error}`)}
-                {error === 'activation_limit' ? (
-                  <>
-                    {' '}
-                    <a className="text-link underline underline-offset-[3px]" href={manageHref}>
-                      {ta('manage')}
-                    </a>
-                  </>
-                ) : null}
-              </StatusAlert>
-            ) : null}
-            <Button type="submit" loading={state === 'checking'} className={cn(PRIMARY, 'min-[700px]:w-full')}>
-              {state === 'checking' ? ta('checking._') : ext ? ta('ext.submit') : ta('submit')}
-            </Button>
-          </form>
-          <a className={LINK} href={plansHref}>
-            {ta('plans')}
-          </a>
-        </Rise>
-      ) : null}
-    </div>
+function Done({ done, timerHref, manageHref }: { done: IDone; timerHref: string; manageHref: string }) {
+  const t = useTranslations('proflow.daylight.on.done');
+  const facts: IFact[] = [];
+  if (done.end !== null) facts.push({ name: t(done.trial ? 'free' : 'period'), value: planDate(done.end) });
+  if (done.trial)
+    facts.push({ name: t('then'), value: t('price', { price: priceLabel('yearly') }), note: t('unless') });
+  return (
+    <>
+      <FlowTitle key="done" focus>
+        {t('h1')}
+      </FlowTitle>
+      <FlowLead>
+        {done.count === 1 ? t('first', { max: MAX_DEVICES }) : t('nth', { n: done.count, max: MAX_DEVICES })}{' '}
+        {t('next')}
+      </FlowLead>
+      {facts.length > 0 ? <Facts items={facts} className="mt-6 border-t border-line" /> : null}
+      <div className={BTNS}>
+        <Button asChild size="lg">
+          <a href={timerHref}>{t('back')}</a>
+        </Button>
+        <Button asChild variant="secondary" size="lg">
+          <a href={manageHref}>{t('screens')}</a>
+        </Button>
+      </div>
+    </>
   );
 }

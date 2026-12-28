@@ -1,0 +1,3 @@
+// Shared by every field, and kept apart from the client components so server components can read it.
+export const fieldClasses =
+  'w-full min-w-0 rounded-control border-[1.5px] border-edge bg-sheet px-4 type-body leading-[1.4] text-ink [transition:border-color_var(--time-quick)_var(--ease-out)] selection:bg-ink selection:text-on-ink placeholder:text-ink-2 placeholder:opacity-100 hover:border-ink focus-visible:border-ink focus-visible:outline-offset-0 disabled:cursor-not-allowed disabled:border-dashed disabled:border-edge disabled:bg-transparent disabled:text-ink-2 aria-invalid:border-[2.5px] aria-invalid:border-blocked aria-invalid:px-[15px]';

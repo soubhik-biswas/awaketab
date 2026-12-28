@@ -1,14 +1,19 @@
 import { getTranslations } from 'next-intl/server';
 import { Mark } from '@/components/brand/mark';
+import { Button } from '@/components/ui/button';
 import { localePath, type TLocale } from '@/i18n/locales';
-import { ROUTES, toolHref } from '@/lib/routes';
-import { cn } from '@/lib/utils';
-import { LangMenu, MobileMenu, NavLinks, type INavLink } from './header-client';
-import { display } from './styles';
 import { PRO_ENABLED } from '@/lib/features';
+import { ROUTES, toolHref } from '@/lib/routes';
+import { LangMenu, MobileMenu, NavLinks, type INavLink } from './header-client';
 
-// The floating glass pill of every website page: logo, the five links, language and sign-in from 1100 px, the
-// violet "Open the timer" pill always, and a menu below 1100 px.
+// The links need more room in the longer languages, so those keep the Menu button for longer.
+const ROOM = {
+  short: { row: 'hidden min-[900px]:flex', chip: 'hidden min-[900px]:inline-flex', menu: 'min-[900px]:hidden' },
+  long: { row: 'hidden min-[1160px]:flex', chip: 'hidden min-[1160px]:inline-flex', menu: 'min-[1160px]:hidden' },
+} as const;
+const SHORT: readonly TLocale[] = ['en', 'ja', 'zh'];
+
+// The header of every website page. It has no background of its own, so a page's opening can run up behind it.
 export async function SiteHeader({ locale }: { locale: TLocale }) {
   const t = await getTranslations({ locale, namespace: 'site' });
   const tf = await getTranslations({ locale, namespace: 'footer' });
@@ -21,48 +26,45 @@ export async function SiteHeader({ locale }: { locale: TLocale }) {
     ...(PRO_ENABLED ? [{ href: ROUTES.pro, label: t('nav.pro') }] : []),
   ];
   const signin: INavLink | undefined = PRO_ENABLED ? { href: ROUTES.signin, label: t('signin') } : undefined;
+  const start: INavLink = { href: toolHref(locale), label: t('cta._') };
   const target = locale === 'en' ? undefined : 'en';
+  const room = ROOM[!PRO_ENABLED && SHORT.includes(locale) ? 'short' : 'long'];
   return (
-    <header className="site-nav relative z-[3] mx-2.5 mt-2.5 flex h-[60px] items-center gap-2 rounded-full pr-2 pl-[14px] min-[700px]:mx-auto min-[700px]:mt-4 min-[700px]:h-16 min-[700px]:max-w-[calc(100%-96px)] min-[700px]:pr-2.5 min-[700px]:pl-5">
-      <a
-        href={localePath(locale, '/')}
-        aria-label={th('home')}
-        className="flex min-h-11 items-center gap-2.5 text-foreground no-underline"
-      >
-        <Mark size={30} tone="auto" label="" />
-        <span className={cn(display, 'text-[21px] font-bold tracking-[-0.03em]')}>AwakeTab</span>
-      </a>
-      <div className="hidden min-[1100px]:flex">
-        <NavLinks links={links} label={t('nav.label')} hrefLang={target} />
-      </div>
-      <span className="flex-1" />
-      <div className="hidden items-center gap-2 min-[1100px]:flex">
-        <LangMenu locale={locale} label={tf('language._')} />
+    <header className="relative z-(--z-controls) text-ink has-[[data-slot=site-menu]]:border-b has-[[data-slot=site-menu]]:border-line has-[[data-slot=site-menu]]:bg-sheet">
+      <div className="site-wrap flex flex-wrap items-center gap-x-2">
+        <a
+          href={localePath(locale, '/')}
+          aria-label={th('home')}
+          className="my-3.5 inline-flex min-h-11 items-center gap-2.5 text-ink no-underline"
+        >
+          <Mark size={26} tone="auto" lampState="off" label="" />
+          <span className="text-[21px] leading-none font-bold tracking-[-0.02em]">
+            Awake<span className="font-medium">Tab</span>
+          </span>
+        </a>
+        <NavLinks links={links} label={t('nav.label')} hrefLang={target} className={room.row} />
+        <span className="flex-1" />
+        <LangMenu locale={locale} label={tf('language._')} className={room.chip} />
         {signin ? (
-          <a
-            href={signin.href}
-            hrefLang={target}
-            className="inline-flex h-11 items-center justify-center rounded-[12px] px-[18px] text-[15px] font-semibold text-foreground no-underline hover:bg-secondary"
-          >
-            {signin.label}
-          </a>
+          <Button asChild variant="ghost" className={room.chip}>
+            <a href={signin.href} hrefLang={target}>
+              {signin.label}
+            </a>
+          </Button>
         ) : null}
-      </div>
-      <a
-        href={toolHref(locale)}
-        className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-primary bg-primary px-[14px] text-[14px] font-semibold whitespace-nowrap text-primary-foreground no-underline hover:bg-primary-hover min-[700px]:px-[18px] min-[700px]:text-[15px]"
-      >
-        <span className="min-[700px]:hidden">{t('ctaShort')}</span>
-        <span className="hidden min-[700px]:inline">{t('cta._')}</span>
-      </a>
-      <div className="min-[1100px]:hidden">
+        <Button asChild variant="secondary" className="hidden min-[600px]:inline-flex">
+          <a href={start.href}>{start.label}</a>
+        </Button>
         <MobileMenu
           locale={locale}
           links={links}
           signin={signin}
-          menuLabel={th('menu._')}
+          start={start}
+          openLabel={t('daylight.frame.menu')}
+          closeLabel={t('daylight.frame.close')}
           navLabel={t('nav.label')}
           languageLabel={tf('language._')}
+          className={room.menu}
         />
       </div>
     </header>

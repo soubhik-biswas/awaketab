@@ -1,193 +1,194 @@
 'use client';
 
-import { Check, Pause, Sparkles, Waves, type LucideIcon } from 'lucide-react';
-import { RadioGroup, Slider, ToggleGroup } from 'radix-ui';
-import { Face } from '@/components/face';
+import { useId, useState } from 'react';
+import { BatteryLow, Check, Info, RotateCcw } from 'lucide-react';
+import { RadioGroup as Radio } from 'radix-ui';
+import { useTranslations } from 'next-intl';
+import { RadioGroup } from '@/components/ui/radio-group';
+import { Slider } from '@/components/ui/slider';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { pro, STUDIO_KEY, type IStudioSettings } from '@/lib/tool/pro';
+import { VIBES, type TVibeMotion } from '@/lib/tool/settings';
+import { isRecord } from '@/lib/tool/store';
 import { cn } from '@/lib/utils';
-import { pro } from '@/lib/tool/pro';
-import { VIBES, type TVibe, type TVibeMotion } from '@/lib/tool/settings';
 import { useGlance } from '../context';
-import { Note, SecLabel } from '../kit';
-import { VibeScene } from '../vibe-scene';
-import { PanelBody, PanelFoot } from './shell';
+import { showNote } from '../overlays';
+import { HelpLine, LEAD, Tick, TILE_RING, WallView } from './mood-kit';
+import { PanelHeading } from './rows';
+import { PanelFoot } from './shell';
 
-const MOTIONS: [TVibeMotion, LucideIcon][] = [
-  ['still', Pause],
-  ['calm', Waves],
-  ['lively', Sparkles],
-];
-
-const SEG_ITEM = 'tg-btn h-11 flex-1 rounded-[12px] border-0 text-[14px]';
+const MOTIONS: readonly TVibeMotion[] = ['still', 'calm', 'lively'];
 
 export function VibesPanel() {
   const g = useGlance();
-  const { t, settings, night, phone } = g;
+  const { t: tg, settings } = g;
+  const t = useTranslations('tool.daylight.mood');
+  const id = useId();
+  // The device holds the light still; the person's own choice is kept and comes back.
+  const held = g.still && settings.motion !== 'still';
   return (
-    <PanelBody>
-      <RadioGroup.Root
+    <>
+      <p className={LEAD}>{t('vibe.lead')}</p>
+      <RadioGroup
         value={settings.vibe}
-        onValueChange={(v) => g.a.setVibe(v as TVibe)}
-        aria-label={t('vibes.label')}
-        className="grid grid-cols-2 gap-2.5"
+        onValueChange={(next) => {
+          const vibe = VIBES.find((v) => v === next);
+          if (vibe) g.a.setVibe(vibe);
+        }}
+        aria-label={t('tab.vibes')}
+        className="grid-cols-2 gap-x-3 gap-y-4"
       >
-        {VIBES.map((k) => {
-          const on = settings.vibe === k;
-          return (
-            <RadioGroup.Item
-              key={k}
-              value={k}
+        {VIBES.map((vibe) => (
+          <Radio.Item
+            key={vibe}
+            value={vibe}
+            aria-labelledby={`${id}-${vibe}`}
+            aria-describedby={`${id}-${vibe}-d`}
+            className="group/vibe grid min-w-0 cursor-pointer content-start gap-2 rounded-control border-0 bg-transparent p-0 text-start text-ink"
+          >
+            <span
               className={cn(
-                'tg-btn tg-tile flex flex-col gap-2.5 rounded-[20px] bg-(--tg-s1) px-2 pt-2 pb-3 text-(--tg-text)',
-                on
-                  ? 'border-2 border-(--tg-volt) shadow-[0_0_0_4px_var(--tg-volt-soft)]'
-                  : 'border border-(--tg-border)',
+                'relative block h-[104px] overflow-hidden rounded-control',
+                TILE_RING,
+                'group-data-[state=checked]/vibe:after:inset-ring-[3px] group-data-[state=checked]/vibe:after:inset-ring-ink group-data-[state=unchecked]/vibe:group-hover/vibe:after:inset-ring-2 group-data-[state=unchecked]/vibe:group-hover/vibe:after:inset-ring-edge',
               )}
             >
-              <span
-                className="relative flex items-center justify-center overflow-hidden rounded-[14px]"
-                style={{ height: phone ? 84 : 96 }}
-              >
-                <VibeScene vibe={k} night={night} motion={settings.motion} still={!on || g.still} />
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-0 rounded-[14px]"
-                  style={{ boxShadow: `inset 0 0 0 1px ${night ? 'rgba(255,255,255,.08)' : 'rgba(11,16,32,.08)'}` }}
-                />
-                <span
-                  aria-hidden="true"
-                  className="relative text-[22px] font-light tracking-[-0.03em] tabular-nums"
-                  style={{
-                    color: night ? '#FFFFFF' : '#0B1020',
-                    textShadow: night ? '0 2px 12px rgba(0,0,0,.55)' : '0 1px 10px rgba(255,255,255,.9)',
-                  }}
-                >
-                  38:12
-                </span>
-                {on ? (
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-1.5 right-1.5 grid size-6 place-items-center rounded-full bg-(--tg-volt) text-(--tg-on-volt) shadow-[0_2px_8px_rgba(0,0,0,.3)]"
-                  >
-                    <Check className="size-3.5" strokeWidth={3} />
-                  </span>
-                ) : null}
+              <WallView vibe={vibe} p={0.34} />
+              {settings.vibe === vibe ? <Tick /> : null}
+            </span>
+            <span className="min-w-0 leading-[1.35] [overflow-wrap:anywhere]">
+              <span id={`${id}-${vibe}`} className="block type-body leading-[1.35] font-semibold">
+                {tg(`vibe.${vibe}.n`)}
               </span>
-              <span className="flex flex-col gap-0.5 px-1 text-left">
-                <strong className="text-[15px] font-semibold">{t(`vibe.${k}.n`)}</strong>
-                <span className="text-[13px] leading-[1.45] text-(--tg-t2)">{t(`vibe.${k}.d`)}</span>
+              <span id={`${id}-${vibe}-d`} className="block type-small leading-[1.35] text-ink-2">
+                {t(`vibe.${vibe}`)}
               </span>
-            </RadioGroup.Item>
-          );
-        })}
-      </RadioGroup.Root>
-      <SecLabel>{t('vibes.motion')}</SecLabel>
-      <ToggleGroup.Root
-        type="single"
-        value={settings.motion}
-        onValueChange={(v) => v && g.a.setMotion(v as TVibeMotion)}
-        aria-label={t('vibes.motion')}
-        className="flex gap-0.5 rounded-[16px] border border-(--tg-border) bg-(--tg-s1) p-1"
-      >
-        {MOTIONS.map(([m, Icon]) => (
-          <ToggleGroup.Item
-            key={m}
-            value={m}
-            className={cn(
-              SEG_ITEM,
-              'inline-flex items-center justify-center gap-1.5',
-              settings.motion === m
-                ? 'bg-(--tg-s3) font-bold text-(--tg-text) shadow-[inset_0_0_0_1px_var(--tg-border-hi)]'
-                : 'bg-transparent font-semibold text-(--tg-t2)',
-            )}
-          >
-            <Icon className="size-4" strokeWidth={2} aria-hidden="true" />
-            {t(`vibes.${m}`)}
-          </ToggleGroup.Item>
+            </span>
+          </Radio.Item>
         ))}
-      </ToggleGroup.Root>
-      <Note>{t('vibes.note')}</Note>
-    </PanelBody>
+      </RadioGroup>
+      <PanelHeading>
+        <span id={`${id}-motion`}>{tg('vibes.motion')}</span>
+      </PanelHeading>
+      <ToggleGroup
+        type="single"
+        variant="segment"
+        value={held ? 'still' : settings.motion}
+        onValueChange={(next) => {
+          const motion = MOTIONS.find((m) => m === next);
+          if (motion) g.a.setMotion(motion);
+        }}
+        aria-labelledby={`${id}-motion`}
+        aria-describedby={`${id}-help`}
+        className="w-full"
+      >
+        {MOTIONS.map((motion) => (
+          <ToggleGroupItem key={motion} value={motion} className="h-auto px-2 leading-tight whitespace-normal">
+            {tg(`vibes.${motion}`)}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+      <div id={`${id}-help`}>
+        <HelpLine icon={held ? BatteryLow : Info} live>
+          {held ? t('vibe.held', { motion: tg(`vibes.${settings.motion}`) }) : t('vibe.help')}
+        </HelpLine>
+      </div>
+    </>
   );
 }
 
 const SWATCHES = ['#3DF58E', '#B8F25A', '#FFB547', '#7CBBFF', '#C1B1FE', '#FF8FB1', '#FF6A3D'] as const;
+const [VOLT] = SWATCHES;
+const DEFAULT_GLOW = 70;
+const PLAIN: IStudioSettings = { lamp: '', glow: DEFAULT_GLOW };
 
-// Face studio is free: an accent for any face and the strength of the room glow. Status colours never change.
+// What this device keeps, so the panel can tell whether anything has changed since.
+function savedLook(): IStudioSettings {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STUDIO_KEY) ?? 'null') as unknown;
+    if (!isRecord(raw)) return PLAIN;
+    const lamp = SWATCHES.find((color) => color === raw.lamp) ?? '';
+    return { lamp, glow: typeof raw.glow === 'number' ? raw.glow : DEFAULT_GLOW };
+  } catch {
+    return PLAIN;
+  }
+}
+
+const sameLook = (a: IStudioSettings, b: IStudioSettings) => (a.lamp || VOLT) === (b.lamp || VOLT) && a.glow === b.glow;
+
+// Face studio is free: an accent for any face and the strength of the light. Status colours never change.
 export function StudioPanel() {
   const g = useGlance();
-  const { t } = g;
-  const studio = g.pro.studio;
-  const lamp = studio.lamp || '#3DF58E';
+  const { t: tg } = g;
+  const t = useTranslations('tool.daylight.mood');
+  const id = useId();
+  const { studio } = g.pro;
+  const [saved, setSaved] = useState(savedLook);
+  const lamp = studio.lamp || VOLT;
+  const at = SWATCHES.findIndex((color) => color === lamp);
   return (
     <>
-      <PanelBody>
-        <div
-          className="flex justify-center rounded-[22px] border border-(--tg-border) py-5"
-          style={{ background: 'var(--tg-studio)' }}
-        >
-          <Face
-            face={g.face}
-            theme={g.faceTheme}
-            state="running"
-            remain={2292}
-            total={3600}
-            nowSec={39828}
-            size={240}
-            bare
-            lamp={lamp}
-          />
-        </div>
-        <SecLabel>{t('studio.accent')}</SecLabel>
-        <RadioGroup.Root
-          value={lamp}
-          onValueChange={(v) => pro.setStudio({ lamp: v as `#${string}` })}
-          aria-label={t('studio.accent')}
-          className="flex flex-wrap gap-2.5 p-1"
-        >
-          {SWATCHES.map((col, i) => (
-            <RadioGroup.Item
-              key={col}
-              value={col}
-              aria-label={t(`studio.swatch${i}`)}
-              className="tg-btn size-11 rounded-full border-0"
-              style={{
-                background: col,
-                boxShadow:
-                  lamp === col ? `0 0 0 3px var(--tg-bg), 0 0 0 5px ${col}` : 'inset 0 0 0 1px rgba(0,0,0,.15)',
-              }}
-            />
-          ))}
-        </RadioGroup.Root>
-        <SecLabel>{t('studio.glow')}</SecLabel>
-        <Slider.Root
-          value={[studio.glow]}
-          onValueChange={([v]) => pro.setStudio({ glow: v ?? 70 })}
-          min={0}
-          max={100}
-          step={5}
-          aria-label={t('studio.glow')}
-          className="relative mx-1 my-[3px] flex h-11 touch-none items-center select-none"
-        >
-          <Slider.Track className="relative h-2 grow rounded-full bg-(--tg-s3)">
-            <Slider.Range className="absolute h-full rounded-full bg-[linear-gradient(90deg,var(--tg-violet),#C1B1FE)]" />
-          </Slider.Track>
-          <Slider.Thumb className="tg-btn block size-[26px] rounded-full bg-white shadow-[0_4px_12px_rgba(0,0,0,.35),0_0_0_4px_var(--tg-violet-soft2)]" />
-        </Slider.Root>
-        <Note>{t('studio.note')}</Note>
-      </PanelBody>
-      <PanelFoot
-        primary={{
-          label: t('studio.save'),
-          go: () => {
-            pro.saveStudio();
-            g.a.close();
-          },
+      <p className={LEAD}>{t('studio.lead')}</p>
+      <PanelHeading side={at < 0 ? null : <span className="type-small">{tg(`studio.swatch${at}`)}</span>}>
+        <span id={`${id}-accent`}>{tg('studio.accent')}</span>
+      </PanelHeading>
+      <RadioGroup
+        value={lamp}
+        onValueChange={(next) => {
+          const color = SWATCHES.find((c) => c === next);
+          if (color) pro.setStudio({ lamp: color === VOLT ? '' : color });
         }}
+        orientation="horizontal"
+        aria-labelledby={`${id}-accent`}
+        className="flex flex-wrap gap-1"
+      >
+        {SWATCHES.map((color, i) => (
+          <Radio.Item
+            key={color}
+            value={color}
+            aria-label={tg(`studio.swatch${i}`)}
+            className="grid size-11 flex-none cursor-pointer place-items-center rounded-full border-4 border-sheet p-0 text-ink inset-ring-[1.5px] inset-ring-edge transition-shadow duration-quick ease-out hover:inset-ring-ink data-[state=checked]:ring-3 data-[state=checked]:ring-ink dark:text-on-ink"
+            style={{ backgroundColor: color, backgroundClip: 'padding-box' }}
+          >
+            {color === lamp ? <Check className="size-5" strokeWidth={3} aria-hidden="true" /> : null}
+          </Radio.Item>
+        ))}
+      </RadioGroup>
+      <PanelHeading side={<span className="type-small tabular-nums">{studio.glow}%</span>}>
+        <span id={`${id}-glow`}>{t('studio.glow')}</span>
+      </PanelHeading>
+      <Slider
+        value={[studio.glow]}
+        onValueChange={([glow]) => {
+          if (glow !== undefined) pro.setStudio({ glow });
+        }}
+        step={5}
+        aria-labelledby={`${id}-glow`}
+        aria-valuetext={t('percent', { n: studio.glow })}
+      />
+      <div aria-hidden="true" className="flex justify-between gap-4 type-small text-ink-2">
+        <span>{t('studio.softer')}</span>
+        <span>{t('studio.stronger')}</span>
+      </div>
+      <HelpLine>{t('studio.help')}</HelpLine>
+      <PanelFoot
         secondary={{
           label: t('studio.reset'),
+          icon: RotateCcw,
+          disabled: sameLook(studio, PLAIN) && sameLook(saved, PLAIN),
           go: () => {
-            pro.setStudio({ lamp: '', glow: 70 });
+            pro.setStudio(PLAIN);
             pro.saveStudio();
+            setSaved(PLAIN);
+          },
+        }}
+        primary={{
+          label: tg('studio.save'),
+          disabled: sameLook(studio, saved),
+          go: () => {
+            pro.saveStudio();
+            showNote(t('studio.saved'));
+            g.a.close();
           },
         }}
       />

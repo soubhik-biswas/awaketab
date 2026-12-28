@@ -1,31 +1,12 @@
-import { cva, type VariantProps } from 'class-variance-authority';
+import * as React from 'react';
 import { cn } from 'cn';
 
-const kbdVariants = cva(
-  "pointer-events-none inline-flex w-fit items-center justify-center gap-1 font-mono font-normal whitespace-nowrap select-none [&_svg:not([class*='size-'])]:size-3",
-  {
-    variants: {
-      variant: {
-        default:
-          'h-[22px] min-w-[22px] rounded-xs border border-b-2 bg-background px-1.5 text-[12px] text-muted-foreground-strong',
-        soft: 'rounded-xs border bg-secondary px-1.5 py-0.5 text-[12px] text-muted-foreground-strong',
-        key: 'h-[30px] min-w-[30px] rounded-[8px] border bg-secondary px-2 text-[13px] text-foreground shadow-[inset_0_-2px_0_var(--border)]',
-      },
-    },
-    defaultVariants: {
-      variant: 'default',
-    },
-  },
-);
-
-function Kbd({ className, variant, ...props }: React.ComponentProps<'kbd'> & VariantProps<typeof kbdVariants>) {
+function Kbd({ className, ...props }: React.ComponentProps<'kbd'>) {
   return (
     <kbd
       data-slot="kbd"
-      data-variant={variant ?? 'default'}
       className={cn(
-        kbdVariants({ variant }),
-        '[[data-slot=tooltip-content]_&]:h-auto [[data-slot=tooltip-content]_&]:min-w-0 [[data-slot=tooltip-content]_&]:rounded-[5px] [[data-slot=tooltip-content]_&]:border-b [[data-slot=tooltip-content]_&]:border-tip-kbd [[data-slot=tooltip-content]_&]:bg-transparent [[data-slot=tooltip-content]_&]:px-1.5 [[data-slot=tooltip-content]_&]:py-px [[data-slot=tooltip-content]_&]:text-current',
+        "pointer-events-none inline-flex h-[26px] w-fit min-w-[26px] shrink-0 items-center justify-center gap-1 rounded-key border-[1.5px] border-edge px-[7px] font-sans type-caption leading-none whitespace-nowrap text-inherit select-none in-data-[slot=tooltip-content]:border-current [&_svg:not([class*='size-'])]:size-3.5",
         className,
       )}
       {...props}
@@ -33,8 +14,8 @@ function Kbd({ className, variant, ...props }: React.ComponentProps<'kbd'> & Var
   );
 }
 
-function KbdGroup({ className, ...props }: React.ComponentProps<'div'>) {
-  return <kbd data-slot="kbd-group" className={cn('inline-flex items-center gap-1', className)} {...props} />;
+function KbdGroup({ className, ...props }: React.ComponentProps<'span'>) {
+  return <span data-slot="kbd-group" className={cn('inline-flex items-center gap-1', className)} {...props} />;
 }
 
-export { Kbd, KbdGroup, kbdVariants };
+export { Kbd, KbdGroup };

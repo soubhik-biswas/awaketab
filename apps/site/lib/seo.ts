@@ -4,7 +4,7 @@ import { hasLocale } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
 import { LOCALE_META, type TLocale } from '@/i18n/locales';
 import { routing } from '@/i18n/routing';
-import type { IAlternate, TSceneKey } from '@/lib/content';
+import type { IAlternate } from '@/lib/content';
 import { SITE } from '@/lib/routes';
 
 export type TSchemaNode = Record<string, unknown>;
@@ -36,7 +36,6 @@ export interface IOgCard {
   kicker?: string;
   title?: string;
   sub?: string;
-  scene?: TSceneKey;
   face?: string;
   minutes?: number;
   // Older callers name a tone: light draws the use-case template, dark the guide template.
@@ -71,8 +70,8 @@ export const SITE_ICONS: NonNullable<Metadata['icons']> = {
 
 export const SITE_VIEWPORT: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#05060A' },
-    { media: '(prefers-color-scheme: light)', color: '#F4F4F9' },
+    { media: '(prefers-color-scheme: dark)', color: '#12161D' },
+    { media: '(prefers-color-scheme: light)', color: '#C2C9D4' },
   ],
 };
 
@@ -82,7 +81,6 @@ export function ogImageUrl(card: IOgCard, locale: TLocale = 'en'): string {
   const q = new URLSearchParams({ v: template, h: card.title });
   if (card.kicker) q.set('k', card.kicker);
   if (card.sub) q.set('d', card.sub);
-  if (card.scene) q.set('s', card.scene);
   if (card.face) q.set('f', card.face);
   if (card.minutes !== undefined) q.set('n', String(card.minutes));
   if (locale !== 'en') q.set('l', locale);

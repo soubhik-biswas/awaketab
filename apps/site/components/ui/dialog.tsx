@@ -28,7 +28,7 @@ function DialogOverlay({ className, ...props }: React.ComponentProps<typeof Dial
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(
-        'fixed inset-0 z-50 bg-scrim duration-base data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-fade',
+        'fixed inset-0 z-(--z-dialog) bg-scrim duration-(--time-panel) data-[state=closed]:animate-out data-[state=closed]:duration-(--time-quick) data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0',
         className,
       )}
       {...props}
@@ -40,9 +40,11 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  closeLabel = 'Close',
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
+  closeLabel?: string;
 }) {
   return (
     <DialogPortal data-slot="dialog-portal">
@@ -50,7 +52,7 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          'fixed top-[12vh] left-[50%] z-50 flex max-h-[80vh] w-[calc(100%-2rem)] max-w-[520px] translate-x-[-50%] flex-col gap-3.5 overflow-y-auto rounded-xl bg-sheet p-6 text-foreground shadow-e3 outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-fast data-[state=open]:animate-rise',
+          'fixed top-1/2 left-1/2 z-(--z-dialog) flex max-h-[calc(100dvh-40px)] w-[460px] max-w-[calc(100%-40px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 overflow-y-auto rounded-panel bg-sheet p-7 text-ink shadow-e3 outline-none [--hole:var(--sheet)] duration-(--time-panel) ease-out data-[state=closed]:animate-out data-[state=closed]:duration-(--time-quick) data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-2 max-[600px]:p-5',
           className,
         )}
         {...props}
@@ -59,10 +61,10 @@ function DialogContent({
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
-            className="absolute top-[18px] right-4 inline-flex size-11 cursor-pointer items-center justify-center rounded-sm text-muted-foreground-strong transition-colors duration-glide ease-glide outline-none hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring [&_svg]:pointer-events-none [&_svg]:size-5 [&_svg]:shrink-0"
+            aria-label={closeLabel}
+            className="absolute end-3 top-3 inline-flex size-11 cursor-pointer items-center justify-center rounded-control border-0 bg-transparent text-ink [transition:background-color_var(--time-quick)_var(--ease-out)] hover:bg-ink/9 active:bg-ink/16"
           >
-            <XIcon />
-            <span className="sr-only">Close</span>
+            <XIcon className="size-5" strokeWidth={1.75} aria-hidden="true" />
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Content>
@@ -71,29 +73,27 @@ function DialogContent({
 }
 
 function DialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
-  return (
-    <div
-      data-slot="dialog-header"
-      className={cn('flex min-h-11 flex-col justify-center gap-2 pr-12 text-left', className)}
-      {...props}
-    />
-  );
+  return <div data-slot="dialog-header" className={cn('flex flex-col gap-2 pe-10 text-start', className)} {...props} />;
 }
 
 function DialogFooter({
   className,
   showCloseButton = false,
+  closeLabel = 'Close',
   children,
   ...props
 }: React.ComponentProps<'div'> & {
   showCloseButton?: boolean;
+  closeLabel?: string;
 }) {
   return (
-    <div data-slot="dialog-footer" className={cn('flex flex-wrap justify-end gap-2', className)} {...props}>
+    <div data-slot="dialog-footer" className={cn('mt-2 flex flex-wrap gap-2 *:flex-auto', className)} {...props}>
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close asChild>
-          <Button variant="outline">Close</Button>
+          <Button variant="secondary" size="md">
+            {closeLabel}
+          </Button>
         </DialogPrimitive.Close>
       )}
     </div>
@@ -104,7 +104,7 @@ function DialogTitle({ className, ...props }: React.ComponentProps<typeof Dialog
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn('text-[22px] leading-[1.2] font-extrabold tracking-[-0.02em]', className)}
+      className={cn('type-lead leading-tight font-semibold text-balance', className)}
       {...props}
     />
   );
@@ -114,7 +114,7 @@ function DialogDescription({ className, ...props }: React.ComponentProps<typeof 
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
-      className={cn('text-[14px] leading-[1.55] text-muted-foreground-strong', className)}
+      className={cn('type-body text-ink', className)}
       {...props}
     />
   );

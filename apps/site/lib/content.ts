@@ -1,5 +1,4 @@
 import { allChangelogs, allComparisons, allDevices, allDocs, allGuides, allUseCases } from 'content-collections';
-import type { TSceneKey } from '@/components/scene/scene-data';
 import slugsJson from '@/i18n/slugs.json';
 import { PRO_ENABLED } from '@/lib/features';
 import { LOCALE_META, LOCALES, TRANSLATED_SLUG_LOCALES, type TLocale } from '@/i18n/locales';
@@ -90,7 +89,7 @@ export function changelog(): TChangelogEntry[] {
   return all.map(withoutPro).filter((entry): entry is TChangelogEntry => entry !== null);
 }
 
-export interface IHubItem {
+interface IHubItem {
   slug: string;
   line?: string;
   meta?: readonly [string, string];
@@ -454,33 +453,11 @@ export const HUBS: Record<TContentKind, IHub> = {
   },
 };
 
-export type { TSceneKey };
-
-const USE_CASE_SCENE: Record<string, TSceneKey> = {
-  cooking: 'cooking',
-  presentations: 'presenting',
-  teleprompter: 'presenting',
-  classroom: 'presenting',
-  'sheet-music': 'presenting',
-  'video-calls': 'presenting',
-  dashboards: 'dashboard',
-  kiosk: 'success',
-  downloads: 'history',
-  'ai-agents': 'nightdesk',
-  'night-clock': 'nightdesk',
-  reading: 'nightdesk',
-  'work-laptop': 'nightdesk',
-  workouts: 'firstaction',
-};
-
-export const useCaseScene = (slug: string): TSceneKey => USE_CASE_SCENE[slug] ?? 'hero';
-
 interface IHelpTopic {
   title: string;
   line: string;
   href: string;
   words: string;
-  scene?: TSceneKey;
   link?: string;
 }
 
@@ -490,7 +467,6 @@ const ALL_HELP_TOPICS: readonly IHelpTopic[] = [
     line: 'The three causes, and one fix for each.',
     href: '/learn/honest-limits',
     words: 'sleep sleeps dim dims off black hidden tab closed lid blocked fix',
-    scene: 'error',
     link: 'Fix it',
   },
   {
@@ -498,7 +474,6 @@ const ALL_HELP_TOPICS: readonly IHelpTopic[] = [
     line: 'What Safari supports and Low Power Mode.',
     href: '/on/iphone-safari',
     words: 'ios ipados safari ipad iphone apple low power mode auto-lock',
-    scene: 'offline',
     link: 'Read the guide',
   },
   {
@@ -506,7 +481,6 @@ const ALL_HELP_TOPICS: readonly IHelpTopic[] = [
     line: 'A checklist for talks and screen shares.',
     href: '/for/presentations',
     words: 'slides presenting presentation talk screen share meeting projector',
-    scene: 'presenting',
     link: 'Read the guide',
   },
   {
@@ -514,7 +488,6 @@ const ALL_HELP_TOPICS: readonly IHelpTopic[] = [
     line: 'Plans, cancelling, receipts.',
     href: '/pro',
     words: 'pro price pay payment cancel refund receipt licence license subscription billing',
-    scene: 'success',
     link: 'Billing help',
   },
   {
@@ -522,7 +495,6 @@ const ALL_HELP_TOPICS: readonly IHelpTopic[] = [
     line: 'What stays on your device — almost everything.',
     href: '/privacy',
     words: 'privacy data analytics telemetry cookies delete export gdpr',
-    scene: 'conflict',
     link: 'Read the policy',
   },
   {
@@ -530,7 +502,6 @@ const ALL_HELP_TOPICS: readonly IHelpTopic[] = [
     line: 'New faces, fixes and improvements.',
     href: '/changelog',
     words: 'changelog release new version update faces fixes',
-    scene: 'history',
     link: 'See the changelog',
   },
   {

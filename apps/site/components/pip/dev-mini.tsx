@@ -5,11 +5,13 @@ import { useLocale } from 'next-intl';
 import { toFaceId } from '@/components/face';
 import { MiniChip, type TMiniChip } from '@/components/pip/mini-chip';
 import { MiniView } from '@/components/pip/mini-view';
-import { miniDial, miniLang, useMiniSound } from '@/components/pip/pip-launcher';
+import { miniDial, miniLang, retrySession, useMiniSound } from '@/components/pip/pip-launcher';
+import { blockReason } from '@/components/pip/words';
 import { useToolSettings } from '@/lib/tool/settings';
 import { useFaceTheme, useWindowNow } from '@/lib/surfaces/hooks';
 import { MINI_SIZE, type TMiniSize } from '@/lib/surfaces/pip';
 import { EXTEND_SEC, surfaceView } from '@/lib/surfaces/session';
+import { toolUi } from '@/lib/tool/ui';
 import { useWake, wake } from '@/lib/wake';
 
 const DEV_MINI_EVENT = 'awaketab:dev-mini';
@@ -78,7 +80,7 @@ function DevBox({ cfg }: { cfg: IDevMini & { size: TMiniSize } }) {
   const settings = useToolSettings();
   const theme = useFaceTheme();
   const sound = useMiniSound();
-  const size = cfg.size;
+  const [size, setSize] = useState<TMiniSize>(cfg.size);
   const lang = miniLang(locale);
   const fmt = miniDial(settings, lang);
   const view = surfaceView({ ...snap, now }, { locale, fmt });
@@ -86,7 +88,7 @@ function DevBox({ cfg }: { cfg: IDevMini & { size: TMiniSize } }) {
   const height = cfg.h ?? MINI_SIZE[size].height;
   return (
     <div
-      className="fixed right-6 bottom-6 z-[60] overflow-hidden rounded-[10px] shadow-[0_24px_60px_rgba(0,0,0,.45)] ring-1 ring-(--tg-border-hi)"
+      className="fixed right-6 bottom-6 z-(--z-toast) overflow-hidden rounded-control shadow-e3 ring-1 ring-line"
       style={{ width, height }}
     >
       <MiniView
@@ -97,13 +99,19 @@ function DevBox({ cfg }: { cfg: IDevMini & { size: TMiniSize } }) {
         fmt={fmt}
         now={now}
         size={size}
+        reason={blockReason(snap.advice, false)}
+        onSize={setSize}
         actions={{
           pause: () => wake.pause(),
           resume: () => wake.resume(),
           extend: () => wake.extend(EXTEND_SEC),
+          undo: () => wake.undoExtend(),
           stop: () => wake.stop(),
           start: () => wake.start(settings.totalSec),
-          retry: () => wake.resume(),
+          startSec: settings.totalSec,
+          retry: retrySession,
+          fix: () => toolUi.open('help'),
+          back: () => undefined,
           sound,
         }}
       />

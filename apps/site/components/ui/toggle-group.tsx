@@ -5,40 +5,69 @@ import { type VariantProps } from 'class-variance-authority';
 import { cn } from 'cn';
 import { ToggleGroup as ToggleGroupPrimitive } from 'radix-ui';
 
+import { heavyCopy, HEAVY_COPY, Marker } from '@/components/ui/marker';
 import { toggleVariants } from '@/components/ui/toggle';
 
-const ToggleGroupContext = React.createContext<
-  VariantProps<typeof toggleVariants> & {
-    spacing?: number;
-  }
->({
+interface IToggleGroupContext extends VariantProps<typeof toggleVariants> {
+  single: boolean;
+}
+
+const ToggleGroupContext = React.createContext<IToggleGroupContext>({
   size: 'default',
-  variant: 'outline',
-  spacing: 1.5,
+  variant: 'chip',
+  single: true,
 });
+
+const MOVES = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
 
 function ToggleGroup({
   className,
-  variant,
-  size,
-  spacing = 1.5,
+  variant = 'chip',
+  size = 'default',
+  spacing = 2,
   children,
+  onKeyDown,
+  onFocus,
   ...props
 }: React.ComponentProps<typeof ToggleGroupPrimitive.Root> &
   VariantProps<typeof toggleVariants> & {
     spacing?: number;
   }) {
+  const single = props.type === 'single';
+  const segment = variant === 'segment';
+  const moving = React.useRef(false);
+
   return (
     <ToggleGroupPrimitive.Root
       data-slot="toggle-group"
       data-variant={variant}
       data-size={size}
-      data-spacing={spacing}
-      style={{ '--gap': spacing } as React.CSSProperties}
-      className={cn('group/toggle-group flex w-fit flex-wrap items-center gap-[--spacing(var(--gap))]', className)}
+      role={single ? 'radiogroup' : 'group'}
+      style={segment ? undefined : ({ '--gap': spacing } as React.CSSProperties)}
+      className={cn(
+        'group/toggle-group relative isolate flex w-fit max-w-full items-center',
+        segment
+          ? 'gap-0.5 rounded-control bg-well p-1 inset-ring-[1.5px] inset-ring-edge'
+          : 'flex-wrap gap-[--spacing(var(--gap))]',
+        className,
+      )}
+      onKeyDown={(event) => {
+        moving.current = MOVES.includes(event.key);
+        onKeyDown?.(event);
+      }}
+      onFocus={(event) => {
+        onFocus?.(event);
+        // One choice behaves like radio buttons: the arrow keys choose as they move.
+        const item = event.target;
+        if (single && moving.current && item.dataset.state === 'off') item.click();
+        moving.current = false;
+      }}
       {...props}
     >
-      <ToggleGroupContext.Provider value={{ variant, size, spacing }}>{children}</ToggleGroupContext.Provider>
+      <ToggleGroupContext.Provider value={{ variant, size, single }}>
+        {segment ? <Marker className="-z-1 rounded-key bg-ink" /> : null}
+        {children}
+      </ToggleGroupContext.Provider>
     </ToggleGroupPrimitive.Root>
   );
 }
@@ -48,25 +77,30 @@ function ToggleGroupItem({
   children,
   variant,
   size,
+  onClick,
   ...props
 }: React.ComponentProps<typeof ToggleGroupPrimitive.Item> & VariantProps<typeof toggleVariants>) {
   const context = React.useContext(ToggleGroupContext);
+  const look = context.variant ?? variant;
+  const segment = look === 'segment';
 
   return (
     <ToggleGroupPrimitive.Item
       data-slot="toggle-group-item"
-      data-variant={context.variant || variant}
-      data-size={context.size || size}
-      data-spacing={context.spacing}
+      data-variant={look}
+      data-size={context.size ?? size}
       className={cn(
-        toggleVariants({
-          variant: context.variant || variant,
-          size: context.size || size,
-        }),
-        'w-auto min-w-0 shrink-0 focus:z-10 focus-visible:z-10',
-        'data-[spacing=0]:rounded-none data-[spacing=0]:first:rounded-l-sm data-[spacing=0]:last:rounded-r-sm data-[spacing=0]:data-[variant=outline]:border-l-0 data-[spacing=0]:data-[variant=outline]:first:border-l',
+        toggleVariants({ variant: look, size: context.size ?? size }),
+        segment && HEAVY_COPY,
+        'focus-visible:z-1',
         className,
       )}
+      onClick={(event) => {
+        onClick?.(event);
+        // Pressing the chosen one again keeps it chosen.
+        if (context.single && event.currentTarget.dataset.state === 'on') event.preventDefault();
+      }}
+      {...(segment ? heavyCopy(children) : {})}
       {...props}
     >
       {children}

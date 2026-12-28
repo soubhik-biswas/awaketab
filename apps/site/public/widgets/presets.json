@@ -2,19 +2,81 @@
   "type": "AdaptiveCard",
   "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
   "version": "1.6",
+  "backgroundImage": {
+    "url": "${art}light-${light}-${if($host.widgetSize == 'small', 'wide', 'tall')}-${if($host.hostTheme == 'light', 'light', 'dark')}.png",
+    "fillMode": "Cover"
+  },
   "verticalContentAlignment": "Center",
-  "selectAction": { "type": "Action.Execute", "verb": "preset", "data": { "preset": "p60" } },
   "body": [
+    {
+      "type": "ColumnSet",
+      "columns": [
+        {
+          "type": "Column",
+          "width": "auto",
+          "verticalContentAlignment": "Center",
+          "items": [
+            {
+              "type": "Image",
+              "url": "${art}sign-${sign}-${if($host.hostTheme == 'light', 'light', 'dark')}.png",
+              "altText": "",
+              "width": "20px"
+            }
+          ]
+        },
+        {
+          "type": "Column",
+          "width": "stretch",
+          "spacing": "Small",
+          "verticalContentAlignment": "Center",
+          "items": [
+            {
+              "type": "TextBlock",
+              "text": "${status}",
+              "weight": "Bolder",
+              "wrap": true
+            }
+          ]
+        },
+        {
+          "type": "Column",
+          "width": "auto",
+          "verticalContentAlignment": "Center",
+          "items": [
+            {
+              "type": "TextBlock",
+              "text": "${side}",
+              "size": "Small",
+              "horizontalAlignment": "Right",
+              "wrap": true
+            }
+          ]
+        }
+      ],
+      "$when": "${state != 'ready'}"
+    },
     {
       "type": "ActionSet",
       "horizontalAlignment": "Center",
       "actions": [
         {
           "type": "Action.Execute",
-          "title": "${quick}",
-          "verb": "preset",
-          "data": { "preset": "p60" },
-          "style": "positive"
+          "title": "${quick.title}",
+          "verb": "${quick.verb}",
+          "data": {
+            "preset": "${quick.preset}"
+          },
+          "style": "positive",
+          "$when": "${quick.verb != 'stop'}"
+        },
+        {
+          "type": "Action.Execute",
+          "title": "${quick.title}",
+          "verb": "${quick.verb}",
+          "data": {
+            "preset": "${quick.preset}"
+          },
+          "$when": "${quick.verb == 'stop'}"
         }
       ]
     }

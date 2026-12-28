@@ -1,30 +1,38 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { ROW, RowText, SwitchRow } from '@/components/tool/kit';
-import { updateSettings, useToolSettings } from '@/lib/tool/settings';
+import { ROW, RowText, SwitchRow, usePanelText } from '@/components/tool/panels/rows';
 import { useMounted } from '@/lib/surfaces/hooks';
 import { miniTier } from '@/lib/surfaces/pip';
+import { updateSettings, useToolSettings } from '@/lib/tool/settings';
 
-// Settings → "Mini clock when you leave". It promises only what this browser can do: open by itself where the
-// browser allows, a one-tap offer where it cannot, and a plain "not available" where there is no floating window.
-export function MiniSetting() {
+// It promises only what this browser can do: open by itself, one tap when a session starts, or not at all.
+export function useMiniSetting(): { title: string; desc: string; can: boolean } {
   const t = useTranslations('surfaces.pip');
-  const { autoMini } = useToolSettings();
+  const p = usePanelText();
   const tier = useMounted() ? miniTier() : 'none';
-  if (tier === 'none') {
+  const desc = tier === 'auto' ? p('settings.miniD') : tier === 'tap' ? t('tapD') : t('noneD');
+  return { title: t('auto'), desc, can: tier !== 'none' };
+}
+
+export function MiniSetting() {
+  const { title, desc, can } = useMiniSetting();
+  const { autoMini } = useToolSettings();
+  if (!can) {
     return (
       <div className={ROW}>
-        <RowText title={t('auto')} desc={t('noneD')} />
+        <RowText title={title} desc={desc} />
       </div>
     );
   }
   return (
     <SwitchRow
-      title={t('auto')}
-      desc={tier === 'auto' ? t('autoD') : t('tapD')}
+      title={title}
+      desc={desc}
       checked={autoMini}
-      onChange={(on) => updateSettings({ autoMini: on })}
+      onChange={(on) => {
+        updateSettings({ autoMini: on });
+      }}
     />
   );
 }

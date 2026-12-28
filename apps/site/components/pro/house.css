@@ -1,0 +1,402 @@
+.pro-house {
+  --bz: 4px;
+  --room: color-mix(in srgb, var(--wall) 80%, var(--ink-2));
+  --shell: var(--sheet);
+  --body: var(--ink);
+  --off: color-mix(in srgb, var(--ink) 82%, var(--wall));
+  --beam: 0.3;
+  --peak: 10%;
+  --frame: 8px;
+  --pw: 21cqw;
+  --pb: 1.8cqw;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 350 / 440;
+  container: pro-house / size;
+}
+
+.dark .pro-house,
+.oled .pro-house {
+  --room: var(--well);
+  --shell: var(--line);
+  --body: var(--edge);
+  --off: var(--wall);
+  --beam: 0.42;
+}
+
+.pro-house[data-tall] {
+  --shell: var(--edge);
+  --frame: 5px;
+}
+
+.dark .pro-house[data-tall],
+.oled .pro-house[data-tall] {
+  --shell: var(--line);
+}
+
+.pro-shell {
+  position: absolute;
+  inset: 0;
+  background: var(--shell);
+  clip-path: polygon(0 var(--peak), 50% 0, 100% var(--peak), 100% 100%, 0 100%);
+}
+
+.pro-inside {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--room);
+  clip-path: polygon(
+    var(--frame) calc(var(--peak) + var(--frame) * 0.7),
+    50% var(--frame),
+    calc(100% - var(--frame)) calc(var(--peak) + var(--frame) * 0.7),
+    calc(100% - var(--frame)) calc(100% - var(--frame)),
+    var(--frame) calc(100% - var(--frame))
+  );
+}
+
+.pro-beam {
+  --behind: var(--room);
+  position: absolute;
+  top: -5cqh;
+  left: 0;
+  width: 100cqw;
+  height: 110cqh;
+  transform: skewX(var(--light-angle));
+  filter: blur(2px);
+  background:
+    linear-gradient(transparent 0 46%, var(--behind) 46% 49%, transparent 49%),
+    repeating-linear-gradient(90deg, transparent 0 var(--pb), var(--sun) var(--pb) var(--pw));
+}
+
+.oled .pro-beam {
+  filter: none;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 var(--pb),
+    var(--edge) var(--pb) calc(var(--pb) + 1px),
+    transparent calc(var(--pb) + 1px) var(--pw)
+  );
+}
+
+.pro-inside .pro-beam {
+  opacity: var(--beam);
+}
+
+.pro-floor,
+.pro-wall,
+.pro-stand {
+  position: absolute;
+  background: var(--shell);
+}
+
+.pro-floor {
+  right: 0;
+  left: 0;
+  height: var(--frame);
+}
+
+.pro-wall {
+  width: var(--frame);
+}
+
+.pro-floor[data-n="1"] {
+  top: 36%;
+}
+
+.pro-floor[data-n="2"] {
+  top: 66%;
+}
+
+.pro-wall[data-n="1"] {
+  top: 36%;
+  left: 62%;
+  height: 30%;
+}
+
+.pro-wall[data-n="2"] {
+  top: 66%;
+  bottom: 0;
+  left: 38%;
+}
+
+.pro-dev {
+  position: absolute;
+  top: calc(var(--y) * 1cqh);
+  left: calc(var(--x) * 1cqw);
+  width: calc(var(--dw) * 1cqw);
+  aspect-ratio: var(--ar);
+}
+
+.pro-glass {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: var(--bz) solid var(--body);
+  border-radius: var(--rr, 8px);
+  background: var(--off);
+}
+
+.pro-lit {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(100deg, var(--wall), var(--wall-hi));
+  opacity: 0;
+  transition: opacity var(--time-dawn) var(--ease-light);
+}
+
+.pro-lit[data-on] {
+  opacity: 1;
+}
+
+@starting-style {
+  .pro-house[data-tall] .pro-lit[data-on] {
+    opacity: 0;
+  }
+}
+
+.pro-lit .pro-beam {
+  --behind: var(--wall);
+  top: calc(var(--y) * -1cqh - var(--bz) - 5cqh);
+  left: calc(var(--x) * -1cqw - var(--bz));
+}
+
+.pro-lit > :not(.pro-beam) {
+  position: relative;
+}
+
+.pro-dev[data-room="study"]::after {
+  position: absolute;
+  top: 100%;
+  right: -9%;
+  left: -9%;
+  height: 1.4cqh;
+  border-radius: 0 0 6px 6px;
+  background: var(--edge);
+  content: "";
+}
+
+.pro-dev[data-room="bed"] {
+  --x: 62;
+  --y: 21;
+  --dw: 9;
+  --ar: 9 / 17;
+  --rr: 6px;
+  --bz: 3px;
+}
+
+.pro-dev[data-room="study"] {
+  --x: 13;
+  --y: 45;
+  --dw: 34;
+  --ar: 16 / 10;
+}
+
+.pro-dev[data-room="hall"] {
+  --x: 74;
+  --y: 43;
+  --dw: 15;
+  --ar: 3 / 4;
+  --bz: 3px;
+}
+
+.pro-dev[data-room="kitchen"] {
+  --x: 9;
+  --y: 76;
+  --dw: 21;
+  --ar: 4 / 3;
+  --bz: 3px;
+}
+
+.pro-dev[data-room="living"] {
+  --x: 47;
+  --y: 74;
+  --dw: 44;
+  --ar: 16 / 9;
+}
+
+.pro-stand[data-room="bed"] {
+  top: calc(21cqh + 13.6cqw * 1.26);
+  bottom: 64%;
+  left: 55cqw;
+  width: 24cqw;
+}
+
+.pro-stand[data-room="study"] {
+  top: calc(46.2cqh + 21.25cqw);
+  right: 46cqw;
+  bottom: 34%;
+  left: 8cqw;
+}
+
+.pro-stand[data-room="kitchen"] {
+  top: calc(76cqh + 15.75cqw);
+  bottom: 0;
+  left: 0;
+  width: 38%;
+}
+
+.pro-stand[data-room="hall"] {
+  display: none;
+}
+
+.pro-room {
+  position: absolute;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.pro-room[data-room="bed"] {
+  top: 29cqh;
+  left: 5cqw;
+}
+
+.pro-room[data-room="study"] {
+  top: 38.6cqh;
+  left: 5cqw;
+}
+
+.pro-room[data-room="hall"] {
+  top: 38.6cqh;
+  left: 67cqw;
+}
+
+.pro-room[data-room="kitchen"] {
+  top: 69cqh;
+  left: 5cqw;
+}
+
+.pro-room[data-room="living"] {
+  top: 69cqh;
+  left: 43cqw;
+}
+
+@media (min-width: 600px) {
+  .pro-house:not([data-tall]) {
+    --bz: 6px;
+    --peak: 17%;
+    --frame: 10px;
+    --pw: 15.4cqw;
+    --pb: 1.3cqw;
+    aspect-ratio: 1248 / 600;
+  }
+
+  .pro-house:not([data-tall]) .pro-floor[data-n="1"] {
+    top: 52%;
+  }
+
+  .pro-house:not([data-tall]) .pro-floor[data-n="2"] {
+    display: none;
+  }
+
+  .pro-house:not([data-tall]) .pro-wall[data-n="1"] {
+    top: 2%;
+    left: 40%;
+    height: 50%;
+  }
+
+  .pro-house:not([data-tall]) .pro-wall[data-n="2"] {
+    top: 52%;
+    left: 31%;
+  }
+
+  .pro-house:not([data-tall]) .pro-dev[data-room="bed"] {
+    --x: 22;
+    --y: 28.5;
+    --dw: 4;
+  }
+
+  .pro-house:not([data-tall]) .pro-dev[data-room="study"] {
+    --x: 58;
+    --y: 20;
+    --dw: 18;
+  }
+
+  .pro-house:not([data-tall]) .pro-dev[data-room="kitchen"] {
+    --x: 10;
+    --y: 67;
+    --dw: 11;
+  }
+
+  .pro-house:not([data-tall]) .pro-dev[data-room="living"] {
+    --x: 45;
+    --y: 65;
+    --dw: 22;
+    --rr: 10px;
+  }
+
+  .pro-house:not([data-tall]) .pro-dev[data-room="hall"] {
+    --x: 86;
+    --y: 65;
+    --dw: 7;
+  }
+
+  .pro-house:not([data-tall]) .pro-stand[data-room="bed"] {
+    top: calc(28.5cqh + 7.56cqw);
+    bottom: 48%;
+    left: 18cqw;
+    width: 12cqw;
+  }
+
+  .pro-house:not([data-tall]) .pro-stand[data-room="study"] {
+    top: calc(21.4cqh + 11.25cqw);
+    right: 18cqw;
+    bottom: 48%;
+    left: 52cqw;
+  }
+
+  .pro-house:not([data-tall]) .pro-stand[data-room="kitchen"] {
+    top: calc(67cqh + 8.25cqw);
+    width: 25cqw;
+  }
+
+  .pro-house:not([data-tall]) .pro-stand[data-room="hall"] {
+    top: 52%;
+    bottom: 0;
+    left: 78cqw;
+    display: block;
+    width: 10px;
+  }
+
+  .pro-house:not([data-tall]) .pro-room[data-room="bed"] {
+    top: 45cqh;
+    left: 2.8cqw;
+  }
+
+  .pro-house:not([data-tall]) .pro-room[data-room="study"] {
+    top: 45cqh;
+    left: 43cqw;
+  }
+
+  .pro-house:not([data-tall]) .pro-room[data-room="kitchen"] {
+    top: 56cqh;
+    left: 2.8cqw;
+  }
+
+  .pro-house:not([data-tall]) .pro-room[data-room="living"] {
+    top: 56cqh;
+    left: 34cqw;
+  }
+
+  .pro-house:not([data-tall]) .pro-room[data-room="hall"] {
+    top: 56cqh;
+    left: 81cqw;
+  }
+}
+
+@media (min-width: 900px) {
+  .pro-house:not([data-tall]) .pro-dev[data-room="living"] {
+    --x: 42;
+    --y: 60;
+    --dw: 25;
+  }
+
+  .pro-house:not([data-tall]) .pro-room {
+    font-size: 15px;
+  }
+}

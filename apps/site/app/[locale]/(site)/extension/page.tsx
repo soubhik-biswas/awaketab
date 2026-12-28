@@ -1,20 +1,26 @@
+import { Hourglass } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import matrix from '../../../../../extension/data/support-matrix.json';
-import { Block, Callout, DataTable, Faq, Prose, Steps, tx } from '@/components/site/blocks';
+import { DataTable, Faq, no, Steps, tx, yes } from '@/components/site/blocks';
 import { JsonLd } from '@/components/site/json-ld';
-import { HeroButtons, PageHero } from '@/components/site/page-hero';
+import { Opening } from '@/components/site/page-hero';
+import { Crosses, Defs, Page, Section } from '@/components/site/page-parts';
+import { Button } from '@/components/ui/button';
+import { Kbd } from '@/components/ui/kbd';
 import { ROUTES, SITE, toolHref } from '@/lib/routes';
 import { englishOnly, pageMetadata, softwareSchema, titleFor } from '@/lib/seo';
+import { PopupPicture, ToolbarIcon } from './popup-picture';
 
-// Until the stores approve the listing the links are store searches, and the note under the buttons says so.
-const STORE = {
-  chrome: 'https://chromewebstore.google.com/search/AwakeTab',
-  edge: 'https://microsoftedge.microsoft.com/addons/search/AwakeTab',
-} as const;
-const LISTED = false as boolean;
 // The one support data file the extension's own manifest reads its minimum version from.
 const MIN_VERSION = matrix.extension.minimumChromeVersion;
+const PERMISSIONS = ['power', 'alarms', 'storage', 'offscreen', 'activeTab', 'sites'] as const;
+const BADGES = [
+  { id: 'none' },
+  { id: 'awake', text: '38', tone: 'awake' },
+  { id: 'paused', text: 'II', tone: 'paused' },
+  { id: 'blocked', text: '!', tone: 'blocked' },
+] as const;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations({ locale: 'en', namespace: 'page.extension' });
@@ -27,16 +33,17 @@ export async function generateMetadata(): Promise<Metadata> {
       kicker: 'Chrome & Edge',
       title: 'Stays awake when the tab isn’t in front.',
       sub: 'Time left on your toolbar',
-      scene: 'welcome',
     },
   });
 }
 
-export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
+export default async function ExtensionPage({ params }: { params: Promise<{ locale: string }> }) {
   await englishOnly(params);
   const t = await getTranslations({ locale: 'en', namespace: 'page.extension' });
+  const td = await getTranslations({ locale: 'en', namespace: 'page.daylight.extension' });
   const canonical = `${SITE}${ROUTES.extension}`;
-  const note = `${t('cta.note', { browsers: 'Chrome and Edge', version: MIN_VERSION })}${LISTED ? '' : ` ${t('cta.pending')}`}`;
+  const site = td('adds.site');
+  const ext = td('adds.extension');
   return (
     <>
       <JsonLd
@@ -51,83 +58,121 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
           ],
         })}
       />
-      <PageHero
-        crumbs={[{ label: 'Product' }, { label: t('h1') }]}
-        eyebrow="Chrome & Edge"
-        h1={t('h1')}
-        lead={t('lead')}
-        scene="welcome"
-        meta={<span>{note}</span>}
-        actions={
-          <HeroButtons
-            primary={{ href: STORE.chrome, label: LISTED ? t('cta.chrome') : t('cta.chromeSearch') }}
-            secondary={{ href: STORE.edge, label: LISTED ? t('cta.edge') : t('cta.edgeSearch') }}
+      <Page>
+        <Opening light={{ p: 0.6, glow: 0.8 }}>
+          <div className="grid gap-10 pt-4 min-[1000px]:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] min-[1000px]:items-center min-[1000px]:gap-18">
+            <div className="min-[1000px]:pt-4 min-[1000px]:pb-14">
+              <h1 className="m-0 type-title">{td('h1')}</h1>
+              <p className="m-0 mt-4.5 at-lead">{td('lead')}</p>
+              <div className="mt-7 flex gap-4 border-y-[1.5px] border-edge py-4">
+                <Hourglass className="mt-0.5 size-6 flex-none" strokeWidth={1.75} aria-hidden="true" />
+                <div className="min-w-0">
+                  <h2 className="m-0 type-subhead">{td('review.title')}</h2>
+                  <p className="m-0 max-w-[48ch]">{td('review.body')}</p>
+                </div>
+              </div>
+              <Button asChild size="lg" className="mt-6 w-full min-[600px]:w-auto">
+                <a href={toolHref()}>{td('website')}</a>
+              </Button>
+            </div>
+            <PopupPicture label={td('picture.label')} tab={td('picture.tab')} status={td('picture.status')} />
+          </div>
+        </Opening>
+
+        <Section id="ext-features" h={td('adds.title')}>
+          <DataTable
+            label={td('adds.title')}
+            cols={[td('adds.question'), site, ext]}
+            template="2fr 1fr 1fr"
+            rows={[
+              [tx(td('adds.view')), yes(td('yes')), yes(td('yes'))],
+              [tx(td('adds.otherTab')), no(td('no')), yes(td('yes'))],
+              [tx(td('adds.otherApp')), no(td('adds.mini')), yes(td('yes'))],
+              [tx(td('adds.closed')), no(td('no')), no(td('no'))],
+              [tx(td('adds.lid')), no(td('no')), no(td('no'))],
+            ]}
           />
-        }
-      />
-      <Block id="ext-steps" h={t('steps.title')}>
-        <Steps
-          items={[
-            { title: t('steps.install.title'), body: t('steps.install.body') },
-            { title: t('steps.pin.title'), body: t('steps.pin.body') },
-            { title: t('steps.press.title'), body: t('steps.press.body') },
-          ]}
-        />
-      </Block>
-      <Block id="ext-features" h={t('features.title')}>
-        <Prose
-          items={[
-            {
-              list: [
-                t('features.lengths'),
-                t('features.badge'),
-                t('features.face'),
-                t('features.options'),
-                t('features.shortcut'),
-              ],
-            },
-          ]}
-        />
-        <Callout tone="warning" title="What it can’t do">
-          {t('limits.running')} {t('limits.lid')} {t('limits.presence')}
-        </Callout>
-      </Block>
-      <Block id="ext-permissions" h={t('permissions.title')} sub={t('permissions.lead')}>
-        <DataTable
-          label={t('permissions.title')}
-          cols={['Permission', 'Why']}
-          template="0.8fr 2fr"
-          rows={(['power', 'alarms', 'storage', 'offscreen', 'activeTab', 'sites'] as const).map((key) => {
-            const [name = '', why = ''] = t(`permissions.${key}`).split(' — ');
-            return [tx(name, true), tx(why)];
-          })}
-        />
-        <Callout tone="lamp" title="Private by default">
-          {t('privacy')}{' '}
-          <a href={`${ROUTES.privacy}#extension`} className="font-semibold text-link underline underline-offset-2">
-            Privacy policy
-          </a>
-        </Callout>
-      </Block>
-      <Block id="ext-ff" label={t('firefox.title')}>
-        <Callout tone="info" title={t('firefox.title')}>
-          {t('firefox.body')}{' '}
-          <a href="/on/firefox" className="font-semibold text-link underline underline-offset-2">
-            {t('firefox.link')}
-          </a>
-        </Callout>
-      </Block>
-      <Block id="ext-faq" h={t('faq.title')}>
-        <Faq items={[1, 2, 3, 4, 5].map((n) => ({ q: t(`faq.q${String(n)}`), a: t(`faq.a${String(n)}`) }))} />
-      </Block>
-      <Block label={t('web')}>
-        <Callout tone="lamp" title={t('band.title')}>
-          {t('web')}{' '}
-          <a href={toolHref()} className="font-semibold text-link underline underline-offset-2">
-            Open the timer
-          </a>
-        </Callout>
-      </Block>
+        </Section>
+
+        <Section id="ext-badge" h={td('badge.title')}>
+          <div className="grid gap-6 min-[1000px]:grid-cols-[3fr_2fr] min-[1000px]:gap-18">
+            <ul
+              role="list"
+              className="m-0 grid list-none grid-cols-2 gap-x-4 gap-y-6 p-0 min-[600px]:grid-cols-4 min-[1000px]:self-start"
+            >
+              {BADGES.map((badge) => (
+                <li key={badge.id} className="grid content-start justify-items-start gap-1 leading-[1.35]">
+                  <ToolbarIcon large {...('text' in badge ? { text: badge.text, tone: badge.tone } : {})} />
+                  <b className="font-semibold">{td(`badge.${badge.id}.name`)}</b>
+                  <span className="type-small text-ink-2">{td(`badge.${badge.id}.means`)}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="m-0 max-w-[68ch] leading-[1.8]">
+              {td.rich('badge.more', { kbd: (chunks) => <Kbd>{chunks}</Kbd> })}
+            </p>
+          </div>
+        </Section>
+
+        <Section>
+          <div className="grid gap-12 min-[600px]:grid-cols-2 min-[1000px]:grid-cols-[6fr_5fr] min-[1000px]:gap-24">
+            <div id="ext-steps" className="scroll-mt-6">
+              <h2 className="m-0 mb-4 type-heading">{td('steps.title')}</h2>
+              <Steps
+                items={[
+                  { title: t('steps.install.title'), body: td('steps.install', { version: MIN_VERSION }) },
+                  { title: t('steps.pin.title'), body: t('steps.pin.body') },
+                  { title: t('steps.press.title'), body: t('steps.press.body') },
+                ]}
+              />
+            </div>
+            <div>
+              <h2 className="m-0 mb-4 type-heading">{td('cannot.title')}</h2>
+              <Crosses
+                items={[
+                  { key: 'closed', text: td('cannot.closed') },
+                  { key: 'lid', text: td('cannot.lid') },
+                  { key: 'presence', text: td('cannot.presence') },
+                  {
+                    key: 'firefox',
+                    text: (
+                      <span id="ext-ff">
+                        {td('cannot.firefox')}{' '}
+                        <a href="/on/firefox" className="at-link">
+                          {t('firefox.link')}
+                        </a>
+                      </span>
+                    ),
+                  },
+                ]}
+              />
+            </div>
+          </div>
+        </Section>
+
+        <Section id="ext-permissions" h={t('permissions.title')} sub={t('permissions.lead')}>
+          <Defs
+            className="min-[1000px]:grid min-[1000px]:grid-cols-2 min-[1000px]:gap-x-12"
+            items={PERMISSIONS.map((key) => {
+              const [name = '', why = ''] = t(`permissions.${key}`).split(' — ');
+              return { key, term: name, text: why.charAt(0).toUpperCase() + why.slice(1) };
+            })}
+          />
+          <p className="m-0 mt-6 max-w-[68ch]">
+            {t('privacy')}{' '}
+            <a href={`${ROUTES.privacy}#extension`} className="at-link">
+              {td('privacyLink')}
+            </a>
+          </p>
+        </Section>
+
+        <Section id="ext-faq" h={t('faq.title')}>
+          <Faq
+            className="max-w-[760px]"
+            items={[1, 2, 3, 4, 5].map((n) => ({ q: t(`faq.q${String(n)}`), a: t(`faq.a${String(n)}`) }))}
+          />
+        </Section>
+      </Page>
     </>
   );
 }
