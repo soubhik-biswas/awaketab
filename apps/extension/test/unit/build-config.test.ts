@@ -125,14 +125,19 @@ describe('i18n', () => {
   });
 });
 
-describe('Glance tokens and fonts', () => {
-  it('carries the Glance colours in dark, light and OLED with no Tailwind layer', async () => {
+describe('Daylight tokens and fonts', () => {
+  it('carries the Daylight colours in dark, light and OLED with no Tailwind layer', async () => {
     const css = await readFile(path.join(EXT, 'src/styles/tokens.css'), 'utf8');
     expect(css.startsWith(':root,\n[data-theme="dark"]')).toBe(true);
-    for (const token of ['--at-volt: #3df58e;', '--at-violet: #9f7bff;', '--at-text-2: #a6afc2;', '--at-red: #ff6b81;'])
+    for (const token of [
+      '--at-wall: #12161d;',
+      '--at-awake: #3df58e;',
+      '--at-ink-2: #b7c0cd;',
+      '--at-blocked: #ff6b81;',
+    ])
       expect(css).toContain(token);
     expect(css).toContain('[data-theme="light"]');
-    expect(css).toContain('--at-violet: #6633f5;');
+    expect(css).toContain('--at-action: #2a3ccb;');
     expect(css).toContain('[data-theme="oled"]');
     expect(css).not.toMatch(/@import|@theme|@apply|@layer/u);
   });
@@ -147,7 +152,6 @@ describe('Glance tokens and fonts', () => {
     ]);
     const ui = await readFile(path.join(EXT, 'src/ui.tsx'), 'utf8');
     expect(ui).toContain("import '@fontsource-variable/inter/opsz.css';");
-    expect(ui).toContain("import '@fontsource-variable/bricolage-grotesque/opsz.css';");
     for (const file of await sources(path.join(EXT, 'entrypoints'))) {
       expect(await readFile(file, 'utf8'), file).not.toMatch(/fonts\.(googleapis|gstatic)\.com/u);
     }

@@ -1,184 +1,273 @@
 body {
-  background: var(--at-surface);
+  background: var(--at-wall);
 }
 
 .xp {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   width: 360px;
-  background: var(--at-surface);
-  color: var(--at-text);
+  min-height: 560px;
+  padding-block: var(--at-s-8);
+  padding-inline: var(--at-s-16);
+  overflow: hidden;
+  background: linear-gradient(100deg, var(--at-wall), var(--at-wall-hi));
+  color: var(--at-ink);
+  --hole: var(--at-wall-hi);
 }
 
-.xp-head {
-  display: flex;
-  align-items: center;
-  gap: var(--at-s-10);
-  padding-block: var(--at-s-14);
-  padding-inline: var(--at-s-16);
-  border-block-end: var(--at-border) solid var(--at-line);
+.xp > .at-light {
+  z-index: -1;
+  mask: linear-gradient(
+    rgb(0 0 0 / calc(1 - var(--veil))) 84px,
+    #000 112px 272px,
+    rgb(0 0 0 / calc(1 - var(--veil))) 300px
+  );
+  transition: --veil var(--at-time-dawn) var(--at-ease-light);
+}
+
+.xp:is([data-state="ready"], [data-state="starting"]) > .at-light {
+  --veil: 1;
+}
+
+[data-theme="oled"] .xp > .at-light {
+  mask: none;
 }
 
 .xp-word {
-  margin: 0;
-  font: var(--at-type-word);
-  letter-spacing: -0.02em;
+  align-self: flex-start;
+  min-height: 44px;
 }
 
-.xp-pill-slot {
-  margin-inline-start: auto;
-  min-width: 0;
-}
-
-.xp-body {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--at-s-14);
-  padding-block: var(--at-s-18) var(--at-s-16);
-  padding-inline: var(--at-s-16);
-  background: radial-gradient(80% 60% at 50% 30%, var(--xp-glow), transparent 70%);
-}
-
-.xp-chips {
-  display: flex;
-  gap: 0;
-  width: 100%;
-  border-radius: var(--at-r-14);
-  background: var(--at-fill);
-  border: var(--at-border) solid var(--at-line);
-}
-
-.xp-chip {
-  position: relative;
-  display: flex;
-  flex: 1;
-  height: 48px;
-  padding-block: var(--at-s-4);
-  padding-inline: var(--at-s-2);
-  border-radius: var(--at-r-14);
-  color: var(--at-text-2);
-  font: var(--at-type-chip);
-}
-
-.xp-chip:first-child {
-  padding-inline-start: var(--at-s-4);
-}
-
-.xp-chip:last-child {
-  padding-inline-end: var(--at-s-4);
-}
-
-.xp-chip[data-state="on"] {
-  color: var(--at-text);
-}
-
-.xp-thumb {
+.xp-options {
   position: absolute;
-  inset-block: var(--at-s-4);
-  inset-inline: var(--at-s-2);
-  border-radius: var(--at-r-12);
-  background: var(--at-fill-sel);
+  inset-block-start: var(--at-s-8);
+  inset-inline-end: var(--at-s-8);
 }
 
-.xp-chip:first-child .xp-thumb {
-  inset-inline-start: var(--at-s-4);
+.xp-status {
+  display: grid;
+  place-content: center;
+  min-height: 32px;
+  margin-block: var(--at-s-4) 0;
+  margin-inline: 0;
+  font: var(--at-type-subhead);
+  font-variant-numeric: tabular-nums;
 }
 
-.xp-chip:last-child .xp-thumb {
-  inset-inline-end: var(--at-s-4);
-}
-
-.xp-chip-text {
-  position: relative;
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--at-r-12);
-}
-
-.xp-chip:hover:not([data-state="on"]) .xp-chip-text {
-  color: var(--at-text);
-}
-
-.xp-alert {
-  margin: 0;
-  font: var(--at-type-meta);
-  color: var(--at-red);
-  text-align: center;
-}
-
-.xp-row {
-  display: flex;
-  gap: var(--at-s-10);
-  width: 100%;
-}
-
-.xp-cta {
-  display: flex;
-  flex: 1;
+.xp-words {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--at-s-10);
-  width: 100%;
-  height: 52px;
-  border-radius: var(--at-r-pill);
-  font: var(--at-type-cta);
-  text-decoration: none;
-  color: var(--at-on-violet);
-  background: linear-gradient(180deg, var(--at-violet-top), var(--at-violet) 45%, var(--at-violet-2));
-  box-shadow: 0 12px 30px var(--at-violet-glow);
-  transition: filter 0.2s var(--at-ease);
+  text-wrap: balance;
 }
 
-.xp-cta:hover {
-  filter: brightness(1.06);
-}
-
-.xp-cta:active {
-  filter: brightness(0.94);
-}
-
-.xp-cta-fix {
-  color: var(--at-on-red);
-  background: var(--at-red);
-  box-shadow: none;
-}
-
-.xp-stop {
+.xp-clock {
   display: flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 52px;
-  height: 52px;
-  border-radius: var(--at-r-pill);
-  color: var(--at-text);
-  background: var(--at-fill-2);
-  border: var(--at-border) solid var(--at-line-2);
+  height: 208px;
+}
+
+.xp-line {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.xp-say {
+  margin: 0;
+  padding-block: var(--at-s-8);
+  font: var(--at-type-say);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.xp-say b {
+  font-weight: 600;
+}
+
+.xp-day {
+  position: relative;
+  height: 68px;
+  margin-inline: var(--at-s-8);
+  color: var(--at-awake);
+}
+
+.xp-day[data-paused="true"] {
+  color: var(--at-paused);
+}
+
+.xp-past,
+.xp-rail,
+.xp-here {
+  position: absolute;
+  inset-inline: 0;
+}
+
+.xp-past {
+  inset-block-start: 21px;
+  height: 2px;
+  background: var(--at-ink-2);
+}
+
+.xp-rail {
+  inset-block-start: 17px;
+  height: 10px;
+  overflow: hidden;
+  border-radius: var(--at-r-round);
+}
+
+.xp-left,
+.xp-here {
+  transform: translateX(calc(var(--p) * 100%));
+  transition: transform var(--at-time-light) var(--at-ease-light);
+}
+
+.xp-left {
+  display: block;
+  height: 100%;
+  background: currentcolor;
+}
+
+.xp-day[data-paused="true"] .xp-left {
+  background: repeating-linear-gradient(90deg, currentcolor 0 14px, transparent 14px 22px);
+}
+
+.xp-here {
+  inset-block-start: 12px;
+  height: 20px;
+}
+
+.xp-here i {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: -10px;
+  width: 20px;
+  height: 20px;
+  border: var(--at-border-here) solid currentcolor;
+  border-radius: 50%;
+  background: var(--at-sheet);
+}
+
+.xp-from,
+.xp-to {
+  position: absolute;
+  inset-block-start: 45px;
+  font: var(--at-type-say);
+  font-variant-numeric: tabular-nums;
+  color: var(--at-ink-2);
+}
+
+.xp-from {
+  inset-inline-start: 0;
+}
+
+.xp-to {
+  inset-inline-end: 0;
+  font: var(--at-type-end);
+  font-variant-numeric: tabular-nums;
+  color: var(--at-ink);
+}
+
+.xp-len {
+  order: 1;
+  padding-block-end: var(--at-s-8);
+}
+
+.xp-again {
+  margin: 0;
+  font: var(--at-type-caption);
+  color: var(--at-ink-2);
+  text-align: center;
+}
+
+.xp-lens {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(56px, 1fr)) minmax(72px, auto);
+  gap: var(--at-s-4);
+}
+
+.xp-chip {
+  position: relative;
+  min-height: 44px;
+  padding-inline: var(--at-s-4);
+  border-radius: var(--at-r-control);
+  font: var(--at-type-choice);
+  text-wrap: balance;
+  transition:
+    color var(--at-time-quick) var(--at-ease-out),
+    background-color var(--at-time-quick) var(--at-ease-out);
+}
+
+.xp-chip:hover {
+  background: var(--at-hover);
+}
+
+.xp-chip:active {
+  background: var(--at-press);
+}
+
+.xp-chip[data-state="on"] {
+  color: var(--at-on-ink);
+}
+
+.xp-chip:disabled {
+  background: none;
+  color: var(--at-ink-2);
+  cursor: not-allowed;
+}
+
+.xp-thumb {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 0;
+  background: var(--at-ink);
+}
+
+.xp-chip:disabled .xp-thumb {
+  border: var(--at-border-edge) solid var(--at-edge);
+  background: none;
+}
+
+.xp-chip-text {
+  position: relative;
+}
+
+.xp-chip[data-state="on"] .xp-chip-text {
+  font-weight: 700;
+}
+
+.xp-act {
+  display: grid;
+  order: 2;
+  gap: var(--at-s-8);
+  padding-block-start: var(--at-s-4);
+}
+
+.xp-act:has(> :nth-child(2)) {
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
 }
 
 .xp-foot {
   display: flex;
+  order: 3;
   align-items: center;
   justify-content: space-between;
-  padding-block: var(--at-s-12);
-  padding-inline: var(--at-s-16);
-  border-block-start: var(--at-border) solid var(--at-line);
-  font: var(--at-type-meta);
-  color: var(--at-text-2);
+  gap: var(--at-s-12);
+  margin-block-start: var(--at-s-8);
+  font: var(--at-type-small);
 }
 
 .xp-open {
-  margin-block: calc(var(--at-s-14) * -1);
-  padding-block: var(--at-s-14);
-  font: var(--at-type-meta-strong);
-  color: var(--at-text);
-  text-decoration: none;
+  text-decoration-line: underline;
 }
 
 .xp-open:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration-thickness: 2px;
 }

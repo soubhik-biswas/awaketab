@@ -439,7 +439,7 @@ export function createController(opts: IControllerOptions): IController {
     const at = now();
     const view = viewOf(lock.state, session);
     const badge: IBadge | null = badgeOf(view, session, at, ext().badge);
-    const next = { text: badge?.text ?? '', bg: badge?.bg ?? '', title: `AwakeTab — ${pillText(view, session, at)}` };
+    const next = { text: badge?.text ?? '', bg: badge?.bg ?? '', title: `AwakeTab, ${pillText(view, session, at)}` };
     try {
       if (next.text !== shown.text) await api.action.setBadgeText({ text: next.text });
       if (badge && next.bg !== shown.bg) {

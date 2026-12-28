@@ -20,7 +20,7 @@ afterEach(() => {
 });
 
 describe('background controller — keep-awake and badge', () => {
-  it('starts from the popup: chrome.power display request, volt badge with minutes, 0.5-min tick, end alarm', async () => {
+  it('starts from the popup: chrome.power display request, green badge with minutes, 0.5-min tick, end alarm', async () => {
     const fake = createFakeChrome();
     const ctl = track(wired(fake));
     const state = await ctl.onMessage({ type: 'start', presetId: 'p60', tab: { tabId: 7, windowId: 1 } });
@@ -32,7 +32,7 @@ describe('background controller — keep-awake and badge', () => {
     expect(fake.badge.text).toBe('60');
     expect(fake.badge.color).toBe(BADGE.awake.bg);
     expect(fake.badge.textColor).toBe(BADGE.awake.fg);
-    expect(fake.badge.title).toBe('AwakeTab — Awake · 60 min');
+    expect(fake.badge.title).toBe('AwakeTab, Awake · 60 min');
     expect(fake.alarms.get(ALARMS.tick)?.periodInMinutes).toBe(0.5);
     expect(Math.abs((fake.alarms.get(ALARMS.end)?.scheduledTime ?? 0) - (state?.session?.endsAt ?? 0))).toBeLessThan(
       50,
@@ -80,7 +80,7 @@ describe('background controller — keep-awake and badge', () => {
     expect(session(fake)?.status).toBe('aborted');
     expect(fake.badge.text).toBe('!');
     expect(fake.badge.color).toBe(BADGE.blocked.bg);
-    expect(fake.badge.title).toBe('AwakeTab — Blocked');
+    expect(fake.badge.title).toBe('AwakeTab, Not awake · the browser said no');
   });
 
   it('reports unsupported honestly when chrome.power is missing and never starts a session', async () => {
@@ -403,7 +403,7 @@ describe('background controller — auto-wake and release when hidden (free)', (
     expect(ctl.state().view).toBe('paused');
     expect(ctl.state().hidden).toBe(true);
     expect(fake.badge.text).toBe('II');
-    expect(fake.badge.title).toBe('AwakeTab — Paused · tab hidden');
+    expect(fake.badge.title).toBe('AwakeTab, Not awake · tab is hidden');
     fake.tabs[0] = { id: 7, windowId: 1, active: true };
     fake.tabs[1] = { id: 8, windowId: 1, active: false };
     await ctl.onTabActivated({ tabId: 7, windowId: 1 });
