@@ -118,7 +118,7 @@ Two more readings belong to the timer rather than the lock. "Paused · 57 min le
 
 Browsers release a wake lock the moment its page is hidden. Switching tabs, minimising the window, changing apps on a phone and locking the phone all count as hidden. That is a rule every browser follows, not a setting AwakeTab can change.
 
-AwakeTab does not hide this. The tab title changes to "Paused", and the end time stays where it was. When you come back, AwakeTab asks again and the pill returns to "Awake" once the browser agrees. If the browser wants a tap first, the pill reads "Tap to resume · tab was hidden" and one tap carries on. A window that is visible but not focused keeps its lock, so AwakeTab can sit beside the document you are reading.
+AwakeTab does not hide this. The tab title changes to "Not awake", and the end time stays where it was. When you come back, AwakeTab asks again and the pill returns to "Awake" once the browser agrees. If the browser wants a tap first, the pill reads "Tap to resume · tab was hidden" and one tap carries on. A window that is visible but not focused keeps its lock, so AwakeTab can sit beside the document you are reading.
 
 ## What else can the screen show?
 

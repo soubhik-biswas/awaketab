@@ -48,7 +48,7 @@ checklist:
   - "Algunos fabricantes de Android además tienen listas de “apps en suspensión” que pueden cerrar el navegador cuando lo dejas en segundo plano."
 faq:
   - q: "¿La pantalla sigue encendida si contesto un WhatsApp en medio de la receta?"
-    a: "No. Al cambiar de app o de pestaña, el navegador libera el bloqueo y el indicador pasa a “En pausa”. Vuelve a AwakeTab y espera a que diga “Despierta” o “Despierta con video” antes de seguir cocinando."
+    a: "No. Al cambiar de app o de pestaña, el navegador libera el bloqueo y el indicador pasa a “Toca para reanudar”. Vuelve a AwakeTab y espera a que diga “Despierta” o “Despierta con video” antes de seguir cocinando."
   - q: "¿Puedo ver la receta en otra app al mismo tiempo?"
     a: "En una tablet, sí: pon la receta y AwakeTab lado a lado (apps en ventanas en iPadOS 26, Split View en iPadOS 18 o anterior, pantalla dividida en Android). En un iPhone solo hay una app al frente, así que AwakeTab no puede mantener despierta una receta abierta en otra app. Si la receta tapa por completo la pestaña, el bloqueo se libera."
   - q: "¿Por qué el iPhone se bloquea a los 30 segundos aunque inicié AwakeTab?"

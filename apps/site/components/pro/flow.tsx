@@ -1,194 +1,189 @@
 'use client';
 
-import { Check, LoaderCircle, Sparkle, X } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
+import { Check, type LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
-import { Scene } from '@/components/scene/scene';
-import { Button } from '@/components/ui/button';
+import { useSyncExternalStore, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
+import { House } from './house';
 
-export const H1 =
-  'm-0 font-display text-[36px] leading-[.98] font-bold tracking-[-0.04em] text-balance outline-none min-[700px]:text-[52px]';
-export const LEAD = 'm-0 text-[17px] leading-[1.55] text-pretty text-muted-foreground-strong min-[700px]:text-[18px]';
-export const PRIMARY = 'h-[52px] w-full gap-2 rounded-full px-[22px] text-[16px] font-bold min-[700px]:w-auto';
-const OUTLINE =
-  'h-[52px] w-full gap-2 rounded-full border-input px-[22px] text-[16px] font-semibold min-[700px]:w-auto';
-export const LINK =
-  'inline-flex min-h-11 items-center border-0 bg-transparent px-1 text-[15px] font-bold text-lamp underline underline-offset-[3px] outline-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring';
-export const PANEL =
-  'flex w-full flex-col gap-3.5 rounded-[24px] border border-border bg-card p-5 text-left min-[700px]:p-7';
+export const BTNS = 'mt-7 flex flex-wrap items-center gap-3 max-[599px]:[&>*]:w-full';
+export const TEXT_LINK = 'text-ink underline decoration-[1.5px] underline-offset-4 hover:decoration-[3px]';
 
-const STEPS = ['s1', 's2', 's3', 's4'] as const;
-const EASE = [0.16, 1, 0.3, 1] as const;
+const STEPS = ['plan', 'signin', 'pay', 'on'] as const;
+const LAYOUT = {
+  single: 'min-[900px]:grid-cols-[minmax(0,620px)]',
+  summary:
+    'min-[600px]:max-w-[600px] min-[900px]:max-w-none min-[900px]:grid-cols-[minmax(0,620px)_minmax(0,360px)] min-[900px]:items-start min-[900px]:justify-between min-[900px]:gap-[72px]',
+  house:
+    'min-[600px]:grid-cols-[minmax(0,1fr)_280px] min-[900px]:grid-cols-[minmax(0,620px)_380px] min-[900px]:items-center min-[900px]:justify-between min-[900px]:gap-[72px]',
+} as const;
 
-// The Pro accent: one serif-italic word in the volt → mint → violet gradient, as on the Pro panels.
-export function Accent({ children }: { children: ReactNode }) {
-  return (
-    <span className="inline-block bg-clip-text pr-[.06em] font-accent text-[1.08em] font-normal tracking-[-0.01em] whitespace-nowrap text-transparent italic [background-image:linear-gradient(100deg,var(--lamp),#0e8f6a_45%,var(--primary))] dark:[background-image:linear-gradient(100deg,var(--lamp),#7cf0c8_45%,var(--primary))]">
-      {children}
-    </span>
+let opened = 0;
+const noChange = () => () => undefined;
+
+// The moment the page opened, for the dates it promises. Null on the server, whose clock is not the reader's.
+export function useOpenedAt(): number | null {
+  return useSyncExternalStore<number | null>(
+    noChange,
+    () => (opened ||= Date.now()),
+    () => null,
   );
 }
 
-export function Kicker({ children }: { children: ReactNode }) {
+const focusOnMount = (el: HTMLElement | null) => {
+  el?.focus();
+};
+
+export function FlowTitle({ children, focus = false }: { children: ReactNode; focus?: boolean }) {
   return (
-    <span className="inline-flex items-center gap-1.5 font-mono text-[12px] tracking-[.14em] text-primary uppercase">
-      <Sparkle className="size-3.5" fill="currentColor" strokeWidth={0} aria-hidden="true" />
+    <h1 ref={focus ? focusOnMount : null} tabIndex={-1} className="m-0 type-title text-balance outline-none">
       {children}
-    </span>
+    </h1>
   );
 }
 
-// Each step arrives with the system's 420 ms rise; reduced motion shows it in place.
-export function Rise({
-  children,
-  className,
-  role,
-}: {
-  children: ReactNode;
-  className?: string;
-  role?: 'status' | 'alert';
-}) {
-  const still = useReducedMotion();
+export function FlowLead({ children }: { children: ReactNode }) {
+  return <p className="m-0 mt-3 max-w-[56ch] type-body">{children}</p>;
+}
+
+function Steps({ step }: { step: number }) {
+  const t = useTranslations('proflow.daylight.steps');
   return (
-    <motion.section
-      role={role}
-      aria-live={role ? 'polite' : undefined}
-      initial={still ? false : { opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.42, ease: EASE }}
-      className={cn(
-        'relative mx-auto flex w-full max-w-[600px] flex-col items-center gap-[18px] px-5 pt-10 pb-16 text-center min-[700px]:pt-16',
-        className,
-      )}
+    <ol
+      aria-label={t('label')}
+      className="m-0 mb-8 flex list-none gap-2 p-0 min-[600px]:mb-12 min-[600px]:max-w-[720px]"
     >
-      {children}
-    </motion.section>
+      {STEPS.map((key, i) => {
+        const done = i < step;
+        const now = i === step;
+        return (
+          <li
+            key={key}
+            aria-current={now ? 'step' : undefined}
+            className={cn(
+              'flex flex-1 basis-0 flex-col gap-2 border-t-2 border-line pt-3 type-caption text-ink-2 min-[600px]:flex-row min-[600px]:text-[15px]',
+              done && 'border-ink',
+              now && 'border-t-4 border-ink pt-2.5 font-bold text-ink',
+            )}
+          >
+            <span className="flex h-[18px] items-center font-bold min-[600px]:h-auto">
+              {done ? <Check className="size-4" strokeWidth={2.5} aria-hidden="true" /> : i + 1}
+            </span>
+            {t(key)}
+            {done ? <span className="sr-only">{t('done')}</span> : null}
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
-// The Pro flow's bar: the Pro badge, the four steps and the way back to the timer.
-export function FlowHeader({ step, backHref }: { step: number; backHref: string }) {
-  const t = useTranslations('proflow');
+// The page of every Pro and sign-in step: the steps when there are any, the main column and one thing beside it.
+export function FlowFrame({
+  step,
+  aside,
+  house,
+  foot,
+  timerHref,
+  children,
+}: {
+  step?: number | undefined;
+  aside?: ReactNode;
+  house?: 'none' | 'first' | undefined;
+  foot?: string | undefined;
+  timerHref: string;
+  children: ReactNode;
+}) {
+  const t = useTranslations('proflow.daylight.flow');
   return (
-    <div className="flex min-h-[72px] items-center gap-3 border-b border-border px-4 min-[700px]:px-10">
-      <span className="rounded-full bg-primary-soft px-2.5 py-[3px] text-[13px] font-bold text-primary">
-        {t('flow.pro')}
-      </span>
-      <span className="flex-1" />
-      <ol className="m-0 flex list-none gap-1.5 p-0" aria-label={t('flow.label')}>
-        {STEPS.map((key, i) => {
-          const done = i < step;
-          const cur = i === step;
-          return (
-            <li
-              key={key}
-              aria-current={cur ? 'step' : undefined}
-              className={cn(
-                'inline-flex h-9 items-center gap-2 rounded-full border py-0 pr-3 pl-1.5 text-[14px]',
-                cur
-                  ? 'border-border bg-card font-bold text-foreground'
-                  : 'border-transparent font-medium text-muted-foreground-strong',
-              )}
-            >
-              <span
-                aria-hidden="true"
-                className={cn(
-                  'inline-flex size-6 items-center justify-center rounded-full text-[12px] font-bold',
-                  done
-                    ? 'bg-lamp text-lamp-foreground'
-                    : cur
-                      ? 'bg-foreground text-background'
-                      : 'bg-secondary text-muted-foreground-strong',
-                )}
-              >
-                {done ? <Check className="size-3" strokeWidth={3.5} /> : i + 1}
-              </span>
-              <span className={cn(!cur && 'sr-only min-[900px]:not-sr-only')}>{t(`steps.${key}`)}</span>
-              {done ? <span className="sr-only">{t('flow.done')}</span> : null}
-            </li>
-          );
-        })}
-      </ol>
-      <span className="flex-1" />
-      <Button asChild variant="ghost" className="h-11 gap-2 rounded-[12px] px-3.5 text-[15px] font-semibold">
-        <a href={backHref}>
-          <X className="size-[18px]" strokeWidth={2} aria-hidden="true" />
-          <span className="sr-only min-[700px]:not-sr-only">{t('flow.back')}</span>
-        </a>
-      </Button>
+    <div className="-mt-(--site-head) flex flex-col bg-sheet pt-(--site-head) text-ink [--hole:var(--sheet)]">
+      <div className={cn('site-wrap', 'pt-6 pb-12 min-[900px]:pt-10 min-[900px]:pb-[72px]')}>
+        {step === undefined ? null : <Steps step={step} />}
+        <div className={cn('grid gap-10', LAYOUT[house ? 'house' : aside ? 'summary' : 'single'])}>
+          <div className="min-w-0">{children}</div>
+          {house ? (
+            <div className="mx-auto w-full max-w-[300px] min-[600px]:max-w-[380px]">
+              <House lit={house} tall />
+            </div>
+          ) : (
+            aside
+          )}
+        </div>
+      </div>
+      <div className="border-t border-line">
+        <div className={cn('site-wrap', 'flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3')}>
+          <p className="m-0 type-small text-ink-2">{foot ?? t('free')}</p>
+          <a href={timerHref} className={cn(TEXT_LINK, 'inline-flex min-h-11 items-center type-small font-medium')}>
+            {t('back')}
+          </a>
+        </div>
+      </div>
     </div>
   );
 }
 
-function Actions({ children }: { children: ReactNode }) {
-  return <div className="flex w-full flex-wrap justify-center gap-2.5">{children}</div>;
+export interface IFact {
+  name: string;
+  value: ReactNode;
+  note?: string;
 }
 
-export function Processing({ title, lead }: { title: string; lead: string }) {
+export function Facts({ items, className }: { items: readonly IFact[]; className?: string }) {
   return (
-    <Rise role="status">
-      <LoaderCircle
-        className="size-14 animate-spin text-lamp motion-reduce:animate-none"
-        strokeWidth={2}
-        aria-hidden="true"
-      />
-      <h1 className={H1} tabIndex={-1}>
-        {title}
-      </h1>
-      <p className={LEAD}>{lead}</p>
-    </Rise>
+    <dl className={cn('m-0', className)}>
+      {items.map(({ name, value, note }) => (
+        <div key={name} className="flex justify-between gap-4 border-b border-line py-3 leading-[1.4]">
+          <dt className="text-ink-2">{name}</dt>
+          <dd className="m-0 text-end font-semibold">
+            {value}
+            {note ? <span className="block type-small text-ink-2">{note}</span> : null}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
-export interface IFlowAction {
-  label: string;
-  href?: string;
-  onClick?: () => void;
-}
+const SIGNAL = { info: 'text-info', blocked: 'text-blocked', paused: 'text-paused' } as const;
 
-function ActionButton({ action, primary }: { action: IFlowAction; primary: boolean }) {
-  const cls = primary ? PRIMARY : OUTLINE;
-  const variant = primary ? 'default' : 'outline';
-  return action.href ? (
-    <Button asChild variant={variant} className={cls}>
-      <a href={action.href}>{action.label}</a>
-    </Button>
-  ) : (
-    <Button type="button" variant={variant} className={cls} onClick={action.onClick}>
-      {action.label}
-    </Button>
-  );
-}
-
-// A finished or failed step: its scene, a headline, one line and at most two ways on.
-export function Outcome({
-  scene,
+// One fact and what to do about it, in the flow of the page.
+export function Say({
+  icon: Icon,
+  tone,
   title,
-  lead,
-  primary,
-  secondary,
-  tone = 'status',
+  children,
+  className,
 }: {
-  scene: 'success' | 'error' | 'noitems' | 'expired';
-  title: ReactNode;
-  lead: ReactNode;
-  primary: IFlowAction;
-  secondary?: IFlowAction;
-  tone?: 'status' | 'alert';
+  icon: LucideIcon;
+  tone: keyof typeof SIGNAL;
+  title: string;
+  children?: ReactNode;
+  className?: string;
 }) {
   return (
-    <Rise role={tone}>
-      <Scene scene={scene} width={260} decorative />
-      <h1 className={H1} tabIndex={-1}>
-        {title}
-      </h1>
-      <p className={LEAD}>{lead}</p>
-      <Actions>
-        <ActionButton action={primary} primary />
-        {secondary ? <ActionButton action={secondary} primary={false} /> : null}
-      </Actions>
-    </Rise>
+    <div
+      role={tone === 'blocked' ? 'alert' : 'status'}
+      className={cn(
+        'flex gap-3 rounded-panel bg-wall-hi px-5 py-4 text-start leading-[1.4] text-ink dark:bg-well dark:inset-ring-[1.5px] dark:inset-ring-line',
+        className,
+      )}
+    >
+      <Icon className={cn('size-6 flex-none', SIGNAL[tone])} strokeWidth={1.75} aria-hidden="true" />
+      <div className="min-w-0">
+        <b className="font-bold">{title}</b>
+        {children ? <p className="m-0 mt-1 type-small">{children}</p> : null}
+      </div>
+    </div>
+  );
+}
+
+// A price that is not set shows as a dash and is said in words.
+export function NoPrice() {
+  const t = useTranslations('proflow.daylight.plan');
+  return (
+    <>
+      <span aria-hidden="true">–</span>
+      <span className="sr-only">{t('noPrice')}</span>
+    </>
   );
 }

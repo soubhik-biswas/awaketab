@@ -30,7 +30,7 @@ compare:
     - what: "How it keeps the Mac awake"
       cells: ["Screen Wake Lock API; Chrome holds a \"no display sleep\" power assertion", "A power assertion from Terminal: `-i` stops idle sleep, `-di` also keeps the display on"]
     - what: "With the tab hidden or the window covered"
-      cells: ["Stops. The pill says \"Paused\" and asks again when you return.", "Keeps holding, whatever window is in front"]
+      cells: ["Stops. The pill says \"Tap to resume\" and asks again when you return.", "Keeps holding, whatever window is in front"]
     - what: "Screen off, Mac awake"
       cells: ["No, it keeps the display on", "Yes, with `caffeinate -i`"]
     - what: "When it ends"

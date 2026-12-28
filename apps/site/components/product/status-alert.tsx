@@ -1,8 +1,7 @@
 import * as React from 'react';
-import { cn } from 'cn';
-import { CircleCheck, EyeOff, Info, TriangleAlert, type LucideIcon } from 'lucide-react';
+import { CircleAlert, CircleCheck, Info, TriangleAlert, type LucideIcon } from 'lucide-react';
 
-import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Alert, AlertAction, AlertClose, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 
 type TStatusAlertVariant = 'info' | 'success' | 'paused' | 'refused';
@@ -17,32 +16,42 @@ export interface IStatusAlertProps extends Omit<React.ComponentProps<'div'>, 'ti
   title: React.ReactNode;
   icon?: LucideIcon;
   action?: IStatusAlertAction;
+  onClose?: () => void;
+  closeLabel?: string;
 }
 
 const ICON: Record<TStatusAlertVariant, LucideIcon> = {
   info: Info,
   success: CircleCheck,
-  paused: EyeOff,
-  refused: TriangleAlert,
+  paused: TriangleAlert,
+  refused: CircleAlert,
 };
 
-export const alertActionClasses =
-  'relative h-9 border-current bg-transparent px-3 after:absolute after:-inset-1 text-[13px] text-current hover:border-current hover:bg-card active:border-current active:bg-card';
-
-export function StatusAlert({ variant, title, icon, action, children, className, ...props }: IStatusAlertProps) {
+// A message for narrow places: the action always goes under the words.
+export function StatusAlert({
+  variant,
+  title,
+  icon,
+  action,
+  onClose,
+  closeLabel = 'Close',
+  children,
+  ...props
+}: IStatusAlertProps) {
   const Icon = icon ?? ICON[variant];
   return (
-    <Alert variant={variant} className={className} {...props}>
+    <Alert variant={variant} layout="stack" {...props}>
       <Icon aria-hidden="true" />
       <AlertTitle>{title}</AlertTitle>
       {children ? <AlertDescription>{children}</AlertDescription> : null}
       {action ? (
         <AlertAction>
-          <Button variant="outline" className={cn(alertActionClasses)} onClick={action.onClick}>
+          <Button variant="secondary" onClick={action.onClick}>
             {action.label}
           </Button>
         </AlertAction>
       ) : null}
+      {onClose ? <AlertClose label={closeLabel} onClick={onClose} /> : null}
     </Alert>
   );
 }

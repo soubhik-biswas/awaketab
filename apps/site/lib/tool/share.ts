@@ -85,6 +85,10 @@ export function shareLink(origin: string, s: IShareSetup): string {
   const q = new URLSearchParams();
   const preset = presetFor(s.totalSec);
   if (s.length && preset) q.set('preset', preset);
+  else if (s.length) {
+    q.set('preset', 'custom');
+    q.set('minutes', String(Math.min(MAX_MINUTES, Math.max(1, Math.round(s.totalSec / 60)))));
+  }
   if (s.look) {
     q.set('face', s.face);
     q.set('vibe', s.vibe);

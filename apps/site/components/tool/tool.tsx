@@ -1,8 +1,8 @@
 'use client';
 
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import dynamic from 'next/dynamic';
-import { MotionConfig } from 'motion/react';
+import { LazyMotion, MotionConfig } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
 import { useMediaQuery } from 'usehooks-ts';
@@ -14,22 +14,29 @@ import { formatDuration } from '@/lib/format';
 import { clockTime, clockUntil, isLate, secondsOfDay } from '@/lib/tool/clock';
 import { glanceFace } from '@/lib/tool/collections';
 import { addHistory, useHistory } from '@/lib/tool/history';
-import { countSession, firstDone, markSeen, nudgeDue, quietNudge, useJourney } from '@/lib/tool/journey';
+import { countSession, firstDone, markSeen, useJourney } from '@/lib/tool/journey';
 import { iconForLabel, savePreset, usePresets } from '@/lib/tool/presets';
 import { usePro } from '@/lib/tool/pro';
 import { readToolQuery, stripToolQuery } from '@/lib/tool/share';
 import { playChime, setAmbient } from '@/lib/tool/sound';
 import { STAGE_ID } from '@/lib/tool/stage-id';
 import { UPDATE_EVENT, watchForUpdate } from '@/lib/tool/update';
-import { updateSettings, useToolSettings, type IToolSettings, type TThemeChoice } from '@/lib/tool/settings';
+import {
+  closeVideoTip,
+  updateSettings,
+  useToolSettings,
+  videoTipSeen,
+  type IToolSettings,
+  type TThemeChoice,
+} from '@/lib/tool/settings';
 import type { TToolLang } from '@/lib/tool/strings';
 import { toolUi, useToolUi, type TBlockReason, type TPanel } from '@/lib/tool/ui';
 import { isAwake, isLive, remainSec, wake } from '@/lib/wake';
 import { useOnline } from '@/hooks/use-online';
 import { Backdrop } from './backdrop';
-import { Banner } from './banner';
 import { ToolBoundary } from './boundary';
 import {
+  secondsUntil,
   ToolContext,
   useGlance,
   useTickValue,
@@ -38,16 +45,38 @@ import {
   type TBannerKind,
   type TT,
 } from './context';
-import { Dock, DOCK_BOTTOM, DOCK_H } from './dock';
-import { deviceFor } from './fit';
-import { useFrame, useFullscreen, useIdle, useLowBattery, useWakeStill, useWakeValue, type TWakeStill } from './hooks';
+import { CALM_STEP_SEC, deviceFor, LOW_H, LOW_W, roomFor, STEP_SEC } from './fit';
+import {
+  useAway,
+  useFrame,
+  useFullscreen,
+  useIdle,
+  useLowBattery,
+  useShift,
+  useWakeStill,
+  useWakeValue,
+  type TWakeStill,
+} from './hooks';
 import { useKeys } from './keys';
-import { ControlsHint, Nudge, showExtended, showNote, ToolToaster } from './overlays';
+import {
+  clearShort,
+  ControlsCatcher,
+  ShortMessage,
+  showExtended,
+  showNote,
+  showStopped,
+  undoLast,
+  useShortMessage,
+} from './overlays';
 import { LazyPalette, LazyPanels } from './panels/lazy';
 import { START_QUEUED, ToolShell } from './shell';
 import { Stage } from './stage';
-import { TopBar, TopPlaces } from './top-bar';
+import { TabBar, TopBar } from './top-bar';
 import './glance.css';
+
+const features = () => import('./motion-features').then((mod) => mod.default);
+
+const LOW_SEC = 300;
 
 const QaBridge = dynamic(() => import('./qa-bridge').then((m) => m.QaBridge), { ssr: false });
 
@@ -103,31 +132,25 @@ export function Tool({ lang = 'en', initialView, readQuery = true, qa = false, c
   }, []);
   const size = useFrame(ref);
   const state = useWakeValue((snap) => snap.state);
-  // A tab in the background pauses every animation in the tool.
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const sync = () => el.toggleAttribute('data-away', document.visibilityState === 'hidden');
-    sync();
-    document.addEventListener('visibilitychange', sync);
-    return () => document.removeEventListener('visibilitychange', sync);
-  }, []);
+  useAway(ref);
   return (
     <div
       ref={attach}
       lang={lang}
       data-slot="tool"
       data-state={state}
-      className={cn('relative h-dvh w-full overflow-hidden font-sans', className)}
+      className={cn('tm relative isolate h-dvh w-full overflow-hidden font-sans type-body text-ink', className)}
     >
       <ToolBoundary>
-        <MotionConfig reducedMotion="user">
-          {size ? (
-            <ToolApp lang={lang} frame={size} root={root} initialView={initialView} readQuery={readQuery} qa={qa} />
-          ) : (
-            <ToolShell lang={lang} />
-          )}
-        </MotionConfig>
+        <LazyMotion features={features}>
+          <MotionConfig reducedMotion="user">
+            {size ? (
+              <ToolApp lang={lang} frame={size} root={root} initialView={initialView} readQuery={readQuery} qa={qa} />
+            ) : (
+              <ToolShell lang={lang} />
+            )}
+          </MotionConfig>
+        </LazyMotion>
       </ToolBoundary>
     </div>
   );
@@ -146,6 +169,7 @@ function ToolApp({ lang, frame, root, initialView, readQuery, qa }: IAppProps) {
   const t: TT = useTranslations('tool.glance');
   const tf: TT = useTranslations('face');
   const tw: TT = useTranslations('tool.when');
+  const tt: TT = useTranslations('tool.daylight.timer');
   const snap = useWakeStill();
   const settings = useToolSettings();
   const ui = useToolUi();
@@ -156,7 +180,6 @@ function ToolApp({ lang, frame, root, initialView, readQuery, qa }: IAppProps) {
   const online = useOnline();
   const low = useLowBattery();
   const fs = useFullscreen();
-  const touch = useMediaQuery('(hover: none)');
   const calm = useMediaQuery('(prefers-reduced-motion: reduce)');
   const { theme, resolvedTheme, setTheme } = useTheme();
 
@@ -164,18 +187,16 @@ function ToolApp({ lang, frame, root, initialView, readQuery, qa }: IAppProps) {
     // Loaded after the first paint so the sign-in client never weighs on the tool's start.
     void import('@/lib/pro/client').then((m) => m.connectPro());
     markSeen();
+    // The shell's script does this on a full page load, but does not run when the page is reached by a link.
+    if (!/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent))
+      document.documentElement.dataset.keys = 'pc';
   }, []);
 
   const W = frame.w;
   const H = frame.h;
   const device = deviceFor(W);
   const phone = device === 'phone';
-  const tabP = device === 'tabletP';
-  const tabL = device === 'tabletL';
-  const desk = device === 'desktop';
-  const narrow = phone || tabP;
   const faceTheme = resolvedTheme === 'light' ? 'light' : resolvedTheme === 'oled' ? 'oled' : 'dark';
-  const night = faceTheme !== 'light';
   const themeChoice: TThemeChoice = theme === 'light' || theme === 'dark' || theme === 'oled' ? theme : 'auto';
   // Until a dial is picked the clock follows the language: 24-hour in German, Spanish, French and Portuguese.
   const fmt = settings.clockSet ? (settings.h12 ? 12 : 24) : localeDial(lang);
@@ -183,21 +204,37 @@ function ToolApp({ lang, frame, root, initialView, readQuery, qa }: IAppProps) {
   const st = snap.state;
   const live = isLive(st);
   const isSet = st === 'idle' || st === 'starting';
-  const indef = live ? snap.endsAt === null : settings.totalSec === 0;
-  const total = live || st === 'ended' ? snap.totalSec : settings.totalSec;
+  const untilAt = ui.untilAt;
+  const chosen = useWakeValue((s) =>
+    untilAt === null ? settings.totalSec : secondsUntil(untilAt, s.now || Date.now()),
+  );
+  const indef = live ? snap.endsAt === null : chosen === 0;
+  const total = live || st === 'ended' ? snap.totalSec : chosen;
   const panel = ui.panel;
-  const idleOn = (st === 'running' || st === 'fallback') && panel === 'none' && !settings.keepControls;
+  const [videoSeen, setVideoSeen] = useState(videoTipSeen);
+  const qaBanner = ui.qa.banner && ui.qa.banner !== 'none' ? ui.qa.banner : null;
+  // One at a time, the most useful first. Each problem that stops the session has its own words instead.
+  const messages: ReadonlyArray<[TBannerKind, boolean]> = [
+    ['conflict', snap.peerHolds && !live],
+    ['update', ui.update],
+    ['offline', !online],
+    ['fallback', st === 'fallback' && !videoSeen],
+    ['first', st === 'ended' && ui.first],
+  ];
+  const stuck = st === 'blocked' || st === 'unsupported' || st === 'needsyou';
+  const banner: TBannerKind | null = stuck
+    ? null
+    : (qaBanner ?? messages.find(([kind, on]) => on && !ui.closed.includes(kind))?.[0] ?? null);
+  const short = useShortMessage();
+  const idleOn =
+    (st === 'running' || st === 'fallback') && panel === 'none' && !settings.keepControls && !banner && !short;
   const idle = useIdle(idleOn, { root, steady: calm });
   const hidden = ui.qa.controls === 'hidden' || idle.idle;
+  const shift = useShift(hidden && (fs.on || resolvedTheme === 'oled'));
   const still = low || settings.motion === 'still';
   const late = useWakeValue((s) => isLate(secondsOfDay((s.now || Date.now()) + offset)));
   const dim = settings.dim && late;
   const reason = ui.qa.reason ?? reasonFor(snap, low);
-  const qaBanner = ui.qa.banner && ui.qa.banner !== 'none' ? ui.qa.banner : null;
-  const banner: TBannerKind | null =
-    st === 'blocked' || st === 'unsupported' || st === 'fallback' || st === 'needsyou'
-      ? st
-      : (qaBanner ?? (snap.peerHolds ? 'conflict' : !online ? 'offline' : ui.update ? 'update' : null));
 
   const time = useCallback((ms: number) => clockTime(ms, lang, fmt), [lang, fmt]);
   // An end time, with "tomorrow" once it is past midnight.
@@ -226,45 +263,88 @@ function ToolApp({ lang, frame, root, initialView, readQuery, qa }: IAppProps) {
   );
   const faceName = useCallback((face: unknown) => tf(`name.${glanceFace(face)}`), [tf]);
 
-  const latest = useRef({ settings, until, durLong, faceName, t, presets });
+  const latest = useRef({ settings, until, dur, durLong, faceName, t, tt, presets });
   useEffect(() => {
-    latest.current = { settings, until, durLong, faceName, t, presets };
+    latest.current = { settings, until, dur, durLong, faceName, t, tt, presets };
   });
 
   const [announce, setAnnounce] = useState('');
 
   const a: IToolActions = useMemo(() => {
-    const setLength = (sec: number) => {
+    const setLength = (sec: number, end: number | null = null) => {
+      if (isLive(wake.getSnapshot().state)) {
+        if (end === null) wake.setLength(sec);
+        else wake.until(end);
+        return;
+      }
+      toolUi.set({ untilAt: end });
+      // A typed end time is for this session only; the length chosen before it stays the usual one.
+      if (end !== null) return;
       wake.setLength(sec);
-      if (!isLive(wake.getSnapshot().state)) updateSettings({ totalSec: sec });
+      updateSettings({ totalSec: sec });
+    };
+    const begin = () => {
+      const end = toolUi.get().untilAt;
+      if (end !== null && end > Date.now()) wake.until(end);
+      else wake.start(latest.current.settings.totalSec);
     };
     return {
       start: () => {
         const s = wake.getSnapshot().state;
-        if (s === 'ended' || s === 'idle' || s === 'unsupported') wake.start(latest.current.settings.totalSec);
+        if (s === 'ended' || s === 'idle' || s === 'unsupported') begin();
       },
       toggle: () => {
         const s = wake.getSnapshot().state;
-        if (s === 'idle' || s === 'ended') wake.start(latest.current.settings.totalSec);
+        if (s === 'idle' || s === 'ended') begin();
         else wake.toggle();
       },
       pause: () => wake.pause(),
       resume: () => wake.resume(),
-      stop: () => wake.stop(),
+      stop: () => {
+        const s = wake.getSnapshot();
+        if (!isLive(s.state)) {
+          wake.stop();
+          return;
+        }
+        // An older Undo is over before this one starts.
+        clearShort();
+        const until = s.pausedAt ?? Date.now();
+        const sec = s.startedAt === null ? 0 : Math.max(0, (until - s.startedAt - s.pausedMs) / 1000);
+        const l = latest.current;
+        wake.stopWithUndo();
+        showStopped(
+          sec < 60 ? l.tt('stoppedShort') : l.tt('stopped', { dur: l.dur(sec) }),
+          l.t('toast.undo'),
+          () => wake.undoStop(),
+          () => wake.settleStop(),
+        );
+      },
       extend: (sec) => wake.extend(sec),
       shorten: (sec) => {
         const s = wake.getSnapshot();
         if (s.endsAt === null || !isLive(s.state)) return;
-        if (remainSec(s) > sec + 60) wake.until(s.endsAt - sec * 1000);
+        const left = remainSec(s);
+        if (left <= LOW_SEC) {
+          showNote(latest.current.tt('low'));
+          return;
+        }
+        // At least a minute is left, so a key never ends the session.
+        wake.until(s.endsAt - Math.min(sec, left - 60) * 1000, false);
       },
-      undo: () => wake.undoExtend(),
+      undo: () => {
+        if (!undoLast()) wake.undoExtend();
+      },
       setLength,
       useFallback: () => {
         wake.useFallback();
         if (toolUi.get().panel === 'help') toolUi.close();
       },
       checkAgain: () => wake.checkAgain(),
-      takeOver: () => wake.takeOver(),
+      takeOver: () => {
+        const end = toolUi.get().untilAt;
+        wake.takeOver();
+        if (end !== null && end > Date.now()) wake.until(end);
+      },
       reload: () => window.location.reload(),
       open: (p) => toolUi.open(p),
       close: () => toolUi.close(),
@@ -290,9 +370,15 @@ function ToolApp({ lang, frame, root, initialView, readQuery, qa }: IAppProps) {
       },
       savePreset: () => {
         const cur = latest.current;
+        const now = wake.getSnapshot();
+        const end = toolUi.get().untilAt;
         const p = savePreset({
           label: cur.settings.label,
-          totalSec: cur.settings.totalSec,
+          totalSec: isLive(now.state)
+            ? now.totalSec
+            : end === null
+              ? cur.settings.totalSec
+              : secondsUntil(end, Date.now()),
           face: cur.settings.face,
           chime: cur.settings.chime !== 'off',
           vibe: cur.settings.vibe,
@@ -302,13 +388,13 @@ function ToolApp({ lang, frame, root, initialView, readQuery, qa }: IAppProps) {
       fullscreen: () => undefined,
       showControls: () => undefined,
       feedback: (rating) => toolUi.set({ panel: 'feedback', rating: rating ?? toolUi.get().rating }),
-      quietNudge: () => quietNudge(),
       setLang: (code) => {
         const url = new URL(window.location.href);
         if (url.pathname.startsWith('/dev/')) {
           url.searchParams.set('lang', code);
+          url.searchParams.set('open', 'language');
           window.location.assign(url.toString());
-        } else if (isLocale(code)) window.location.assign(localePath(code, '/'));
+        } else if (isLocale(code)) window.location.assign(`${localePath(code, '/')}?open=language`);
       },
       update: (patch: Partial<IToolSettings>) => updateSettings(patch),
     };
@@ -344,7 +430,8 @@ function ToolApp({ lang, frame, root, initialView, readQuery, qa }: IAppProps) {
       wake.setLength(q.totalSec);
       updateSettings({ totalSec: q.totalSec });
     }
-    if (q.untilAt) wake.until(q.untilAt);
+    if (q.untilAt && q.autostart === false) toolUi.set({ untilAt: q.untilAt });
+    else if (q.untilAt) wake.until(q.untilAt);
     else if (q.autostart) wake.start(q.totalSec ?? latest.current.settings.totalSec);
   }, [initialView, readQuery]);
 
@@ -361,8 +448,12 @@ function ToolApp({ lang, frame, root, initialView, readQuery, qa }: IAppProps) {
     const offs = [
       wake.on('extended', ({ sec, endsAt: end }) => {
         const l = latest.current;
+        const s = wake.getSnapshot();
+        const added = l.durLong(sec);
         showExtended(
-          l.t('toast.extended', { dur: l.durLong(sec), time: l.until(end + (toolUi.get().qa.offsetMs ?? 0)) }),
+          s.state === 'paused'
+            ? l.tt('added', { dur: added, left: l.dur(remainSec(s)) })
+            : l.t('toast.extended', { dur: added, time: l.until(end + (toolUi.get().qa.offsetMs ?? 0)) }),
           l.t('toast.undo'),
           () => wake.undoExtend(),
         );
@@ -391,12 +482,20 @@ function ToolApp({ lang, frame, root, initialView, readQuery, qa }: IAppProps) {
     };
   }, []);
 
-  // Leaving Time's up (a new start or a stop) puts the first-session card away for good.
+  // Leaving Time's up (a new start or a stop) puts the first-session question away for good. A session that begins
+  // ends the Undo of the one before.
   useEffect(() => {
     if (st !== 'ended' && toolUi.get().first && !ui.qa.first) toolUi.set({ first: false });
-  }, [st, ui.qa.first]);
+    if (live) clearShort('stopped');
+  }, [st, live, ui.qa.first]);
 
-  // A new build announces itself; the banner offers a reload that keeps the session.
+  // A typed end time is used up once a session runs or the time has passed.
+  const passed = useWakeValue((s) => untilAt !== null && (s.now || Date.now()) >= untilAt);
+  useEffect(() => {
+    if (untilAt !== null && (passed || isAwake(st))) toolUi.set({ untilAt: null });
+  }, [untilAt, passed, st]);
+
+  // A new build announces itself; the message offers a reload that keeps the session.
   useEffect(() => {
     const onUpdate = () => toolUi.set({ update: true });
     window.addEventListener(UPDATE_EVENT, onUpdate);
@@ -447,20 +546,23 @@ function ToolApp({ lang, frame, root, initialView, readQuery, qa }: IAppProps) {
     setAnnounce(text[an.kind]);
   }, [snap, until, dur, durLong, t, offset, reason]);
 
+  const closeBanner = useCallback((kind: TBannerKind) => {
+    if (kind === 'fallback') {
+      closeVideoTip();
+      setVideoSeen(true);
+    } else if (kind === 'first') toolUi.set({ first: false });
+    else toolUi.set({ closed: [...toolUi.get().closed, kind] });
+  }, []);
+
+  const lowFrame = H <= LOW_H && W >= LOW_W;
   const g: IGlance = {
     lang,
     t,
     fmt,
     device,
     phone,
-    tabP,
-    tabL,
-    desk,
-    narrow,
-    touch,
     W,
     H,
-    night,
     faceTheme,
     themeChoice,
     settings,
@@ -478,6 +580,7 @@ function ToolApp({ lang, frame, root, initialView, readQuery, qa }: IAppProps) {
     canFullscreen: fs.can,
     panel,
     total,
+    untilAt,
     indef,
     offset,
     startedAt: snap.startedAt,
@@ -486,8 +589,9 @@ function ToolApp({ lang, frame, root, initialView, readQuery, qa }: IAppProps) {
     face: glanceFace(settings.face),
     reason,
     banner,
-    topH: phone ? 64 : 76,
-    dockH: phone ? DOCK_H.phone : DOCK_H.wide,
+    closeBanner,
+    step: calm ? CALM_STEP_SEC : STEP_SEC,
+    topH: phone || lowFrame ? 0 : 76,
     root,
     time,
     until,
@@ -500,36 +604,37 @@ function ToolApp({ lang, frame, root, initialView, readQuery, qa }: IAppProps) {
 
   useKeys(g);
 
-  const due = useWakeValue((s) =>
-    nudgeDue(journey, presets.length, pro.devices.length, (s.now || Date.now()) + offset),
-  );
-  const nudge =
-    st === 'running' && panel === 'none' && !hidden && (ui.qa.nudge === true || (ui.qa.nudge === undefined && due));
+  const room = roomFor(panel, W, H);
   const assertive =
     st === 'blocked' && announce !== '' && announce === t('an.refused', { reason: t(`reason.${reason}`) });
 
   return (
     <ToolContext.Provider value={g}>
-      <Backdrop
-        night={night}
-        narrow={narrow}
-        topH={g.topH}
-        vibe={settings.vibe}
-        motion={settings.motion}
-        still={still}
-        dim={dim}
-        state={st}
-      />
-      <TopBar />
-      <Banner />
-      <Stage />
-      <Dock />
-      <TopPlaces />
-      <ControlsHint />
-      {nudge ? (
-        <Nudge sessions={ui.qa.nudge ? 12 : journey.sessions} presets={ui.qa.nudge ? 2 : presets.length} />
-      ) : null}
-      <ToolToaster bottom={g.dockH + (phone ? DOCK_BOTTOM.phone + 12 : DOCK_BOTTOM.wide + 16)} />
+      <div
+        className="tm-frame"
+        data-mode={isSet || st === 'ended' ? 'ready' : 'run'}
+        data-panel={panel === 'none' ? undefined : panel}
+        data-full={fs.on ? '' : undefined}
+        data-resting={hidden ? '' : undefined}
+      >
+        <Backdrop />
+        <TopBar />
+        <div
+          className="tm-body"
+          style={
+            {
+              paddingInlineEnd: room.end || undefined,
+              paddingBottom: room.bottom || undefined,
+              '--shift': `${shift[0]}px ${shift[1]}px`,
+            } as CSSProperties
+          }
+        >
+          <Stage />
+        </div>
+        <TabBar />
+        <ControlsCatcher />
+        <ShortMessage />
+      </div>
       <LazyPanels />
       <LazyPalette />
       <Surfaces />

@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { Block, Callout } from '@/components/site/blocks';
-import { Chips } from '@/components/site/chips';
-import { PageHero } from '@/components/site/page-hero';
-import { ToolSlot } from '@/components/site/tool-slot';
+import { WRAP } from '@/components/site/article/frame';
+import { Callout } from '@/components/site/blocks';
+import { UntilOpening, UntilTable } from '@/components/site/lists/until';
+import { Button } from '@/components/ui/button';
 import { englishOnly, pageMetadata, titleFor } from '@/lib/seo';
+import { cn } from '@/lib/utils';
 
 type TParams = Promise<{ locale: string; time: string }>;
 
@@ -48,49 +49,74 @@ export default async function Page({ params }: { params: TParams }) {
   await englishOnly(params);
   const { time } = await params;
   const [h, m] = parse(time);
-  const ts = await getTranslations({ locale: 'en', namespace: 'site' });
-  const tt = await getTranslations({ locale: 'en', namespace: 'tool' });
   const here = twelve(h, m);
-  const overnight = h < 10;
-  const at = h * 60 + m;
-  const near = [-30, -15, 15, 30].map((d) => {
-    const x = (at + d + 1440) % 1440;
-    const hh = Math.floor(x / 60);
-    const mm = x % 60;
-    return { href: `/until/${pad(hh)}-${pad(mm)}`, label: twelve(hh, mm), aria: `Keep awake until ${twelve(hh, mm)}` };
+  const shift = (minutes: number): [number, number] => {
+    const at = (h * 60 + m + minutes + 1440) % 1440;
+    return [Math.floor(at / 60), at % 60];
+  };
+  const near = [-30, -15, 15, 30].map((minutes) => {
+    const [hour, minute] = shift(minutes);
+    return { href: `/until/${pad(hour)}-${pad(minute)}`, label: twelve(hour, minute) };
   });
+  const [laterHour, laterMinute] = shift(15);
   return (
-    <>
-      <PageHero
-        eyebrow="Keep awake until"
-        h1={`Keep your screen awake until ${here}`}
-        lead={`AwakeTab works out the length from your device clock, then counts down to ${here}. If ${here} has already passed today, the session ends at ${here} tomorrow, and the pill says “tomorrow”.`}
-      />
-      <Block id="s-tool" label={`Until ${here}`}>
-        <ToolSlot
-          preset="until"
-          minutes={null}
-          eyebrow={ts('tool.eyebrow')}
-          title={`Until ${here}`}
-          desc={`The end time stays fixed while the session runs. +15 min moves it 15 minutes later, and Stop ends it now. The pill reads “${tt('glance.pill.awake', { time: here })}” only while the browser holds the wake lock.`}
-          href={`/?until=${time}`}
-          label={`Keep awake until ${here}`}
-        />
-      </Block>
-      <Block id="about" label="Honest limit">
-        <Callout tone="info" title="Honest limit">
-          {overnight
-            ? 'An overnight session needs this tab in front for the whole night. A hidden tab, a closed lid or another app in front lets the display sleep. Plug in so the battery lasts until morning.'
-            : `The session needs this tab in front until ${here}. A hidden tab, a closed lid or another app in front lets the display sleep. For a long wait, plug in so the battery lasts.`}
-        </Callout>
-      </Block>
-      <Block id="times" h="Nearby times">
-        <Chips label="Nearby times" items={near} />
-        <p className="m-0 text-[15px] text-muted-foreground-strong">
-          Any other time: change the end of this page&apos;s address to the hour and minute you want, in 24-hour time
-          and five-minute steps. /until/17-45 ends at 5:45 PM.
-        </p>
-      </Block>
-    </>
+    <div className="at-page bg-sheet">
+      <UntilOpening hour={h} minute={m} time={here} href={`/?until=${time}`} />
+      <div
+        className={cn(
+          WRAP,
+          'grid items-start gap-16 py-12 min-[900px]:grid-cols-[minmax(0,1fr)_340px] min-[900px]:gap-24 min-[900px]:py-16',
+        )}
+      >
+        <section id="about" aria-labelledby="about-h" className="grid min-w-0 scroll-mt-6 gap-6">
+          <div>
+            <h2 id="about-h" className="m-0 mb-2 type-heading">
+              Today or tomorrow?
+            </h2>
+            <p className="m-0 max-w-[62ch] type-body">
+              Your device’s clock decides. The length is worked out when you press start, and the end time then stays
+              fixed.
+            </p>
+          </div>
+          <UntilTable hour={h} minute={m} time={here} />
+          <p className="m-0 type-body">
+            Need longer once it runs? +15 min moves the end to {twelve(laterHour, laterMinute)}.
+          </p>
+          <Callout id="s-limit" tone="info" title="For a long wait, plug in">
+            The tab has to stay in front until {here}. A hidden tab, a closed lid or another app in front lets the
+            screen sleep.
+          </Callout>
+        </section>
+        <div className="grid gap-8">
+          <nav id="times" aria-labelledby="times-h" className="scroll-mt-6">
+            <h2 id="times-h" className="m-0 mb-3 type-subhead">
+              Nearby times
+            </h2>
+            <ul role="list" className="m-0 grid list-none grid-cols-2 gap-3 p-0">
+              {near.map((item) => (
+                <li key={item.href}>
+                  <Button asChild variant="secondary" className="w-full">
+                    <a href={item.href} aria-label={`Keep awake until ${item.label}`}>
+                      {item.label}
+                    </a>
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <section aria-labelledby="other-h">
+            <h2 id="other-h" className="m-0 mb-2 type-subhead">
+              Any other time
+            </h2>
+            <p className="m-0 mb-3 type-small">
+              Write the time in the address, in 24-hour time and steps of five minutes. This one ends at 5:45 PM:
+            </p>
+            <p className="m-0 rounded-control bg-well px-4 py-3 font-mono text-[15px] font-medium wrap-anywhere">
+              awaketab.com/until/<b className="font-bold">17-45</b>
+            </p>
+          </section>
+        </div>
+      </div>
+    </div>
   );
 }

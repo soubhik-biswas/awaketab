@@ -75,13 +75,13 @@ A wake lock is a request from a web page to keep the display on. The browser gra
 
 ::rows limits
 
-The rest of this page takes each limit in turn. When one of them stops a session, the pill says so instead of pretending: you see "Paused" or "Not awake", never a false "Awake".
+The rest of this page takes each limit in turn. When one of them stops a session, the pill says so instead of pretending: you see "Tap to resume" or "Not awake", never a false "Awake".
 
 ## Why does a hidden tab lose the lock?
 
 Browsers release a wake lock as soon as its page is hidden, so a background tab cannot keep a screen on for a page you are not looking at. Switching apps, minimising the window, changing tabs and locking a phone all count as hidden.
 
-AwakeTab pauses when that happens and asks again when the tab is visible. A window that is on screen but not focused keeps its lock, so you can put AwakeTab beside the document you are reading.
+AwakeTab says so when that happens and asks again when the tab is visible. A window that is on screen but not focused keeps its lock, so you can put AwakeTab beside the document you are reading.
 
 Full-screen slides are the case that catches people out: the presentation covers the tab, so the tab counts as hidden. In desktop Chrome and Edge 116 and later, and desktop Firefox 151 and later, the mini clock keeps AwakeTab visible on top of the slides. The extension, a second window or a longer display timeout for the talk also work. [Keep the screen on while presenting](/for/presentations) covers each option.
 

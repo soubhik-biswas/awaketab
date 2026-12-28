@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { planEnd, untilWall } from './engine';
+import type { IWakeLockHandle } from '@awaketab/wake';
+import { formatClock, shortLeft } from './clock';
+import { EmbedEngine, planEnd, untilWall } from './engine';
 import { embedLoader, loaderConfig } from './loader';
 import { embedPath, parseEmbedQuery, parsePageMessage, reservedHeight } from './protocol';
 import { iframeSnippet, loaderSnippet, DEFAULT_SNIPPET } from './snippet';
-import { addTimer, settleTimers } from './timers';
+import { addTimer, renameTimer, settleTimers } from './timers';
 
 describe('embed protocol', () => {
   it('validates the iframe query', () => {
@@ -62,6 +64,47 @@ describe('embed engine plans', () => {
   });
 });
 
+describe('embed sessions', () => {
+  const lock = (answers: Array<'held' | 'denied'>) =>
+    ({
+      state: 'idle',
+      advice: null,
+      on: () => () => undefined,
+      request: () => Promise.resolve(answers.shift() ?? 'held'),
+      release: () => Promise.resolve(),
+      destroy: () => undefined,
+    }) as unknown as IWakeLockHandle;
+
+  it('keeps the screen on until the last kitchen timer, and never shortens a session', async () => {
+    const engine = new EmbedEngine(() => lock(['held']));
+    const end = Date.now() + 600_000;
+    await engine.start(end);
+    engine.holdUntil(end - 60_000);
+    expect(engine.getSnapshot().session?.endsAt).toBe(end);
+    engine.holdUntil(end + 60_000);
+    expect(engine.getSnapshot().session?.endsAt).toBe(end + 60_000);
+    engine.destroy();
+  });
+
+  it('asks again without starting the clock over', async () => {
+    const engine = new EmbedEngine(() => lock(['held', 'denied', 'held']));
+    const end = Date.now() + 600_000;
+    await engine.start(end);
+    await engine.retry();
+    expect(engine.getSnapshot()).toMatchObject({ lock: 'denied', session: { endsAt: end } });
+    await engine.retry();
+    expect(engine.getSnapshot()).toMatchObject({ lock: 'held', session: { endsAt: end } });
+    engine.destroy();
+  });
+
+  it('writes the clock and the time left', () => {
+    expect(formatClock(245_000)).toBe('4:05');
+    expect(formatClock(3_600_000)).toBe('1:00:00');
+    expect(shortLeft(38 * 60_000, 'min', 'h')).toBe('38 min');
+    expect(shortLeft(80 * 60_000, 'min', 'h')).toBe('1 h 20 min');
+  });
+});
+
 describe('kitchen timers', () => {
   it('holds up to three and marks the finished ones', () => {
     let list = addTimer([], 5, 'A', 0, 'a');
@@ -70,6 +113,11 @@ describe('kitchen timers', () => {
     expect(addTimer(list, 30, 'D', 0, 'd')).toHaveLength(3);
     const { done } = settleTimers(list, 6 * 60_000);
     expect(done.map((t) => t.id)).toEqual(['a']);
+  });
+
+  it('takes a name and keeps it short', () => {
+    const list = renameTimer(addTimer([], 5, '', 0, 'a'), 'a', 'Lentils'.repeat(9));
+    expect(list[0]?.name).toHaveLength(24);
   });
 });
 

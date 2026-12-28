@@ -81,7 +81,7 @@ Sans HTTPS, l’API est absente : la pastille propose alors « Pas de wake loc
 
 ::note savers
 
-AwakeTab traduit chacun de ces cas en un état visible. La pastille affiche « Allumé » ou « Allumé par vidéo » uniquement quand un verrou est réellement actif ; sinon, elle indique « En pause » ou « Pas allumé », avec la cause. Pour Safari sur iPhone, voyez aussi [notre page dédiée](/fr/on/iphone-safari).
+AwakeTab traduit chacun de ces cas en un état visible. La pastille affiche « Allumé » ou « Allumé par vidéo » uniquement quand un verrou est réellement actif ; sinon, elle indique « Touchez pour reprendre » ou « Pas allumé », avec la cause. Pour Safari sur iPhone, voyez aussi [notre page dédiée](/fr/on/iphone-safari).
 
 ## Méthode et date
 

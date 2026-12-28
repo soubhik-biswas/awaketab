@@ -116,11 +116,31 @@ export class EmbedEngine {
     return result;
   }
 
+  // Asks again for a session whose lock was lost or refused, without starting its clock over.
+  async retry(): Promise<void> {
+    const lock = this.handle();
+    const result = await lock.request();
+    if (!this.snap.session) {
+      void lock.release();
+      return;
+    }
+    this.set({ lock: result, advice: lock.advice });
+    if (isRunning(result)) this.watch();
+  }
+
   stop() {
     void this.lock?.release();
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
     this.set({ session: null, tapNeeded: false, lock: this.lock?.state ?? 'idle' });
+  }
+
+  // A kitchen timer keeps the screen awake while it runs, so a session that would end first moves to its end.
+  holdUntil(endsAt: number) {
+    const s = this.snap.session;
+    if (!s || s.endsAt === null) return;
+    const least = endsAt - (s.pausedAt === null ? 0 : Date.now() - s.pausedAt);
+    if (s.endsAt < least) this.set({ session: { ...s, endsAt: least } });
   }
 
   // Cook mode pauses the countdown with a tap but keeps the screen on, as the hands are busy.

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
+import { drawWidgetPictures } from './widget-pictures.mjs';
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 
@@ -17,3 +18,5 @@ await build({
   define: { __AT_SW_REVISION__: JSON.stringify(randomUUID()), 'self.__SW_MANIFEST': '[]' },
   logLevel: 'warning',
 });
+
+drawWidgetPictures(here('../public/serwist/widgets/'));

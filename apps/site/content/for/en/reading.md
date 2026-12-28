@@ -34,7 +34,7 @@ Articles in the browser can stay awake in this tab. Native reader apps hide the 
 
 ## How the lock works on this page
 
-AwakeTab asks the browser for a screen wake lock from a secure page that is on screen. The pill at the top of the tool says what the browser answered: "Asking the browser…" while it asks, "Awake" once the browser has confirmed the lock, "Paused" when the tab is out of sight, and "Not awake" when the browser refuses, with the cause. Only "Awake" and "Awake via video" mean the screen is being held.
+AwakeTab asks the browser for a screen wake lock from a secure page that is on screen. The pill at the top of the tool says what the browser answered: "Asking the browser…" while it asks, "Awake" once the browser has confirmed the lock, "Tap to resume" when the tab is out of sight, and "Not awake" when the browser refuses, with the cause. Only "Awake" and "Awake via video" mean the screen is being held.
 
 Chrome and Edge 84, Firefox 126, Safari 16.4, Samsung Internet 14 and Opera 70 are the first versions with the Screen Wake Lock API; iPhone and iPad Home Screen apps need iOS 18.4. Older Firefox can use the video fallback after a tap. A browser refuses or takes back the lock when the tab is hidden, when a Permissions-Policy blocks it, when Safari has not had a tap yet, or when Firefox is at 5 % battery or less and not charging. A page without HTTPS has no wake lock at all. Battery savers are not a refusal cause in Chrome or Safari.
 
@@ -57,7 +57,7 @@ Before you walk away, check that the page uses HTTPS, that this tab is in front,
 
 ## When the pill changes
 
-When you hide the tab, the pill changes to "Paused". That is the page telling the truth, not a bug: the browser has taken the lock back, and AwakeTab asks again as soon as you return. Paused time does not count toward a timed session. If the screen must stay on while the tab is hidden, AwakeTab for Chrome uses Chrome's own power setting instead and keeps working with the tab hidden on desktop Chrome and Edge. Firefox and Safari give extensions no power setting, so there the tab has to stay in view.
+When you hide the tab, the pill changes to "Tap to resume". That is the page telling the truth, not a bug: the browser has taken the lock back, and AwakeTab asks again as soon as you return. Paused time does not count toward a timed session. If the screen must stay on while the tab is hidden, AwakeTab for Chrome uses Chrome's own power setting instead and keeps working with the tab hidden on desktop Chrome and Edge. Firefox and Safari give extensions no power setting, so there the tab has to stay in view.
 
 ## Battery, heat and overnight use
 

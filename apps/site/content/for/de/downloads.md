@@ -15,7 +15,7 @@ browsers: []
 os: []
 faq:
   - q: "Kann ich das AwakeTab-Fenster minimieren, während die Datei lädt?"
-    a: "Dann endet der Wake Lock. Sobald Sie minimieren oder den Tab wechseln, gibt der Browser ihn frei, und die Anzeige springt auf „Pausiert“. Ab da gelten wieder Ihre normalen Energieeinstellungen. Lassen Sie AwakeTab lieber in einem eigenen, kleinen Fenster sichtbar."
+    a: "Dann endet der Wake Lock. Sobald Sie minimieren oder den Tab wechseln, gibt der Browser ihn frei, und die Anzeige springt auf „Antippen zum Fortsetzen“. Ab da gelten wieder Ihre normalen Energieeinstellungen. Lassen Sie AwakeTab lieber in einem eigenen, kleinen Fenster sichtbar."
   - q: "Verhindert AwakeTab unter Windows den Standby?"
     a: "Ja, solange der Tab sichtbar ist. Chrome und Edge bitten Windows, das Display anzulassen, und solange es an bleibt, geht Windows nicht in den Leerlauf-Ruhezustand. So steht es in Browser-Dokumentation und Quellcode (geprüft am 26. September 2026). Der Energiesparmodus kann das Display dimmen, lehnt den Lock aber nicht ab. Für eine Nacht mit ausgeschaltetem Bildschirm nehmen Sie eine Energieoption oder ein natives Werkzeug."
   - q: "Und auf dem Mac läuft der Download dann durch?"

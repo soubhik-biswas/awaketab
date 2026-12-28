@@ -32,23 +32,16 @@
       },
       "vs": {
         "description": "Compare AwakeTab with Caffeine, Amphetamine, mouse jigglers and other screen-awake tools by mechanism, privacy, browser support and honest limits.",
-        "h1": "Compare tools that keep a screen awake",
-        "pick": "Pick it when",
-        "instead": "{name} instead when",
-        "more": "Read the comparison"
+        "h1": "Compare tools that keep a screen awake"
       },
       "guides": {
         "description": "Step-by-step fixes for screen timeouts, a greyed-out Auto-Lock and screens that still go dark, with what AwakeTab can and cannot change for you.",
-        "h1": "Fix the settings that turn your screen off",
-        "more": "Read the fix"
+        "h1": "Fix the settings that turn your screen off"
       },
       "learn": {
         "description": "How AwakeTab keeps a screen awake, where a web page has to stop, the full browser support matrix, and how every support claim on this site is checked.",
         "h1": "AwakeTab docs"
-      },
-      "start": "Start",
-      "readGuide": "Read the guide",
-      "native": "Native wake lock"
+      }
     },
     "about": {
       "description": "Meet AwakeTab's independent maker and learn how browser wake-lock behavior is tested across devices without overstating what a web page can do.",
@@ -87,32 +80,8 @@
     "extension": {
       "description": "AwakeTab for Chrome and Edge keeps your screen awake from the toolbar while you work in any tab: one click, minutes left on the icon, free, no tracking.",
       "h1": "AwakeTab for Chrome",
-      "lead": "The web app can hold a wake lock only while its tab is visible. The extension asks the browser itself to keep the display awake, so it keeps working in any tab and while you use other apps.",
-      "cta": {
-        "chrome": "Add to Chrome",
-        "edge": "Get it for Edge",
-        "note": "Free. Works in {browsers} (version {version} or later).",
-        "chromeSearch": "Search the Chrome Web Store",
-        "edgeSearch": "Search Edge Add-ons",
-        "pending": "The listing is waiting for store review, so for now these buttons open a store search."
-      },
       "firefox": {
-        "title": "Using Firefox or Safari?",
-        "body": "Firefox and Safari don’t give extensions a power API, so there is no AwakeTab extension for them. The web app keeps the screen awake while its tab is visible.",
         "link": "AwakeTab on Firefox"
-      },
-      "features": {
-        "title": "What it does",
-        "lengths": "Four lengths in the popup: 15 minutes, 30 minutes, 1 hour or no end. It remembers the one you used last.",
-        "badge": "The toolbar badge counts down the minutes left, so you never need to open anything. A paused session shows II and a refused one shows !.",
-        "face": "The popup shows the time left on an AwakeTab clock face, with Pause, Resume and Stop beside it.",
-        "options": "Options add auto-wake on sites you choose, a chime when time is up and release when the tab is hidden. All of it is free.",
-        "shortcut": "Alt+Shift+A starts or stops a session from any tab."
-      },
-      "limits": {
-        "running": "It works only while the browser is running.",
-        "lid": "It can’t stop sleep when you close a laptop lid.",
-        "presence": "It doesn’t keep Teams or Slack showing you as available: presence follows your keyboard and mouse, and AwakeTab never fakes input."
       },
       "permissions": {
         "title": "Permissions, and why",
@@ -125,12 +94,9 @@
         "sites": "Site access (optional, one site at a time) — only for sites you add to “Always keep these sites awake”, so the extension can tell when one is open. Page content is never read."
       },
       "privacy": "The extension has no telemetry and sends no usage statistics. It never sends URLs, tab titles or site names, and it shows no ads.",
-      "web": "Rather not install anything? The web app keeps the screen awake while its tab is visible.",
       "steps": {
-        "title": "Ready in three steps",
         "install": {
-          "title": "Install",
-          "body": "Add it from the Chrome Web Store, or from Edge Add-ons in Edge."
+          "title": "Install"
         },
         "pin": {
           "title": "Pin it",
@@ -153,9 +119,320 @@
         "a4": "Yes. Open chrome://extensions/shortcuts in Chrome, or edge://extensions/shortcuts in Edge, and set your own. Do that too if another extension already uses Alt+Shift+A.",
         "q5": "Does the extension have all the clock faces and backgrounds?",
         "a5": "The popup draws the time left on a clock face. The full gallery of 75 faces, the six living backgrounds, presets and history live in the web app: choose “Open full app” at the bottom of the popup."
+      }
+    },
+    "daylight": {
+      "extension": {
+        "h1": "AwakeTab for Chrome and Edge",
+        "lead": "The website works while its tab is in view. The extension keeps going in any tab, and while you use other apps.",
+        "review": {
+          "title": "Waiting for store review",
+          "body": "It cannot be installed yet. The install button will appear here when the stores approve it."
+        },
+        "website": "Use the website for now",
+        "picture": {
+          "label": "A browser window. The AwakeTab icon in the toolbar shows 38, and its popup says Awake, 38 minutes left, while a spreadsheet is open.",
+          "tab": "Quarterly budget",
+          "status": "Awake · 38 min"
+        },
+        "yes": "Yes",
+        "no": "No",
+        "adds": {
+          "title": "What it adds",
+          "question": "Does the screen stay on?",
+          "site": "Website",
+          "extension": "Extension",
+          "view": "With the tab in view",
+          "otherTab": "In another tab",
+          "otherApp": "Behind another app, or minimised",
+          "mini": "Mini clock only",
+          "closed": "With the browser closed",
+          "lid": "With the laptop lid closed"
+        },
+        "badge": {
+          "title": "The icon tells you everything",
+          "none": {
+            "name": "Nothing running",
+            "means": "The plain icon"
+          },
+          "awake": {
+            "name": "Awake",
+            "means": "Minutes left"
+          },
+          "paused": {
+            "name": "Paused",
+            "means": "The screen may sleep"
+          },
+          "blocked": {
+            "name": "Blocked",
+            "means": "Open it to see why"
+          },
+          "more": "The popup has four lengths: 15 minutes, 30 minutes, 1 hour and no end. <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>A</kbd> starts or stops it from any tab. Options add a chime, release when the tab is hidden, and automatic start on sites you choose."
+        },
+        "steps": {
+          "title": "Once it is in the store",
+          "install": "Add it from the Chrome Web Store, or from Edge Add-ons. It needs version {version} or later."
+        },
+        "cannot": {
+          "title": "What it cannot do",
+          "closed": "Run while the browser is closed.",
+          "lid": "Stop sleep when you close a laptop lid.",
+          "presence": "Keep Teams or Slack showing you as available. It never fakes input.",
+          "firefox": "Work in Firefox or Safari. They give extensions no way to keep a screen on."
+        },
+        "privacyLink": "Privacy for the extension"
       },
-      "band": {
-        "title": "Keep the screen on while you work in other tabs"
+      "library": {
+        "h1": "A wake lock that never says “awake” when it isn’t",
+        "lead": "Seven honest states, a small video fallback, no dependencies. The code AwakeTab itself runs on.",
+        "github": "View on GitHub",
+        "guide": "Read the API guide",
+        "facts": "MIT licence · 3.4 KB gzipped at most · TypeScript · safe on the server",
+        "install": {
+          "title": "Install",
+          "body": "The npm package is coming soon. Until the first version is published, build it from the repository. The files land in <code>packages/wake/dist</code>.",
+          "now": "Now, from the repository",
+          "later": "Once it is published"
+        },
+        "demo": {
+          "title": "Try it in this browser",
+          "browser": "What the browser does",
+          "real": "This browser, for real",
+          "refuses": "Pretend it refuses",
+          "none": "Pretend there is no wake lock",
+          "states": "The seven states",
+          "state": {
+            "idle": "No lock asked for",
+            "requesting": "Asking the browser",
+            "held": "The browser confirmed it",
+            "lost": "The browser let go. Asks again when the tab is visible",
+            "denied": "The browser said no. advice says why, when known",
+            "unsupported": "No wake lock here. request() tries the video",
+            "fallback": "The silent video is really playing"
+          },
+          "hide": "Simulate a hidden tab",
+          "show": "Show the tab again",
+          "log": "Change events",
+          "empty": "Nothing has happened yet. Press request()."
+        },
+        "adapters": {
+          "title": "React, Preact and Vue",
+          "body": "Each adapter is under 400 bytes. It makes the lock when your component mounts and destroys it when it goes."
+        },
+        "options": {
+          "title": "Options",
+          "name": "Option",
+          "default": "Default",
+          "does": "What it does",
+          "fallback": {
+            "default": "'video'",
+            "does": "'none' turns the video off"
+          },
+          "reacquireOnVisible": {
+            "default": "true",
+            "does": "Asks again when the page is visible"
+          },
+          "retry": {
+            "default": "3 attempts, from 500 ms",
+            "does": "false turns it off"
+          },
+          "nudgeIntervalMs": {
+            "default": "20000",
+            "does": "How often the video is checked"
+          }
+        },
+        "versus": {
+          "title": "Beside NoSleep.js",
+          "feature": "Feature",
+          "release": {
+            "name": "Last release",
+            "us": "Maintained",
+            "them": "16 December 2020"
+          },
+          "native": {
+            "name": "Native wake lock",
+            "us": "Yes, first",
+            "them": "Yes, when present"
+          },
+          "state": {
+            "name": "State",
+            "us": "Seven states, with a reason and advice",
+            "them": "One boolean, `isEnabled`"
+          },
+          "reason": {
+            "name": "Why it was refused",
+            "us": "`classifyDenial()` gives a code",
+            "them": "Not reported"
+          },
+          "fallback": {
+            "name": "Fallback",
+            "us": "Loads on first use, stops when hidden",
+            "them": "Looping video, always on"
+          },
+          "size": {
+            "name": "Size, gzipped",
+            "us": "3.4 KB at most, fallback included",
+            "them": "About 3.2 KB"
+          },
+          "types": {
+            "name": "TypeScript and server",
+            "us": "Built in, does nothing on the server",
+            "them": "Community typings, no"
+          },
+          "adapters": {
+            "name": "Adapters",
+            "us": "React, Preact and Vue",
+            "them": "None"
+          }
+        },
+        "limits": {
+          "title": "What no wake lock can do",
+          "body": "It keeps the display on while the page is visible. It does not hold a hidden tab, stop a closed laptop from sleeping, or keep Teams or Slack “Available”. In an iframe, the page around it must set allow=\"screen-wake-lock\"."
+        }
+      },
+      "help": {
+        "placeholder": "Try “battery” or “iPad”",
+        "clear": "Clear the search",
+        "often": "Often asked:",
+        "results": "Results",
+        "zero": "0 topics",
+        "none": "Nothing matches “{q}”.",
+        "noneHint": "Try a shorter word, or one of these.",
+        "try": {
+          "battery": "battery",
+          "ipad": "iPad",
+          "extension": "extension"
+        },
+        "ways": {
+          "dark": {
+            "term": "The screen goes dark",
+            "link": "The three usual causes"
+          },
+          "device": {
+            "term": "It is about one device",
+            "link": "All devices"
+          },
+          "browser": {
+            "term": "It is about one browser"
+          },
+          "other": {
+            "term": "None of these",
+            "link": "Tell us what happened"
+          }
+        },
+        "group": {
+          "for": "Use case",
+          "on": "Device",
+          "vs": "Comparison",
+          "guides": "Guide",
+          "learn": "Learn",
+          "page": "Page"
+        },
+        "dark": {
+          "title": "My screen still goes dark",
+          "sub": "It is nearly always one of these three.",
+          "hidden": {
+            "title": "The tab was hidden",
+            "body": "Browsers let go as soon as you switch tabs or apps. Come back to the tab, or keep the mini clock on top."
+          },
+          "lid": {
+            "title": "The lid was closed",
+            "body": "No web page can stop a closed laptop from sleeping. Leave it open."
+          },
+          "browser": {
+            "title": "The browser is older, or said no",
+            "body": "Update it, or press “Use video” when the timer offers it."
+          },
+          "more": "What a browser tab cannot do"
+        },
+        "more": "More answers",
+        "stuck": {
+          "body": "Tell us from the timer. Pick “Something broke”, and we read every message.",
+          "more": "What to write"
+        },
+        "tell": {
+          "h1": "Still stuck? Tell us what happened.",
+          "lead": "Feedback in the timer, under Settings, is the one place to write to us. It is anonymous, and we read every message.",
+          "write": "Three things to write",
+          "status": "What the status said, word for word. For example “Not awake · the browser said no”.",
+          "before": "What you did just before. Switched tabs, closed the lid, plugged in a monitor.",
+          "expected": "What you expected instead.",
+          "sent": "Sent with your note",
+          "field": {
+            "browser": {
+              "name": "Browser",
+              "text": "Its family name, such as Firefox"
+            },
+            "device": {
+              "name": "Device",
+              "text": "Phone, tablet or desktop"
+            },
+            "sessions": {
+              "name": "Sessions",
+              "text": "How many this browser has run"
+            },
+            "version": {
+              "name": "Version",
+              "text": "The AwakeTab version"
+            }
+          },
+          "note": "No name, account or address. Because of that we cannot write back to you. Answers that help everyone are added to this help centre.",
+          "back": "Back to help"
+        }
+      },
+      "changelog": {
+        "rss": "RSS feed",
+        "latest": "Newest release",
+        "earlier": "Earlier releases",
+        "faces": "Some of the new faces",
+        "kind": {
+          "new": "New",
+          "fixed": "Fixed",
+          "changed": "Changed"
+        }
+      },
+      "status": {
+        "downH1": "Some pages are resting until about {time}.",
+        "downLead": "This is planned maintenance. The timer works as normal on every device.",
+        "silentH1": "The website is not answering.",
+        "offlineH1": "You are offline, so we cannot check.",
+        "checked": "Checked {time}",
+        "checking": "Checking…",
+        "now": "Now, {time}",
+        "about": "About {time}",
+        "timer": {
+          "name": "Timer",
+          "note": "Runs in your browser, also without internet"
+        },
+        "site": {
+          "name": "Website",
+          "note": "Pages, guides and help",
+          "downNote": "Some pages may not open",
+          "silentNote": "Our server did not answer. Try again in a minute",
+          "offlineNote": "Connect to the internet, then check again"
+        },
+        "working": "Working",
+        "paused": "Paused",
+        "silent": "Not answering",
+        "unknown": "Unknown",
+        "again": "Check again",
+        "planned": {
+          "title": "Planned maintenance",
+          "none": "None. When some is planned, it is announced here first."
+        },
+        "help": {
+          "title": "Not working for you?",
+          "body": "Then it is probably the browser or the device."
+        }
+      },
+      "offline": {
+        "line": "No internet connection",
+        "retry": "Try the page again",
+        "retrying": "Checking…"
+      },
+      "notFound": {
+        "code": "Error 404",
+        "looking": "Were you looking for one of these?"
       }
     }
   },
@@ -805,7 +1082,6 @@
       "set": {
         "h1a": "Keep this screen",
         "h1b": "awake.",
-        "howLong": "How long",
         "cta": "Keep awake · {len}",
         "noEnd": "no end",
         "noEndCap": "No end",
@@ -828,13 +1104,7 @@
         "ends": "Ends at {time}"
       },
       "first": {
-        "kicker": "FIRST SESSION DONE · {dur}",
         "h": "How did it go?"
-      },
-      "rate": {
-        "love": "Loved it",
-        "good": "It worked",
-        "bad": "Something broke"
       },
       "dock": {
         "label": "Session controls",
@@ -843,7 +1113,6 @@
         "addAria": "Add {dur}",
         "pause": "Pause",
         "resume": "Resume",
-        "again": "Start again",
         "fix": "See the fix",
         "video": "Use video",
         "stop": "Stop",
@@ -853,57 +1122,16 @@
         "exitFull": "Leave fullscreen"
       },
       "hint": {
-        "move": "Move the pointer for controls",
-        "tap": "Tap anywhere for controls",
         "show": "Show controls"
       },
       "banner": {
-        "blocked": {
-          "battery": {
-            "t": "Battery saver is blocking the wake lock.",
-            "d": "Your screen may still go dark.",
-            "btn": "See the fix"
-          },
-          "unknown": {
-            "t": "The browser turned the wake lock down.",
-            "d": "Your screen may still go dark.",
-            "btn": "See the fix"
-          },
-          "insecure": {
-            "t": "Wake locks need a secure page.",
-            "d": "Your screen may still go dark.",
-            "btn": "See the fix"
-          },
-          "policy": {
-            "t": "This page doesn’t allow a wake lock.",
-            "d": "Your screen may still go dark.",
-            "btn": "See the fix"
-          }
-        },
-        "unsupported": {
-          "t": "This browser has no wake lock.",
-          "d": "A silent, invisible video can keep the screen on instead.",
-          "btn": "Use video"
-        },
-        "fallback": {
-          "t": "Awake through a silent video.",
-          "d": "Works on this browser; keep this tab visible.",
-          "btn": ""
-        },
-        "needsyou": {
-          "t": "The tab was hidden, so the browser let go.",
-          "d": "One tap and the screen stays on again.",
-          "btn": "Resume"
-        },
         "conflict": {
           "t": "Another tab is keeping this screen awake.",
           "d": "Only one tab needs to.",
           "btn": "Take over"
         },
         "offline": {
-          "t": "You’re offline.",
-          "d": "The timer keeps working; sync waits until you’re back.",
-          "btn": ""
+          "t": "You’re offline."
         },
         "update": {
           "t": "A new version is ready.",
@@ -914,12 +1142,6 @@
       "toast": {
         "extended": "{dur} added · now until {time}",
         "undo": "Undo"
-      },
-      "nudge": {
-        "h": "You’ve made it yours.",
-        "d": "{sessions, plural, one {# session} other {# sessions}} and {presets, plural, one {# preset} other {# presets}} in. Running more than one screen? Pro keeps them all in sync.",
-        "try": "Try Pro free",
-        "later": "Not now"
       },
       "tab": {
         "left": "{t} left",
@@ -951,7 +1173,7 @@
           "d": "Saved on this device"
         },
         "help": {
-          "t": "Help & fixes",
+          "t": "Help and fixes",
           "d": "Only shown when something is wrong"
         },
         "studio": {
@@ -959,7 +1181,7 @@
           "d": "Free · make any face yours"
         },
         "feedback": {
-          "t": "Feedback",
+          "t": "Send feedback",
           "d": "Your first sessions shape what we build next"
         },
         "vibes": {
@@ -1000,14 +1222,7 @@
         }
       },
       "faces": {
-        "title": "Faces",
-        "sub": "Tap one — it applies live behind this panel. All {n} are free.",
         "search": "Search {n} faces",
-        "close": "Close faces",
-        "collections": "Collections",
-        "label": "Clock face",
-        "featuredTag": "Featured · {tag}",
-        "none": "No face called “{q}”.",
         "filter": {
           "featured": "Featured",
           "motion": "Numbers",
@@ -1018,29 +1233,14 @@
         }
       },
       "recents": {
-        "week": "THIS WEEK",
-        "awake": "{dur} awake",
-        "streak": "{n}-day streak",
-        "longest": "your longest yet",
-        "noStreak": "Sessions you run show up here",
-        "hours": "Hours awake",
-        "chart": "Hours awake each day this week",
         "presets": "Presets",
         "emptyH": "No presets yet",
-        "emptyD": "Start a session you like, then save it here. One tap brings it back — length, face and vibe.",
-        "save": "Save current as a preset",
         "saved": "Saved as a preset: {name}",
         "history": "History",
         "this": "This session",
-        "sinceNow": "{time} – now",
-        "awakeBadge": "Awake",
-        "untitled": "{face} session",
-        "today": "Today · {date}",
-        "yesterday": "Yesterday · {date}",
-        "note": "History stays on this device. Clear it any time in Settings."
+        "untitled": "{face} session"
       },
       "settings": {
-        "appearance": "Appearance",
         "theme": "Theme",
         "themes": {
           "auto": "System",
@@ -1048,16 +1248,10 @@
           "dark": "Dark",
           "oled": "OLED"
         },
-        "clock": "Clock",
         "h12": "12-hour clock",
-        "h12D": "Shows 11:42 AM instead of 11:42",
-        "secs": "Show seconds",
-        "secsD": "In the tab title",
         "dim": "Dim at night",
-        "dimD": "Softer glow after 10:00 PM",
         "keep": "Keep controls visible",
         "keepD": "The top bar and dock stay on screen while awake",
-        "sound": "Sound",
         "chime": "Chime at the end",
         "chimeD": "Plays once when time is up",
         "chimes": {
@@ -1065,20 +1259,14 @@
           "bell": "Bell",
           "off": "Off"
         },
-        "mixer": "Ambient mixer",
-        "mixerD": "Nature, places, noise and live music",
         "studio": "Face studio",
         "studioD": "Your own accent colour and glow",
-        "more": "More",
         "ambient": "Ambient sound",
-        "ambientD": "Nature, places, noise and live music",
         "language": "Language",
-        "languageD": "Changes text and the time format",
         "share": "Share this setup",
         "shareD": "A link that opens ready to start",
         "clear": "Clear history",
         "clearD": "Presets and settings stay",
-        "privacy": "Privacy",
         "count": "Count my visits",
         "countD": "Cookie-free and anonymous. AwakeTab works the same either way.",
         "account": "Account",
@@ -1103,57 +1291,15 @@
         "seePro": "See Pro"
       },
       "help": {
-        "checked": "We checked at {time}.",
         "video": "Use the video fallback",
         "again": "Check again",
-        "battery": {
-          "h": "The browser said no",
-          "d": "Battery saver looks to be on (the battery is low and unplugged), and this browser ignores wake requests while it is.",
-          "s1": "Plug in, or turn battery saver off",
-          "s1d": "The lock comes back by itself — we keep checking.",
-          "s2": "Or use the video fallback",
-          "s2d": "A silent, invisible video keeps most screens on.",
-          "s3": "Still dimming?",
-          "s3d": "The desktop app can block system sleep as well."
-        },
-        "unknown": {
-          "h": "The browser said no",
-          "d": "This browser turned the wake request down without saying why. A power or battery setting is the usual cause.",
-          "s1": "Plug in, or turn battery saver off",
-          "s1d": "Then tap Check again — it takes a second.",
-          "s2": "Or use the video fallback",
-          "s2d": "A silent, invisible video keeps most screens on.",
-          "s3": "Still dimming?",
-          "s3d": "The desktop app can block system sleep as well."
-        },
-        "insecure": {
-          "h": "This page isn’t secure",
-          "d": "Browsers only allow wake locks on secure (https) pages.",
-          "s1": "Open awaketab.com with https",
-          "s1d": "Check the address starts with https://.",
-          "s2": "Or use the video fallback",
-          "s2d": "A silent, invisible video keeps most screens on."
-        },
-        "policy": {
-          "h": "Not allowed on this page",
-          "d": "The page that embeds AwakeTab doesn’t allow wake locks.",
-          "s1": "Open AwakeTab in its own tab",
-          "s1d": "awaketab.com works the same, with the lock allowed.",
-          "s2": "Or use the video fallback",
-          "s2d": "A silent, invisible video keeps most screens on."
-        },
         "ok": {
-          "h": "Nothing is wrong",
-          "awake": "The browser is holding the wake lock, so this screen stays on.",
-          "rest": "No session is running. If the browser ever refuses the wake lock, the reason and the fix show up here."
+          "h": "Nothing is wrong"
         }
       },
       "studio": {
         "accent": "Accent colour",
-        "glow": "Room glow",
-        "note": "Status colours never change — paused stays amber, blocked stays red — so the clock always tells the truth.",
         "save": "Save as my face",
-        "reset": "Reset to default",
         "swatch0": "Volt",
         "swatch1": "Lime",
         "swatch2": "Amber",
@@ -1163,54 +1309,35 @@
         "swatch6": "Ember"
       },
       "vibes": {
-        "label": "Background vibe",
         "motion": "Motion",
         "still": "Still",
         "calm": "Calm",
-        "lively": "Lively",
-        "note": "Vibes pause on battery saver and under reduced motion. The clock always stays readable."
+        "lively": "Lively"
       },
       "vibe": {
         "aurora": {
-          "n": "Aurora",
-          "d": "Soft northern light, drifting"
+          "n": "Aurora"
         },
         "night": {
-          "n": "Night sky",
-          "d": "Stars, a moon, the odd shooting star"
+          "n": "Night sky"
         },
         "rain": {
-          "n": "Rain on glass",
-          "d": "A calm, rainy window"
+          "n": "Rain on glass"
         },
         "sunset": {
-          "n": "Sunset",
-          "d": "Warm light for the evening"
+          "n": "Sunset"
         },
         "lava": {
-          "n": "Lava lamp",
-          "d": "Bold colour, slowly melting"
+          "n": "Lava lamp"
         },
         "calm": {
-          "n": "Calm",
-          "d": "Nothing moves but the clock"
+          "n": "Calm"
         }
       },
       "sound": {
-        "playing": "Playing: {name}",
-        "ready": "Ready: {name}",
-        "off": "Off · {name}",
-        "silent": "Every layer is off",
-        "silentHint": "Pick a scene or turn a layer on",
-        "fades": "Fades in as the session starts, and out when it pauses or ends",
-        "waits": "Plays while the screen is awake",
-        "preview": "That was a five-second preview; it plays while the screen is awake",
-        "turnOn": "Play ambient sound while awake",
-        "turnOff": "Turn ambient sound off",
         "volume": "Volume",
         "shuffle": "Shuffle",
         "mixes": "Scenes",
-        "count": "{n} on",
         "group": {
           "nature": "Nature",
           "places": "Places",
@@ -1248,44 +1375,26 @@
         }
       },
       "feedback": {
-        "how": "How was it?",
-        "note": "Anything we should know? (optional)",
-        "placeholder": "What worked, what didn’t, what you wish it did",
-        "topics": "Topics",
         "topic": {
           "faces": "Faces",
           "ease": "Ease of use",
           "battery": "Battery",
           "other": "Something else"
         },
-        "privacy": "Sent anonymously with your browser and device type. Your answers shape what we build next.",
         "send": "Send feedback",
         "sending": "Sending…",
-        "retry": "Try again",
-        "later": "Maybe later",
-        "failed": "That didn’t send — check your connection and try again. Nothing was lost.",
-        "thanks": "Thank you — we read every message."
+        "retry": "Try again"
       },
       "share": {
-        "card": "Opens ready to start — one tap and it runs.",
         "link": "Link",
-        "copy": "Copy",
-        "copied": "Copied",
-        "include": "Include",
         "look": "Face and vibe",
         "lookD": "Opens with the same look",
         "length": "Length",
-        "lengthD": "Starts the same timer",
         "start": "Start straight away",
-        "startOn": "On — it starts as soon as it opens",
-        "startOff": "Off — the visitor taps Keep awake",
-        "note": "Links never contain your name, history, device names or location.",
-        "copyLink": "Copy link",
-        "via": "Share via…"
+        "copyLink": "Copy link"
       },
       "clear": {
         "h": "Clear {n, plural, one {# session} other {# sessions}}?",
-        "d": "History and your weekly streak on this device will be deleted. Presets, faces and settings stay. This can’t be undone.",
         "type": "Type CLEAR to confirm",
         "note": "The button unlocks when all five letters match.",
         "go": "Clear {n, plural, one {# session} other {# sessions}}",
@@ -1300,109 +1409,421 @@
         "hi": "Hindi",
         "es": "Spanish",
         "fr": "French",
-        "pt-br": "Portuguese (Brazil)",
-        "note": "Times follow the language: 11:42 AM in English, 11:42 in German, 午前11:42 in Japanese."
-      },
-      "pro": {
-        "kicker": "AWAKETAB PRO",
-        "h1a": "One setup.",
-        "h1b": "Every screen.",
-        "d": "Everything you use today stays free. Pro adds sync for people who run more than one screen.",
-        "plan": "Plan",
-        "yearly": "Yearly",
-        "yearlyPrice": "{price} / year",
-        "yearlyD": "Best value · 14 days free",
-        "monthly": "Monthly",
-        "monthlyPrice": "{price} / month",
-        "monthlyD": "Cancel any time",
-        "save": "SAVE {n}%",
-        "f1": "One setup synced to up to 5 screens",
-        "f2": "Start or stop any screen from one",
-        "f3": "History across devices, with export",
-        "f4": "Priority help from a person",
-        "f5": "Early access to new faces and vibes",
-        "note": "14 days free, then {price} a year. Cancel any time in Settings → Manage plan. Secure checkout by Polar.",
-        "trial": "Start 14-day free trial",
-        "later": "Maybe later"
-      },
-      "proDone": {
-        "h1a": "Pro is on.",
-        "h1b": "Thank you.",
-        "d": "Your 14-day trial has started. Sync is ready — open AwakeTab on another screen and sign in the same way.",
-        "s1": "Open AwakeTab on your other screen",
-        "s1d": "Kitchen tablet, TV, a second laptop.",
-        "s2": "Sign in the same way",
-        "s2d": "Google, GitHub or a passkey — no password.",
-        "s3": "It picks up your setup",
-        "s3d": "Faces, vibes and presets arrive in a second.",
-        "back": "Back to my clock",
-        "manage": "Manage plan"
-      },
-      "plan": {
-        "renews": {
-          "yearly": "Pro · yearly · renews {date}",
-          "monthly": "Pro · monthly · renews {date}",
-          "lifetime": "Pro · paid once"
-        },
-        "active": "Active",
-        "plan": "Plan",
-        "yearly": "Pro · yearly",
-        "yearlyD": "{price} / year · next payment {date}",
-        "change": "Change",
-        "payment": "Payment method",
-        "paymentD": "Handled by Polar",
-        "update": "Update",
-        "screens": "Screens",
-        "screensD": "{n} of {max} in use",
-        "manage": "Manage",
-        "cancel": "Cancel Pro",
-        "cancelD": "Stays on until {date}",
-        "cancelBtn": "Cancel",
-        "receipts": "Receipts",
-        "r1": "Pro · yearly · $12",
-        "r2": "Trial started · $0",
-        "download": "Download",
-        "note": "Cancel any time — Pro stays on until the end of the period you paid for. Your screens keep every free feature.",
-        "done": "Done",
-        "receipt": "Get a receipt",
-        "monthly": "Pro · monthly",
-        "monthlyD": "{price} / month · next payment {date}",
-        "lifetime": "Pro · paid once",
-        "lifetimeD": "No renewals",
-        "allReceipts": "All receipts",
-        "allReceiptsD": "Kept by Polar for every payment",
-        "open": "Open"
-      },
-      "devices": {
-        "kicker": "YOUR SCREENS · {n} OF {max}",
-        "awake": "{n} awake right now",
-        "d": "Start or stop this screen from here; the others show when they joined.",
-        "none": "No screens yet",
-        "noneD": "Sync starts with Pro. Everything else works on this screen without it.",
-        "asleep": "Asleep",
-        "start": "Start",
-        "stop": "Stop",
-        "note": "Pro · sync. Removing a screen signs it out straight away.",
-        "add": "Add a screen",
-        "done": "Done"
+        "pt-br": "Portuguese (Brazil)"
       },
       "pal": {
-        "placeholder": "Type a command or search",
         "session": "Session",
         "goto": "Go to",
-        "extend": "Extend 15 minutes",
         "start": "Keep awake",
-        "extension": "Get the browser extension",
-        "pip": "Open the mini clock",
-        "none": "Nothing matches “{q}”.",
         "move": "move",
-        "run": "run",
-        "count": "{n, plural, one {# command} other {# commands}}"
+        "run": "run"
       },
-      "tagNew": "New",
       "tagHot": "Hot",
       "tagPick": "Staff pick",
       "tagNight": "Night"
+    },
+    "daylight": {
+      "line": {
+        "endTime": "End time",
+        "lengths": "Common lengths",
+        "now": "Now",
+        "orType": "or type it",
+        "placeholder": "{time}, or 1 h 25 min",
+        "type": "Type an end time or a length",
+        "typeNow": "Type an end time or a length, now {value}",
+        "sheetTitle": "When should it end?",
+        "field": "End time or length",
+        "use": "Use this length",
+        "until": "until {time}",
+        "untilStop": "until you stop",
+        "stays": "Stays awake until you stop it.",
+        "started": "Started {start}, ends {end}",
+        "startedOpen": "Started {start}, no end",
+        "short": {
+          "0": "15 m",
+          "1": "30 m",
+          "2": "1 h",
+          "3": "2 h"
+        },
+        "error": {
+          "unread": "We can’t read that. Try {time}, or 1 h 25 min.",
+          "time": "That is not a time. Try {time}.",
+          "short": "The shortest session is 1 minute.",
+          "long": "The longest session is 7 days."
+        }
+      },
+      "mood": {
+        "title": "Mood",
+        "back": "Back",
+        "tab": {
+          "moods": "Moods",
+          "faces": "Face",
+          "vibes": "Vibe",
+          "sound": "Sound"
+        },
+        "lead": "One tap sets the face, the light and the sound.",
+        "noSound": "No sound",
+        "change": "Change one part",
+        "changed": "changed",
+        "changes": "{n, plural, one {with one change} other {with two changes}}",
+        "name": {
+          "rain": "Rain at the window",
+          "late": "Late sun",
+          "quiet": "Quiet night",
+          "clear": "Clear and silent",
+          "deep": "Deep work",
+          "train": "Last train",
+          "lake": "Northern lake",
+          "fire": "By the fire"
+        },
+        "saveName": "Name of this mood",
+        "save": "Save",
+        "cancel": "Cancel",
+        "saved": "{name} is saved",
+        "saveAs": "Save as a mood",
+        "putBack": "Put {name} back",
+        "putBackAll": "Put the mood back",
+        "others": "Other moods",
+        "own": "Your moods",
+        "delete": "Delete {name}",
+        "deleted": "{name} is deleted",
+        "undo": "Undo",
+        "nowOn": "On your timer now:",
+        "loved": "favourite",
+        "tryAgain": "Try again",
+        "percent": "{n} percent",
+        "faces": {
+          "all": "All faces",
+          "favourites": "Favourites",
+          "isFavourite": "Favourite",
+          "add": "Add to favourites",
+          "addThis": "Add {name} to favourites",
+          "compare": "Compare",
+          "compareWith": "Compare {name} with",
+          "using": "On your timer now",
+          "use": "Use {name}",
+          "failed": "The faces did not load.",
+          "howAbout": "How about",
+          "another": "Another",
+          "backTo": "Back to {name}",
+          "surprise": "Surprise me",
+          "found": "{n, plural, one {# face} other {# faces}} for “{q}”",
+          "group": "Group",
+          "count": "{name}, {n, plural, one {# face} other {# faces}}",
+          "none": "No face called “{q}”.",
+          "noneHelp": "Search looks at names and descriptions. Try “moon”, “watch” or “flap”.",
+          "showAll": "Show all {n}",
+          "hands": "Faces with hands",
+          "results": "Results",
+          "empty": "No favourites yet.",
+          "emptyHelp": "Choose a face you like, then tap the heart beside its name. It waits for you here."
+        },
+        "vibe": {
+          "lead": "The light on your wall. It still shows the time left.",
+          "aurora": "Northern light, violet to rose",
+          "night": "Moonlight and a few stars",
+          "rain": "Water running down the window",
+          "sunset": "Low, warm evening light",
+          "lava": "Slow shapes in warm colour",
+          "calm": "Plain daylight, nothing added",
+          "help": "It holds still on battery saver, or when your device asks for less motion.",
+          "held": "Held still because this device is saving battery. It goes back to {motion} by itself."
+        },
+        "studio": {
+          "lead": "Your own colour and light, on any face. The clock beside this panel shows it at once.",
+          "glow": "Glow",
+          "softer": "Softer",
+          "stronger": "Stronger",
+          "help": "The status words and signs keep their own colours, so the clock always tells the truth.",
+          "reset": "Reset",
+          "saved": "Saved on this device"
+        },
+        "sound": {
+          "isOff": "Sound is off",
+          "turnOff": "Turn off",
+          "play": "Play",
+          "playMine": "Play your mix",
+          "say": {
+            "off": "Pick a scene and it starts to play.",
+            "none": "No sound in this mix. Pick a scene or add a sound.",
+            "failed": "This sound could not start.",
+            "tap": "Not playing yet. Your browser holds sound back until you tap.",
+            "starting": "Starting…",
+            "playing": "Playing · stops when the session ends",
+            "listen": "A short listen. It plays with the session.",
+            "paused": "Paused with the session. It comes back when you resume.",
+            "ready": "Ready. It starts with the session."
+          },
+          "count": "{n, plural, one {# sound} other {# sounds}}",
+          "inMix": "In this mix",
+          "level": "{name}, level",
+          "remove": "Turn {name} off",
+          "add": "Add a sound",
+          "build": "Or build your own",
+          "help": "Sound never keeps the screen awake. It fades in with the session and out when it pauses or ends."
+        }
+      },
+      "panels": {
+        "newTab": "opens in a new tab",
+        "clearSearch": "Clear the search",
+        "week": {
+          "title": "This week",
+          "empty": "The hours your screen stays awake show up here.",
+          "total": "{dur} <small>awake this week</small>",
+          "days": "{days, plural, one {# day} other {# days}} so far.",
+          "run": "{days, plural, one {# day} other {# days}} so far, the last {run} in a row.",
+          "later": "still to come",
+          "none": "none",
+          "soFar": "{dur} so far",
+          "today": "Today"
+        },
+        "presets": {
+          "ends": "Start now, ends {time}",
+          "noEnd": "Start now, no end",
+          "name": "Preset {n}",
+          "replaced": "{name} is on, until {time}",
+          "replacedNoEnd": "{name} is on, no end",
+          "empty": "Save a length, a face and a vibe under one name, and start them with one tap.",
+          "saveSetup": "Save {setup}",
+          "save": "Save this one"
+        },
+        "history": {
+          "today": "Today",
+          "yesterday": "Yesterday",
+          "sinceThen": "{from} to now",
+          "span": "{from} to {to}",
+          "empty": "Nothing yet. A session is listed when it ends, and only on this device.",
+          "note": "History stays on this device. You can clear it in Settings."
+        },
+        "clear": {
+          "d": "Your history and weekly view go from this device. Presets, faces and settings stay. This cannot be undone.",
+          "match": "It matches. You can clear now."
+        },
+        "language": {
+          "lead": "Changes the text and how times are written.",
+          "keys": "Arrow keys move through the list. Enter or Space changes the language."
+        },
+        "help": {
+          "battery": {
+            "h": "Battery saver is in the way",
+            "d": "The battery is low and not charging. This browser refuses to keep the screen on until that changes.",
+            "plug": {
+              "t": "Plug in, or turn battery saver off",
+              "d": "AwakeTab keeps checking and starts by itself."
+            }
+          },
+          "unknown": {
+            "h": "The browser gave no reason",
+            "d": "It turned the request down without saying why. A power or battery setting is the usual cause.",
+            "plug": {
+              "t": "Plug in, or turn battery saver off",
+              "d": "Then choose Check again. It takes a second."
+            }
+          },
+          "insecure": {
+            "h": "This page is not secure",
+            "d": "Browsers keep the screen on only for pages that start with https.",
+            "open": {
+              "t": "Open the secure page",
+              "d": "The address should start with https://awaketab.com."
+            },
+            "btn": "Open the secure page"
+          },
+          "policy": {
+            "h": "This website does not allow it",
+            "d": "AwakeTab is shown inside another page, and that page has not given it permission.",
+            "open": {
+              "t": "Open AwakeTab in its own tab",
+              "d": "It works the same there, with permission."
+            },
+            "btn": "Open in its own tab"
+          },
+          "video": {
+            "t": "Or use the video fallback",
+            "d": "A silent, invisible video keeps most screens on. It uses a little more battery."
+          },
+          "timeout": {
+            "t": "Still going dark?",
+            "d": "Set a longer screen timeout in the power settings of this device."
+          },
+          "checking": "Checking…",
+          "checked": "Checked at {time}",
+          "needsyou": {
+            "h": "The browser let go of the screen",
+            "d": "It may go dark now. The clock kept running. Choose Resume to keep the screen on again."
+          },
+          "unsupported": {
+            "h": "This browser cannot keep the screen on",
+            "d": "A silent, invisible video can do it instead on most screens. It uses a little more battery."
+          },
+          "ok": {
+            "awake": "The browser is keeping this screen on. We checked at {time}.",
+            "paused": "The session is paused, so the screen may go dark. Resume it when you are ready.",
+            "rest": "No session is running. If the browser refuses to keep the screen on, the reason and the fix show up here."
+          },
+          "facts": {
+            "browser": "Browser",
+            "tab": "Tab",
+            "page": "Page",
+            "ends": "Ends",
+            "lock": "Holding the screen on since {time}",
+            "video": "A silent video keeps it on since {time}",
+            "front": "In front, as it needs to be",
+            "secure": "Secure",
+            "plain": "Not secure",
+            "at": "{time}, then the screen may sleep",
+            "open": "When you stop it"
+          },
+          "dark": "Still going dark?",
+          "device": "Fix the settings on this device",
+          "deviceD": "Steps for Windows, macOS, iPhone and Android",
+          "limits": "What a browser cannot do",
+          "limitsD": "Closed lids, work policies, low power mode",
+          "tell": "Tell us what happened"
+        },
+        "share": {
+          "noLength": "Their own length",
+          "own": "Their own face and vibe",
+          "see": "What they see. One tap and it runs.",
+          "seeStarts": "What they see. It starts as soon as it opens.",
+          "lengthD": "{dur} from when they start",
+          "lengthOpen": "It runs until they stop it",
+          "startOn": "On, it starts as soon as it opens",
+          "startOff": "Off, so they tap Keep awake",
+          "copied": "Link copied",
+          "note": "No name, history, device or place in the link.",
+          "app": "Share with an app"
+        },
+        "feedback": {
+          "thanks": "Thank you.",
+          "thanksD": "We read every message. There is no reply, because we don’t know who sent it.",
+          "while": "While you are here",
+          "changes": "What changed lately",
+          "changesD": "Every release, newest first",
+          "back": "Back to the clock",
+          "failed": "That did not send.",
+          "failedD": "Check your connection and try again. Your answers are still here.",
+          "how": "Did the screen stay on?",
+          "about": "What is it about?",
+          "rate": {
+            "love": "It worked",
+            "good": "Mostly",
+            "bad": "It slept"
+          },
+          "note": "Anything we should know?",
+          "optional": "Optional",
+          "example": "What worked, what didn’t, what you wish it did",
+          "privacy": "Sent without your name, with your browser and device type.",
+          "first": "Pick an answer to the first question to send."
+        },
+        "settings": {
+          "find": "Find a setting",
+          "found": "{n, plural, one {# setting} other {# settings}} for “{q}”",
+          "none": "No setting for “{q}”.",
+          "everywhere": "Search everything",
+          "on": "On",
+          "off": "Off",
+          "keepD": "Buttons stay on screen while awake",
+          "miniD": "A small clock stays on top when you switch tabs. Your browser may ask once.",
+          "h12D": "{a} instead of {b}",
+          "secs": "Seconds in the tab title",
+          "secsD": "38:12 left instead of {min} left",
+          "dimD": "Softer light after {time}",
+          "mood": "Mood",
+          "moodD": "Face, vibe and sound together",
+          "soundD": "Nature, places, noise and music",
+          "languageD": "Changes the text and the time format",
+          "sessions": "{n, plural, one {# session} other {# sessions}}",
+          "empty": "Empty",
+          "help": "Help and fixes",
+          "helpD": "Why the screen may still go dark",
+          "commands": "Commands and keys",
+          "commandsD": "Every action with its key",
+          "oneKeys": "Single-key shortcuts",
+          "oneKeysD": "F, V, R and others act on their own. Turn it off if you use voice control.",
+          "group": {
+            "common": "Common",
+            "clock": "Clock and time",
+            "look": "Look and sound",
+            "language": "Language",
+            "privacy": "Sharing and privacy",
+            "help": "Help"
+          }
+        },
+        "now": {
+          "h12": "12-hour",
+          "h24": "24-hour",
+          "dim": "dims at night",
+          "silent": "no sound",
+          "counted": "Visits counted",
+          "notCounted": "Visits not counted",
+          "help": "Fixes, keys, feedback"
+        },
+        "cmd": {
+          "placeholder": "Try faces, sound or 5:30 PM",
+          "start": "Start",
+          "length": "Change the length",
+          "add": "Add {dur}",
+          "less": "Take {dur} off",
+          "mini": "Mini clock",
+          "sound": "Sound",
+          "extension": "Browser extension",
+          "pick": "{name}: {value}",
+          "now": "In use",
+          "face": "{face} face",
+          "vibe": "{vibe} vibe",
+          "preset": "Start {name}",
+          "until": "Keep awake until {time}",
+          "fromNow": "{dur} from now",
+          "for": "Keep awake for {dur}",
+          "change": "Change to {dur} from now",
+          "awakeUntil": "Awake until {time}",
+          "before": "Before a session",
+          "count": "{n, plural, one {# result} other {# results}} for “{q}”",
+          "none": "Nothing for “{q}”.",
+          "noneD": "Try a time, a face or a setting.",
+          "try": "Try one of these",
+          "clear": "clear",
+          "close": "close"
+        }
+      },
+      "timer": {
+        "mood": "Mood",
+        "until": "until {time}",
+        "free": "no install, no account",
+        "in": "in {dur}",
+        "stays": "Runs until you stop it",
+        "again": "Start again · {len}",
+        "upH": "Time’s up.",
+        "upD": "Awake for {dur}, from {time}",
+        "clockStopped": "the clock has stopped",
+        "notCounting": "not counting down",
+        "since": "Awake since {time}",
+        "startedAt": "Started at {time}",
+        "resumeEnd": "{time} if you resume now",
+        "gotIt": "Got it",
+        "offline": "The timer keeps working.",
+        "closeMessage": "Close message",
+        "thanks": "Thank you.",
+        "story": "What makes it different",
+        "mini": "Mini clock",
+        "added": "{dur} added · {left} left",
+        "stopped": "Stopped after {dur}",
+        "stoppedShort": "Stopped",
+        "low": "Less than 5 minutes left. Press Stop to end it.",
+        "why": {
+          "tap": "The browser let go while the tab was hidden, so the screen may go dark. The clock kept running.",
+          "battery": "Battery saver looks to be on, so the screen may still go dark.",
+          "unknown": "The browser gave no reason, so the screen may still go dark. A power setting is the usual cause.",
+          "insecure": "This address does not start with https, so the screen may still go dark.",
+          "policy": "The page around this timer does not allow it, so the screen may still go dark.",
+          "none": "A silent video can keep the screen on instead."
+        },
+        "video": {
+          "t": "Awake through a silent video.",
+          "d": "Keep this tab in front. It uses a little more battery."
+        }
+      }
     }
   },
   "ambient": {
@@ -2058,9 +2479,7 @@
       "_": "Related",
       "for": "Related devices and guides"
     },
-    "start": "Start this session",
     "author": {
-      "role": "Builds AwakeTab.",
       "about": "About AwakeTab"
     },
     "toc": "On this page",
@@ -2074,42 +2493,42 @@
       "guides": "Fix",
       "learn": "Docs"
     },
-    "readTime": "{n} min read",
     "updated": "Updated {date}",
-    "try": {
-      "title": "Try it",
-      "body": "Start a session, switch tabs, then come back and watch the pill."
-    },
-    "skip": {
-      "title": "Or skip the settings: open AwakeTab",
-      "body": "If you only need the screen on for one task, you can leave the setting alone. AwakeTab keeps the screen on while its tab is visible; when you leave the tab, your normal timeout takes over again."
-    },
     "breadcrumb": "Breadcrumb",
     "translation": {
       "pending": "Translated from English — native review pending.",
       "original": "Read the English original"
     },
-    "step": "Step {n}",
-    "stepLink": "Link to step {n}",
-    "nextUp": "Next up",
-    "done": "Done",
-    "markDone": "Mark as done",
-    "clearProgress": "Clear my progress",
-    "progress": "Your progress",
-    "progressCount": "{n} of {total} done",
-    "progressNext": "{n} of {total} done · next: step {next}",
-    "progressAll": "All {total} steps done",
-    "stepsNav": "Steps",
-    "jumpTool": "Jump to the tool",
-    "screenshot": "Screenshot",
-    "placeholder": "Placeholder: {what}",
-    "placeholderAlt": "Screenshot placeholder: {what}",
     "same": "Same",
     "copy": "Copy",
     "copied": "Copied",
     "copyFile": "Copy {file}",
     "codeScroll": "{file}, scrolls sideways",
-    "checked": "{n} of {total} checked"
+    "checked": "{n} of {total} checked",
+    "daylight": {
+      "runs": "Runs until you stop it",
+      "lengths": "Length",
+      "use": "Use {name}",
+      "adEmpty": "No ad today.",
+      "copyFailed": "This browser did not allow copying. The text is selected, so press Ctrl or Cmd and C.",
+      "imageFailed": "The picture did not load.",
+      "cook": {
+        "far": "Readable from the other side of the kitchen.",
+        "name": "Flatbread",
+        "now": "Knead until smooth, about 10 minutes. Cover, and leave it to rest.",
+        "next": "Then divide into six and roll out thin.",
+        "caption": "A recipe and AwakeTab side by side. The clock is the Bold face."
+      },
+      "share": {
+        "in": "In the link",
+        "never": "Never in a link",
+        "sender": "The sender’s name",
+        "history": "Session labels or history",
+        "device": "Anything about their device",
+        "leadChime": "{length} on the {face} face, with a chime at the end.",
+        "leadQuiet": "{length} on the {face} face, with no chime at the end."
+      }
+    }
   },
   "end": {
     "notify": {
@@ -2138,37 +2557,44 @@
       "title": "Keep screen awake"
     },
     "start": "Start",
-    "cook": {
-      "pause": "Tap the timer to pause",
-      "resume": "Timer paused. Tap it to resume."
-    },
     "timers": {
       "title": "Kitchen timers",
-      "addLabel": "Add a {minutes}-minute kitchen timer",
-      "empty": "Add up to three. The screen stays awake while they run."
+      "addLabel": "Add a {minutes}-minute kitchen timer"
     },
     "advice": {
-      "iframe_no_allow": "Ask the site owner to allow screen wake lock for this widget.",
-      "fix": "How to fix",
       "tapToStart": "Tap Start to keep the screen awake."
     },
     "attribution": "Keep awake by AwakeTab",
-    "meta": {
-      "requesting": "Asking your browser…",
-      "since": "Since {time}",
-      "clock": "The time, kept on screen"
-    },
     "foot": "Works while this page is visible",
     "minimal": {
       "idle": "Keeps this screen on while you read.",
-      "live": "Keeping this screen on while this page is visible.",
-      "liveShort": "On while this page is visible."
+      "live": "Keeping this screen on while this page is visible."
     },
     "digits": {
       "pause": "Pause the timer, {time}",
-      "resume": "Resume the timer, {time}",
-      "start": "Keep screen awake, {time}",
-      "clock": "Current time {time}"
+      "resume": "Resume the timer, {time}"
+    },
+    "daylight": {
+      "startLabel": "Start, keep this screen awake",
+      "pause": "Pause",
+      "resume": "Resume",
+      "tryAgain": "Try again",
+      "fix": "How to fix it",
+      "fixLabel": "How to fix it, opens AwakeTab",
+      "timersEmpty": "Kitchen timers, up to three. The screen stays awake while they run.",
+      "timersAdd": "Add another, in minutes",
+      "minutes": "min",
+      "nameLabel": "Name of the {length} timer",
+      "clear": "Clear {name}",
+      "tomorrow": "{time} tomorrow",
+      "pausedLine": "The timer is paused. The screen stays on.",
+      "why": {
+        "site": "The site that shows this has not allowed it. Its owner can fix that.",
+        "secure": "This only works on a secure page, one that starts with https.",
+        "browser": "Battery saver may be on. Keep this page in front, then try again.",
+        "old": "This browser is too old for it. Update the browser, then try again.",
+        "unsupported": "This browser has no way to keep the screen on. Another browser can."
+      }
     }
   },
   "library": {
@@ -2363,7 +2789,7 @@
       "particles": "Particles"
     },
     "blurb": {
-      "ring": "The signature. The lamp rides the end of the arc and turns amber the moment the lock pauses.",
+      "ring": "The signature. The light rides the end of the arc and turns amber the moment the lock pauses.",
       "bold": "Heavy display digits for across-the-room reading, with a slim progress rail.",
       "horizon": "A sunset that lasts the session: the sun sinks behind two mountain ranges and the stars come out.",
       "tide": "The time stands in the sea, and the falling tide uncovers the rocks as the session runs down.",
@@ -2532,180 +2958,105 @@
   },
   "account": {
     "signin": {
-      "eyebrow": "PRO · SYNC",
-      "h1": "Sign in to sync your devices.",
-      "lead": "Only Pro needs an account, so your devices can share presets and sessions. Everything else works without one.",
-      "label": "Sign in",
-      "google": "Continue with Google",
-      "github": "Continue with GitHub",
-      "passkey": "Use a passkey",
-      "passkeyCreate": "Create a passkey",
-      "note": {
-        "privacy": "No password to remember, nothing to type. We only keep what sync needs — never your contacts or files.",
-        "cancelled": "Sign-in was cancelled. Nothing changed — try again.",
-        "unset": "{provider} sign-in isn’t set up yet. Nothing changed — try another way.",
-        "offline": "You’re offline. Nothing changed — connect, then try again.",
-        "unavailable": "Sign-in didn’t finish. Nothing changed — try again in a minute."
+      "h1": "Sign in to sync your devices."
+    },
+    "daylight": {
+      "signin": {
+        "h1": "Sign in, so your screens can find each other",
+        "lead": "No password to make up. We keep only what syncing needs, never your contacts or files.",
+        "via": "Signed in with {via}",
+        "who": {
+          "google": "Google",
+          "github": "GitHub",
+          "passkey": "a passkey"
+        },
+        "the": {
+          "google": "Google",
+          "github": "GitHub",
+          "passkey": "The passkey",
+          "any": "That way"
+        },
+        "with": {
+          "google": "Continue with Google",
+          "github": "Continue with GitHub",
+          "passkey": "Use a passkey"
+        },
+        "waiting": "Waiting for {who}…",
+        "finish": {
+          "passkey": "Finish in the window your browser has opened.",
+          "away": "{who} opens next, and you come straight back."
+        },
+        "cancel": "Cancel",
+        "sameWay": "Sign in the same way each time, so you stay with one account.",
+        "noPasskey": "No passkey yet?",
+        "create": "Create one",
+        "cancelled": {
+          "h": "Sign-in was cancelled",
+          "d": "Nothing changed. Pick a way to sign in when you are ready."
+        },
+        "failed": {
+          "h": "{who} did not finish the sign-in",
+          "d": "Nothing changed. Try again, or use another way below."
+        },
+        "unset": {
+          "h": "{who} is not set up here yet",
+          "d": "Nothing changed. Use another way below."
+        },
+        "offline": {
+          "h": "You are offline",
+          "d": "Sign-in needs a connection. This page notices when you are back. The timer keeps working meanwhile."
+        },
+        "expired": {
+          "h": "Please sign in again",
+          "d": "It has been a while, so this screen was signed out. The timer and your presets here are not affected."
+        },
+        "done": {
+          "h1": "You are signed in",
+          "lead": "You used {via}. Use the same way next time.",
+          "back": "Back to the timer",
+          "screens": "See my screens",
+          "out": "Sign out"
+        }
       },
-      "done": {
-        "h": "You’re signed in. Sync is on.",
-        "text": "Open AwakeTab on another device and sign in the same way — your presets and faces follow.",
-        "back": "Back to the timer",
-        "out": "Sign out"
-      },
-      "callout": {
-        "title": "Not using Pro?",
-        "text": "You don’t need to sign in. Settings, presets and history stay on this device."
+      "card": {
+        "title": "Account",
+        "none": "You do not need one to use AwakeTab. An account only links several screens with Pro.",
+        "signIn": "Sign in",
+        "again": "Sign in again",
+        "about": "About Pro",
+        "in": "Signed in with {via}.",
+        "via": {
+          "google": "Google",
+          "github": "GitHub",
+          "passkey": "a passkey"
+        },
+        "proOn": "Pro is on, {n} of {max} screens in use.",
+        "pro": "Pro is on.",
+        "free": "Everything on this screen is free.",
+        "screens": "Your screens",
+        "plan": "Manage plan",
+        "out": "Sign out",
+        "expired": {
+          "h": "Please sign in again",
+          "d": "It has been a while, so this screen was signed out. The timer and your presets here are not affected."
+        }
       }
     }
   },
   "proflow": {
-    "steps": {
-      "s1": "Plan",
-      "s2": "Account",
-      "s3": "Pay",
-      "s4": "Pro is on"
-    },
-    "flow": {
-      "pro": "Pro",
-      "label": "Pro steps",
-      "done": "done",
-      "back": "Back to the timer"
-    },
-    "page": {
-      "eyebrow": "AWAKETAB PRO",
-      "h1": "Keeping awake stays free.",
-      "lead": "Pro is for people who run AwakeTab on more than one screen. Everything else stays free, for good.",
-      "plans": "Plans",
-      "free": {
-        "name": "Free",
-        "price": "No charge",
-        "d": "Everything AwakeTab does, on this screen, for good.",
-        "f1": "Any length, or no end",
-        "f2": "All 75 faces and every vibe",
-        "f3": "Face studio and the ambient mixer",
-        "f4": "Presets, history and the ⌘K palette",
-        "f5": "Light, dark and OLED themes",
-        "btn": "Open the timer"
-      },
-      "pro": {
-        "name": "Pro",
-        "badge": "Pro",
-        "price": "{price} / year",
-        "d": "Or {price} / month. Cancel any time from Settings.",
-        "f1": "One setup synced to up to 5 screens",
-        "f2": "Start or stop every screen from one",
-        "f3": "History across devices, with export",
-        "f4": "Priority help from a person",
-        "f5": "Early access to new faces",
-        "f6": "Keeps a small, independent team going",
-        "btn": "Get Pro"
-      },
-      "faq": {
-        "h2": "Billing questions",
-        "q1": "Can I cancel?",
-        "a1": "Yes, any time in Settings → Manage plan. You keep Pro until the end of the period you paid for.",
-        "q2": "Who handles payment?",
-        "a2": "Polar. AwakeTab never sees your card details.",
-        "q3": "What happens to my data if I cancel?",
-        "a3": "Sessions stay on each device. Sync stops; nothing is deleted without asking."
-      }
-    },
     "checkout": {
       "description": "Choose yearly or monthly AwakeTab Pro, sign in with Google, GitHub or a passkey, and pay on the payment provider’s secure page. The first 14 days are free.",
-      "kicker": "AWAKETAB PRO",
-      "h1a": "One setup.",
-      "h1b": "Every screen.",
-      "lead": "Everything you use today stays free. Pro adds sync for people who run more than one screen.",
-      "plan": "Plan",
-      "save": "SAVE {n}%",
-      "yearly": {
-        "name": "Yearly",
-        "price": "{price} / year",
-        "d": "Best value · 14 days free"
-      },
-      "monthly": {
-        "name": "Monthly",
-        "price": "{price} / month",
-        "d": "Cancel any time"
-      },
-      "features": {
-        "f1": "One setup synced to up to 5 screens",
-        "f2": "Start or stop any screen from one",
-        "f3": "History across devices, with export",
-        "f4": "Priority help from a person",
-        "f5": "Early access to new faces and vibes"
-      },
-      "note": "{days} days free, then {price} a year. Cancel any time in Settings → Manage plan.",
-      "trial": "Start {days}-day free trial",
-      "secure": "Secure checkout by Polar.",
-      "back": "Back to the plans",
-      "account": {
-        "h1": "Sign in to keep your screens in sync.",
-        "lead": "Pro syncs through your account, so the screens you add later find your setup. No password, nothing to type."
-      },
-      "pay": {
-        "h1": "Ready to start Pro.",
-        "plan": "Plan",
-        "price": "Price after the trial",
-        "trial": "Free trial",
-        "trialV": "{days} days",
-        "account": "Account",
-        "signed": "Signed in",
-        "none": "Not signed in",
-        "btn": "Continue to secure checkout",
-        "unavailable": "Checkout for this plan isn’t set up yet. Nothing was charged. Try the other plan, or come back later."
-      },
       "plans": {
         "h1": "Start AwakeTab Pro"
-      }
-    },
-    "done": {
-      "processing": {
-        "h1": "Turning Pro on…",
-        "lead": "The payment went through. This browser is being added as your first screen."
-      },
-      "success": {
-        "h1": "Pro is on. Thank you.",
-        "lead": "This browser is your first screen. Open AwakeTab on the next one and sign in the same way.",
-        "open": "Back to my clock",
-        "add": "Manage my screens"
-      },
-      "failed": {
-        "h1": "The payment didn’t go through.",
-        "lead": "Nothing was charged and nothing changed. Try again, or pick another plan.",
-        "again": "Try again",
-        "plans": "See the plans"
-      },
-      "syncing": {
-        "h1": "Almost there.",
-        "lead": "The payment went through, but the licence key isn’t ready yet. You are not charged twice. Try again in a minute, or enter the key from your Polar receipt.",
-        "retry": "Try again",
-        "key": "Enter my key"
-      },
-      "cancelled": {
-        "h1": "Checkout was closed.",
-        "lead": "Nothing was charged. Everything in AwakeTab keeps working for free.",
-        "open": "Back to the timer",
-        "plans": "See the plans"
       }
     },
     "activate": {
       "description": "Enter the licence key from your receipt to turn on AwakeTab Pro on this screen. Keeping the screen awake works without it, on every screen, for good.",
       "h1": "Turn on Pro here.",
-      "lead": "Your key is on your Polar receipt. This screen counts as one of five.",
       "label": "Licence key",
-      "placeholder": "Paste the key from your receipt",
       "hint": {
-        "_": "Keys are letters, numbers and dashes.",
         "ext": "Nothing is turned on in this browser."
       },
-      "submit": "Turn on Pro",
-      "checking": {
-        "_": "Checking your key…"
-      },
-      "plans": "No key yet? See the Pro plans",
-      "manage": "Manage my screens",
       "copy": "Copy",
       "copied": "Copied",
       "reset": "Use a different key",
@@ -2715,63 +3066,392 @@
         "lead": "Enter your key here to copy it into the AwakeTab extension. This browser is not turned on, so the extension uses one of your five screens, not two.",
         "submit": "Show the key for the extension",
         "note": "This browser stays off, so the extension uses one of your five screens, not two."
-      },
-      "ok": {
-        "title": "Pro is on here.",
-        "key": "Key ending {tail} · this screen is one of your five.",
-        "open": "Back to my clock"
-      },
-      "err": {
-        "invalid_key": "That key didn’t work",
-        "activation_limit": "All five screens are in use",
-        "revoked": "This key is no longer active",
-        "polar_unavailable": "Not ready yet",
-        "offline": "No connection",
-        "bad_token": "Turn Pro on here again"
-      },
-      "errText": {
-        "invalid_key": "Check it against your receipt; keys are letters, numbers and dashes.",
-        "activation_limit": "Remove a screen you no longer use, then try again.",
-        "revoked": "It was refunded or cancelled. Your screens keep every free feature.",
-        "polar_unavailable": "The payment provider is still creating it. Try again in a minute.",
-        "offline": "Connect, then try again. The timer keeps working meanwhile.",
-        "bad_token": "This screen’s Pro needs the key once more."
       }
     },
     "manage": {
       "description": "The screens that share your AwakeTab Pro, up to five at once, with a way to remove the ones you no longer use. Keeping awake stays free on every screen.",
-      "h1": "Your screens.",
-      "lead": "Every screen that shares your Pro. Removing one signs it out straight away.",
-      "kicker": "YOUR SCREENS · {n} OF {max}",
-      "count": "{n, plural, one {# screen} other {# screens}} on Pro",
-      "loading": "Loading your screens…",
-      "here": "This screen",
-      "added": "Added {date}",
-      "remove": "Remove",
-      "removeDevice": "Remove screen",
-      "keep": "Keep it",
-      "confirm": {
-        "aria": "Remove {label}?",
-        "here": "Remove this screen? Pro turns off here; every free feature stays.",
-        "other": "Remove {label}? It signs out of Pro straight away."
+      "h1": "Your screens."
+    },
+    "daylight": {
+      "steps": {
+        "label": "Steps",
+        "plan": "Plan",
+        "signin": "Sign in",
+        "pay": "Pay",
+        "on": "Pro is on",
+        "done": ", done"
       },
+      "flow": {
+        "free": "Everything AwakeTab does on one screen stays free, with or without Pro.",
+        "back": "Back to the timer",
+        "prev": "Back",
+        "cancel": "Cancel"
+      },
+      "plan": {
+        "h1": "Choose how to pay",
+        "lead": "Both plans are the same Pro. The first {days} days are free.",
+        "label": "Plan",
+        "yearly": "Yearly",
+        "monthly": "Monthly",
+        "yearlyD": "{price} on {date}, then once a year",
+        "monthlyD": "{price} on {date}, then once a month",
+        "notYet": "Not available yet. The price is not set.",
+        "yearlyUnit": "a year",
+        "monthlyUnit": "a month",
+        "noPrice": "Price not set yet",
+        "go": {
+          "yearly": "Continue with yearly",
+          "monthly": "Continue with monthly"
+        },
+        "on": "Pro is on",
+        "lifetime": "Paid once. There is nothing to renew.",
+        "now": {
+          "yearly": "Yearly, {price}.",
+          "monthly": "Monthly, {price}."
+        },
+        "until": "This period runs until {date}.",
+        "card": "Payment method",
+        "byPolar": "Kept by Polar",
+        "update": "Update",
+        "screens": "Your screens",
+        "used": "{n} of {max} in use",
+        "upTo": "Up to {max}",
+        "see": "See screens",
+        "receipts": "Receipts",
+        "receiptsD": "Polar keeps every receipt",
+        "seeReceipts": "See receipts",
+        "cancel": "Cancel Pro",
+        "stays": "Pro stays on until {date}"
+      },
+      "pay": {
+        "h1": "Check, then pay with Polar",
+        "lead": "Polar asks for your card now and charges it on {date}, unless you cancel before then.",
+        "later": "the day the trial ends",
+        "plan": "Plan",
+        "name": {
+          "yearly": "Pro, yearly",
+          "monthly": "Pro, monthly"
+        },
+        "account": "Account",
+        "today": "Today",
+        "every": {
+          "yearly": "then {price} every year until you cancel",
+          "monthly": "then {price} every month until you cancel"
+        },
+        "summary": "What you are starting",
+        "full": {
+          "yearly": "AwakeTab Pro, yearly",
+          "monthly": "AwakeTab Pro, monthly"
+        },
+        "then": {
+          "yearly": "then {price} every year",
+          "monthly": "then {price} every month"
+        },
+        "cancelBefore": "Cancel before {date} and you pay nothing. The way to cancel is in Settings, under Manage plan.",
+        "polar": "Polar takes the payment and keeps the receipts. AwakeTab never sees your card details.",
+        "go": "Continue to Polar",
+        "timer": "Back to the timer",
+        "again": "Try again",
+        "closed": {
+          "h1": "You left before paying",
+          "lead": "Nothing was charged, and nothing is waiting for you. The free timer works as before."
+        },
+        "failed": {
+          "h1": "The payment did not go through",
+          "lead": "Nothing was charged and nothing changed.",
+          "helpH": "What usually helps",
+          "help": "Check the card number and the expiry date, or use another card. Your bank can tell you if it said no, and why."
+        },
+        "waiting": {
+          "h1": "Opening Polar…",
+          "lead": "You will enter your card there and come straight back here.",
+          "now": "Handing over to Polar. You have not paid anything yet.",
+          "open": "Open Polar myself"
+        },
+        "unavailable": {
+          "h": "Polar could not open this plan",
+          "d": "Nothing was charged. Try again in a few minutes."
+        }
+      },
+      "key": {
+        "h1": "Turn on Pro here",
+        "lead": "Your licence key is on your Polar receipt. This screen counts as one of your {max}.",
+        "or": "Or enter the key from your Polar receipt",
+        "go": "Turn on Pro",
+        "help": "Letters, numbers and dashes.",
+        "none": "No key yet? See what Pro adds",
+        "manage": "See my screens",
+        "error": {
+          "invalid_key": "That key did not work. Check it against your receipt.",
+          "activation_limit": "All your screens are in use. Remove one you no longer need, then try again.",
+          "revoked": "This key is no longer active. It was refunded or cancelled.",
+          "polar_unavailable": "Polar is not answering right now. Try again in a minute.",
+          "offline": "You are offline. Connect, then try again.",
+          "bad_token": "This screen needs the key once more. Enter it here."
+        }
+      },
+      "on": {
+        "waiting": {
+          "h1": "Turning Pro on…",
+          "lead": "Polar has your order. This screen is being added.",
+          "now": "Usually a few seconds. Keep this page open until it is done."
+        },
+        "slow": {
+          "h1": "This is taking longer than usual",
+          "lead": "You will not be charged twice. The key for Pro is not ready yet.",
+          "again": "Check again"
+        },
+        "offline": {
+          "h": "You are offline",
+          "d": "Turning Pro on needs a connection. Connect, then check again."
+        },
+        "done": {
+          "h1": "Pro is on. Thank you.",
+          "first": "This is the first of your {max} screens.",
+          "nth": "{n} of your {max} screens now have Pro.",
+          "next": "To add another, open awaketab.com/pro/activate on it and enter the key from your Polar receipt.",
+          "free": "Free until",
+          "period": "This period runs until",
+          "then": "Then",
+          "price": "{price} a year",
+          "unless": "unless you cancel before that day",
+          "back": "Back to my clock",
+          "screens": "See my screens"
+        }
+      },
+      "page": {
+        "h1": "One setup, on every screen in the house.",
+        "lead": "Pro is for people who keep several screens awake. On one screen AwakeTab is free, complete and needs no account.",
+        "try": "Try Pro free for {days} days",
+        "free": "Open the free timer",
+        "then": "Then {price} a year. Cancel any time in Settings.",
+        "adds": {
+          "h": "What Pro adds",
+          "setup": {
+            "h": "The same setup everywhere",
+            "d": "Your face, background, sound and saved presets follow you to up to {max} screens. Change one and the others match."
+          },
+          "start": {
+            "h": "Start or stop from where you are",
+            "d": "Switch the kitchen tablet on from the study. The list says “Awake” only after that screen has confirmed it."
+          },
+          "history": {
+            "h": "One history",
+            "d": "See the hours of all your screens together, and export them as one file."
+          },
+          "help": {
+            "h": "Priority help from a person",
+            "d": "Your message through Send feedback is answered first."
+          }
+        },
+        "need": {
+          "h": "You may not need it",
+          "lead": "Most people do not. Stay with the free timer if one of these is you.",
+          "one": {
+            "h": "You use one screen.",
+            "d": "Pro would change nothing for you."
+          },
+          "copy": {
+            "h": "You only want to copy a setup once.",
+            "d": "Share this setup gives you a link. It is free and needs no account."
+          },
+          "reach": {
+            "h": "You can reach every screen easily.",
+            "d": "Starting each one by hand is one tap and costs nothing."
+          },
+          "work": {
+            "h": "You hope it does more on a work laptop.",
+            "d": "It does not. Pro cannot get around a work policy, a closed lid or a locked screen."
+          }
+        },
+        "table": {
+          "h": "What stays free",
+          "lead": "Everything AwakeTab does on one screen, for good. Pro only changes the lines about several screens.",
+          "free": "Free",
+          "pro": "With Pro",
+          "yes": "Yes",
+          "length": "Any length, an end time or no end",
+          "faces": "All 75 faces and every background",
+          "sound": "Ambient sound and face studio",
+          "modes": "Mini clock, wall mode, extension",
+          "saved": {
+            "_": "Saved presets and history",
+            "free": "On this screen",
+            "pro": "Shared by up to {max} screens"
+          },
+          "start": {
+            "_": "Start and stop",
+            "free": "On this screen",
+            "pro": "Any screen, from any screen"
+          },
+          "export": {
+            "_": "Export history",
+            "free": "On this screen",
+            "pro": "All screens in one file"
+          },
+          "help": {
+            "_": "Help",
+            "free": "Send feedback",
+            "pro": "Send feedback, answered first"
+          },
+          "account": {
+            "_": "Account",
+            "free": "None needed",
+            "pro": "Google, GitHub or a passkey"
+          }
+        },
+        "price": {
+          "h": "{price} a year",
+          "lead": "The first {days} days are free. You see the date and the amount before you agree to anything.",
+          "monthly": "Monthly:",
+          "notSet": "We have not set a monthly price yet."
+        },
+        "faq": {
+          "h": "Questions",
+          "cancel": {
+            "q": "How do I cancel?",
+            "a": "Settings, then Manage plan, then Cancel Pro. The last step is on Polar’s page. Pro stays on until the end of the time you paid for."
+          },
+          "pay": {
+            "q": "Who takes the payment?",
+            "a": "Polar. AwakeTab never sees your card details."
+          },
+          "data": {
+            "q": "What happens to my data if I cancel?",
+            "a": "Presets and sessions stay on each screen. Syncing stops. Nothing is deleted without asking you."
+          },
+          "why": {
+            "q": "Why does Pro need an account?",
+            "a": "So your other screens can find your setup. The free timer never needs one."
+          }
+        }
+      },
+      "house": {
+        "say": {
+          "all": "A house with five screens: a phone in the bedroom, a laptop in the study, a tablet in the kitchen, a television in the living room and a tablet in the hall. The same light falls through all of them, and every clock shows 38:12.",
+          "first": "A house with five screens. Light falls through the first one, the laptop in the study. The other four are still dark.",
+          "none": "A house with five screens, all still dark."
+        },
+        "bed": "Bedroom",
+        "study": "Study",
+        "kitchen": "Kitchen",
+        "living": "Living room",
+        "hall": "Hall"
+      },
+      "screens": {
+        "h1": "Your screens",
+        "lead": "Every screen that shares your Pro. Remove one you no longer use to make room for another.",
+        "billing": "Billing at Polar",
+        "here": "This screen",
+        "hereOn": "Pro is on here",
+        "seen": "Last seen {date}",
+        "count": "{n} of {max} on Pro",
+        "loading": "Loading your screens",
+        "start": "Start",
+        "stop": "Stop",
+        "resume": "Resume",
+        "remove": {
+          "ask": "Remove {name}?",
+          "here": "Pro turns off here. The timer keeps running, and your presets stay on this screen.",
+          "other": "Pro turns off there the next time that screen checks in. Its timer keeps running, and its presets stay on it.",
+          "go": "Remove screen",
+          "keep": "Keep it",
+          "failed": "That did not work, so the screen is still on the list. Check your connection and try again.",
+          "name": "Remove {name}",
+          "word": "Remove"
+        },
+        "add": {
+          "alone": "Only this screen so far",
+          "h": "Add a screen",
+          "d": "Open awaketab.com/pro/activate on the other screen and enter the key from your Polar receipt. It then joins this list.",
+          "copy": "Copy the address",
+          "copied": "Copied",
+          "go": "Add a screen"
+        },
+        "offline": {
+          "h": "Your screens did not load",
+          "d": "Nothing changed. Connect, then try again.",
+          "again": "Try again"
+        },
+        "full": {
+          "h": "All {max} screens are in use",
+          "d": "Remove one below to make room for another."
+        }
+      },
+      "none": {
+        "h": "Pro is not on here",
+        "d": "AwakeTab works fully on this screen without it. With Pro, the screens you add show up in this list.",
+        "key": "Enter a key",
+        "about": "About Pro"
+      },
+      "newTab": ", opens in a new tab",
       "lapse": {
-        "grace": "The last renewal didn’t go through. Pro stays on until {date}.",
-        "lapsed": "Pro ended on {date}. Your screens keep every free feature.",
-        "portal": "Update the payment method"
+        "grace": {
+          "h": "Pro stays on until {date}",
+          "d": "The last renewal did not go through. If you do nothing, Pro ends then. Your screens keep every free feature."
+        },
+        "lapsed": {
+          "h": "Pro ended on {date}",
+          "d": "The last renewal did not go through. Your screens keep every free feature."
+        },
+        "fix": "Update the card at Polar"
       },
-      "offline": {
-        "title": "Your screens didn’t load",
-        "text": "Nothing changed. Connect, then try again.",
-        "retry": "Try again"
+      "reminder": {
+        "label": "About Pro",
+        "ask": "Do you use other screens too?",
+        "say": "Pro keeps one setup on up to {max}. This screen stays free.",
+        "see": "See what it adds",
+        "never": "Don’t show again",
+        "gone": "You will not see that again. Pro is in Settings.",
+        "undo": "Undo"
       },
-      "empty": "No screens on Pro here",
-      "emptyD": "Pro isn’t on in this browser. Everything else works without it.",
-      "activate": "Enter a licence key",
-      "plans": "See the Pro plans",
-      "note": "Receipts, the payment method and cancelling live in the Polar portal.",
-      "portal": "Open the billing portal",
-      "back": "Back to Pro"
+      "about": {
+        "lead": "Pro is for people who keep several screens awake. On this one, everything stays free.",
+        "setup": {
+          "h": "The same setup everywhere",
+          "d": "Face, background, sound and presets match on all your screens."
+        },
+        "start": {
+          "h": "Start or stop from where you are",
+          "d": "Switch the kitchen tablet on from the study."
+        },
+        "history": {
+          "h": "One history",
+          "d": "The hours of all your screens together, in one file if you like."
+        },
+        "help": {
+          "h": "Priority help from a person",
+          "d": "Your message through Send feedback is answered first."
+        },
+        "price": "{price} a year.",
+        "terms": "The first {days} days are free. You see the date and the amount before you agree to anything.",
+        "more": "Read all about Pro",
+        "try": "Try it free for {days} days",
+        "later": "Not now"
+      },
+      "welcome": {
+        "h": "Pro is on. Thank you.",
+        "d": "This screen has Pro now. You can add your next one under Your screens.",
+        "back": "Back to my clock",
+        "screens": "See my screens"
+      },
+      "cancel": {
+        "h": "Pro stays on until {date}",
+        "d": "The last step is on Polar’s page, because Polar takes the payments. After it you are not charged again.",
+        "stops": "What stops on that day",
+        "stop": {
+          "sync": "Syncing between your screens",
+          "start": "Starting and stopping other screens",
+          "history": "History of all screens in one place"
+        },
+        "stays": "What stays",
+        "stay": {
+          "look": "Every length, face, background and sound",
+          "data": "Presets and history on each screen"
+        },
+        "keep": "Keep Pro",
+        "go": "Cancel at Polar"
+      }
     }
   },
   "site": {
@@ -2790,27 +3470,20 @@
       "title": "Your screen, awake in one click.",
       "desc": "Works in Chrome, Edge, Firefox and Safari."
     },
-    "ctaShort": "Open timer",
     "consent": {
       "title": "Count this visit?",
       "body": "Cookie-free and anonymous. AwakeTab works the same either way.",
-      "short": "Cookie-free, anonymous",
       "decline": "No thanks",
       "allow": "Allow"
     },
     "foot": {
-      "kicker": "FREE · NO ACCOUNT · OPEN SOURCE",
-      "headline": "Tell us what would make it <accent>yours.</accent>",
-      "ctaLine": "Two taps inside the tool — Settings → Send feedback. We read every message.",
       "feedback": "Send feedback",
       "help": "Help centre",
-      "tagline": "Keeps a screen awake from the browser, then lets it sleep again. Free, for good.",
       "status": {
         "native": "This browser can keep your screen awake",
         "fallback": "No wake lock here, so AwakeTab uses a video"
       },
       "social": {
-        "github": "AwakeTab on GitHub",
         "rss": "Changelog feed (RSS)"
       },
       "groups": {
@@ -2847,7 +3520,6 @@
         "privacy": "Privacy",
         "terms": "Terms"
       },
-      "new": "NEW",
       "newTab": "opens in a new tab",
       "copyright": "© {year} AwakeTab",
       "made": "Made with <heart>love</heart> by <name></name>",
@@ -2861,15 +3533,7 @@
       },
       "language": "Language"
     },
-    "tool": {
-      "eyebrow": "Try it here",
-      "ends": "Ends at {time} if you start now.",
-      "noEnd": "No end time: it keeps the screen on until you stop it.",
-      "adNote": "One ad slot per page, below the tool, never beside a button and never animated. Placeholder — no ad network chosen."
-    },
     "article": {
-      "open": "Open AwakeTab",
-      "read": "Read the guide",
       "eyebrow": {
         "for": "For {crumb}",
         "on": "Device guide",
@@ -2881,8 +3545,7 @@
     "hub": {
       "for": {
         "eyebrow": "Use cases",
-        "h1": "What people keep awake",
-        "lead": "Pick a moment. Each page has a ready-made session you can start right there."
+        "h1": "What people keep awake"
       },
       "on": {
         "eyebrow": "Device guides"
@@ -2894,79 +3557,52 @@
         "eyebrow": "Guides"
       },
       "learn": {
-        "eyebrow": "Learn",
-        "start": "Start here",
-        "more": "More help",
-        "read": "Read it"
-      },
-      "all": "All",
-      "honest": "How support is checked"
+        "eyebrow": "Learn"
+      }
     },
     "sys": {
       "retry": "Try again",
-      "home": "Go to the home page",
       "help": "Visit the help centre",
       "notfound": {
         "h1": "This page fell asleep",
         "lead": "The link may be old or mistyped. The timer is still right here.",
-        "guides": "Popular guides",
-        "eyebrow": "404",
-        "description": "This AwakeTab page fell asleep: the link may be old or mistyped. The timer still works right here, and the help centre and guides are one tap away.",
-        "help": "Search the help topics, or tell us what went wrong."
+        "description": "This AwakeTab page fell asleep: the link may be old or mistyped. The timer still works right here, and the help centre and guides are one tap away."
       },
       "offline": {
-        "eyebrow": "Offline",
         "h1": "You’re offline. The timer isn’t.",
         "lead": "Keeping the screen awake doesn’t need the internet. Sync and shared links wait until you reconnect.",
-        "timer": "Keep using the timer",
         "description": "You are offline, but keeping the screen awake does not need the internet. The timer keeps working; sync and shared links wait until you reconnect.",
         "leadFree": "Keeping the screen awake doesn’t need the internet. Pages you haven’t opened yet wait until you reconnect.",
         "descriptionFree": "You are offline, but keeping the screen awake does not need the internet. The timer keeps working, and other pages load again once you reconnect."
       },
       "status": {
         "description": "Whether AwakeTab sign-in and sync are running right now, and when maintenance is planned. The timer keeps working on every device either way.",
-        "eyebrow": "Maintenance",
         "h1": "Scheduled maintenance.",
-        "lead": "Sign-in and sync are paused until about {time}. The timer works as normal on every device.",
-        "okEyebrow": "Status",
         "okH1": "Everything is running.",
-        "okLead": "The timer, sign-in and sync are working. When maintenance is planned, it is announced here first.",
-        "descriptionFree": "Whether AwakeTab is running normally right now, and when maintenance is planned. The timer keeps working in your browser on every device either way.",
-        "leadFree": "Some pages are paused until about {time}. The timer works as normal on every device.",
-        "okLeadFree": "The timer and the site are working. When maintenance is planned, it is announced here first."
+        "descriptionFree": "Whether AwakeTab is running normally right now, and when maintenance is planned. The timer keeps working in your browser on every device either way."
       },
       "expired": {
-        "eyebrow": "Session expired",
         "h1": "Please sign in again.",
-        "lead": "For your safety, sync sign-ins expire after a while. One tap with Google, GitHub or a passkey and you are back.",
-        "send": "Sign in again",
         "description": "For your safety, AwakeTab sync sign-ins expire after a while. Sign in again with Google, GitHub or a passkey and your screens pick up where they were."
       },
       "removed": {
-        "eyebrow": "Setup removed",
         "h1": "This shared setup was turned off.",
         "lead": "Whoever shared it removed the link. You can still start your own session in one click.",
         "start": "Start my own",
         "description": "Whoever shared this AwakeTab setup has turned the link off. Nothing personal was ever in it, and you can still start your own session in one tap."
       },
       "error": {
-        "eyebrow": "Something broke",
         "h1": "Something went wrong on our side.",
-        "lead": "The page couldn’t load. Nothing on your device was changed. Try again, or open the timer — it works offline."
+        "lead": "The page couldn’t load. Nothing on your device was changed. Try again, or open the timer — it works offline.",
+        "short": "The page couldn’t load. Nothing on your device was changed.",
+        "note": "The timer works even while this page doesn’t. If it keeps happening, <feedback>send feedback</feedback> from the timer."
       }
     },
     "share": {
       "description": "Someone shared an AwakeTab session with you: its length, clock face and chime. Press start to keep this screen awake. Nothing personal is in the link.",
       "eyebrow": "A shared setup",
-      "loading": "Opening a shared session…",
-      "loadingLead": "Reading the length, face and chime from the link.",
       "h1": "Someone shared a session with you.",
-      "leadChime": "This link opens a {length} session on the {face} face with a chime at the end. Press start and your screen stays awake until {time}.",
-      "leadQuiet": "This link opens a {length} session on the {face} face, with no chime at the end. Press start and your screen stays awake until {time}.",
       "leadOpen": "This link opens a session with no end on the {face} face. Press start and your screen stays awake until you stop it.",
-      "minutes": "{n}-minute",
-      "hour": "{n}-hour",
-      "hours": "{n}-hour",
       "noEnd": "No end",
       "startMin": "Start {n} minutes",
       "startHour": "Start 1 hour",
@@ -2974,18 +3610,11 @@
       "startOpen": "Start the session",
       "change": "Change it first",
       "contains": "What this link contains",
-      "containsSub": "Shared links never carry anything personal.",
-      "col": {
-        "setting": "Setting",
-        "value": "Value"
-      },
       "row": {
         "length": "Length",
         "face": "Face",
-        "chime": "Chime",
-        "private": "Label, name, device"
+        "chime": "Chime"
       },
-      "never": "Never included",
       "chimeOn": "On · two notes",
       "chimeOff": "Off",
       "install": "Nothing to install",
@@ -2997,28 +3626,14 @@
       "description": "Answers for a screen that still goes dark, iPhone and iPad, presenting, the extension, Pro billing and your data, plus how to send us feedback.",
       "eyebrow": "Help centre",
       "h1": "How can we help?",
-      "lead": "Most problems come from a hidden tab, a closed lid or an older browser. Search, or start with a topic below.",
       "searchLabel": "Search help",
-      "placeholder": "Search help — try “battery” or “iPad”",
-      "chips": "Common questions",
-      "count": "{n} topics · updated {date}",
-      "countPlain": "{n} topics",
       "one": "1 topic matches “{q}”",
       "many": "{n} topics match “{q}”",
-      "none": "Nothing matches “{q}”. Try “battery”, “iPad” or “billing”.",
-      "popular": "Popular topics",
       "stuck": "Still stuck?",
-      "stuckBefore": "Open the timer →",
-      "stuckAfter": ", and pick “Something broke”. Your browser and device are attached automatically; we read every message.",
-      "allTopics": "All topics",
-      "stuckLink": "Settings → Send feedback",
       "ogSub": "Answers for a screen that still goes dark",
-      "descriptionFree": "Answers for a screen that still goes dark, iPhone and iPad, presenting, the browser extension and your data, plus how to send us feedback from the timer.",
-      "noneFree": "Nothing matches “{q}”. Try “battery”, “iPad” or “extension”."
+      "descriptionFree": "Answers for a screen that still goes dark, iPhone and iPad, presenting, the browser extension and your data, plus how to send us feedback from the timer."
     },
     "changelog": {
-      "crumb": "Changelog",
-      "eyebrow": "CHANGELOG",
       "h1": "What’s new",
       "lead": "Every release, newest first.",
       "ogAlt": "What’s new in AwakeTab: 75 clock faces and six living backgrounds"
@@ -3030,18 +3645,7 @@
       "ogAlt": "AwakeTab Pro: one setup, every screen"
     },
     "story": {
-      "cue": "Scroll — what makes it different",
-      "faces": {
-        "eyebrow": "75 FACES · ALL FREE",
-        "h": "A clock for every room",
-        "accent": "you work in.",
-        "lead": "Pick one the way you pick a wallpaper. They move only while the screen is awake, and stand still for reduced motion."
-      },
       "vibes": {
-        "eyebrow": "VIBES · NEW",
-        "h": "Set the mood.",
-        "accent": "Six living backgrounds.",
-        "lead": "Aurora, a night sky with shooting stars, rain on glass, a slow sunset, a melting lava lamp — or perfectly calm. They pause on battery saver, and the clock always stays readable.",
         "items": {
           "aurora": {
             "name": "Aurora",
@@ -3069,95 +3673,11 @@
           }
         }
       },
-      "bento": {
-        "eyebrow": "BUILT FOR THE GLANCE",
-        "h": "Touch it for three seconds.",
-        "accent": "Trust it for an hour.",
-        "read": {
-          "h": "Readable from across the room",
-          "d": "Huge digits, high contrast, a single colour for time left. No squinting at a laptop from the stove."
-        },
-        "tap": {
-          "h": "One tap. That’s it.",
-          "d": "No install, no account, no settings first.",
-          "cta": "Keep awake · 1 h"
-        },
-        "honest": {
-          "h": "It never pretends",
-          "d": "If the browser says no, you see it in words — and the fix.",
-          "awake": "Awake · until 12:26 PM",
-          "paused": "Paused · 57 min left",
-          "blocked": "Not awake · battery saver"
-        },
-        "free": {
-          "h": "Free. All of it.",
-          "d": "Every face, theme, preset and sound. Pro only syncs many screens.",
-          "zero": "$0",
-          "dFree": "Every face, theme, preset and sound. Nothing to buy."
-        },
-        "devices": {
-          "h": "Phone, tablet, laptop, wall",
-          "d": "The same calm clock on every screen you prop up."
-        },
-        "palette": {
-          "h": "⌘K for everything",
-          "d": "Extend, switch face, open a preset — without the mouse.",
-          "q": "ext",
-          "r1": "Extend 15 minutes",
-          "r2": "Extend 1 hour"
-        }
-      },
-      "how": {
-        "eyebrow": "HOW IT WORKS",
-        "h": "Three steps.",
-        "accent": "Two are optional.",
-        "1": {
-          "t": "Pick a length",
-          "d": "15 minutes, an hour, or no end at all. One hour is ready when you land."
-        },
-        "2": {
-          "t": "Tap Keep awake",
-          "d": "Your browser’s Screen Wake Lock keeps the display on. The pill turns green."
-        },
-        "3": {
-          "t": "Get on with it",
-          "d": "A soft chime when time is up, then the screen sleeps normally again."
-        }
-      },
-      "uses": {
-        "eyebrow": "MADE FOR",
-        "h": "The moments a dark screen",
-        "accent": "gets in the way.",
-        "cooking": {
-          "t": "Cooking",
-          "d": "Recipes stay lit while your hands are busy.",
-          "l": "For cooking"
-        },
-        "presenting": {
-          "t": "Presenting",
-          "d": "No dimming halfway through your best slide.",
-          "l": "For presenting"
-        },
-        "dashboards": {
-          "t": "Dashboards",
-          "d": "Wall screens and status boards that stay on.",
-          "l": "For dashboards"
-        },
-        "nightdesk": {
-          "t": "Night desk",
-          "d": "Reading, studying — a calm clock after dark.",
-          "l": "For the night desk"
-        }
-      },
       "faq": {
-        "eyebrow": "QUESTIONS",
         "h": "Straight answers.",
-        "before": "Something else? Tap ",
-        "link": "Settings → Send feedback",
-        "after": " inside the tool. We read every message.",
         "1": {
           "q": "Does it work on iPhone and iPad?",
-          "a": "Yes — in Safari on iOS and iPadOS 16.4 or later. Older versions use a silent video fallback, and the pill tells you which one is running."
+          "a": "Yes, in Safari on iOS and iPadOS 16.4 or later. Older versions use a silent video, and the status tells you which one is running."
         },
         "2": {
           "q": "Do I need an account?",
@@ -3165,7 +3685,7 @@
         },
         "3": {
           "q": "Will it stop my work laptop from locking?",
-          "a": "It keeps the display awake while the tab is open. Company lock policies still apply, and they should."
+          "a": "It keeps the display awake while the tab is visible. Company lock policies still apply, and they should."
         },
         "4": {
           "q": "Is it really free?",
@@ -3178,13 +3698,73 @@
         }
       },
       "cta": {
-        "h": "Your screen, awake",
-        "accent": "in one tap.",
-        "lead": "Works in Chrome, Edge, Firefox and Safari. Nothing to install.",
-        "button": "Keep this screen awake"
+        "lead": "Works in Chrome, Edge, Firefox and Safari. Nothing to install."
       }
     },
-    "signinMeta": "Sign in with Google, GitHub or a passkey to keep AwakeTab Pro in sync on up to five screens. Everything else works without an account, for good."
+    "signinMeta": "Sign in with Google, GitHub or a passkey to keep AwakeTab Pro in sync on up to five screens. Everything else works without an account, for good.",
+    "daylight": {
+      "frame": {
+        "menu": "Menu",
+        "close": "Close"
+      },
+      "count": {
+        "thanks": "Thanks. Visits are counted.",
+        "kept": "Fine. Visits are not counted.",
+        "where": "Change it in Settings.",
+        "short": "Cookie-free and anonymous.",
+        "undo": "Undo"
+      },
+      "day": {
+        "report": {
+          "h": "A report to read, on a laptop you cannot install anything on.",
+          "p": "Three steps. Two are optional.",
+          "1": {
+            "t": "Pick a length",
+            "d": "15 minutes, 2 hours, no end, or type 11:30 AM. One hour is ready when you land."
+          },
+          "2": {
+            "t": "Tap Keep awake",
+            "d": "Your browser is asked to keep the display on. Nothing is installed."
+          },
+          "3": {
+            "t": "Get on with it",
+            "d": "A soft chime when time is up, then the screen sleeps normally again."
+          }
+        },
+        "lecture": {
+          "h": "A lecture that ends at 11:30.",
+          "p": "The status shows only what the browser has really confirmed. If your screen may still go dark, it says so and offers the fix. Nine states, each with its own words and its own shape.",
+          "running": "The browser has confirmed it.",
+          "fallback": "No wake lock here, so a silent video does the job.",
+          "starting": "Usually under a second.",
+          "idle": "Nothing has been asked yet.",
+          "paused": "You pressed Pause.",
+          "needsyou": "The browser let go. One tap brings it back.",
+          "blocked": "It was refused. You see why, and the fix.",
+          "unsupported": "Use the silent video instead.",
+          "ended": "The session is over."
+        },
+        "wall": {
+          "h": "A dashboard on the wall, and a clock that suits the room.",
+          "p": "75 faces, all free. They move only while the screen is awake.",
+          "all": "See all 75 faces"
+        },
+        "bread": {
+          "h": "Bread to knead, a recipe to follow.",
+          "p": "Digits you can read from the stove, and nothing to touch until you are done.",
+          "mood": "Set the mood.",
+          "moods": "Six living backgrounds to put behind any clock. They can stand still too."
+        },
+        "answers": {
+          "more": "Something else? In the timer, open <link>Settings, then Send feedback</link>."
+        },
+        "job": {
+          "h": "A job that runs until morning.",
+          "p": "No end keeps the screen on until you stop it. Leave the tab visible, the lid open and the charger in."
+        },
+        "h": "Touch it for three seconds. Look at it for an hour."
+      }
+    }
   },
   "surfaces": {
     "status": {
@@ -3224,17 +3804,11 @@
       "resume": "Resume",
       "again": "Start again",
       "retry": "Try again",
-      "back": "Back to tab",
-      "paused": "screen can sleep",
-      "needs": "screen can sleep · tap Try again",
+      "back": "Back to the tab",
       "stopAsk": "Stop keeping the screen awake?",
       "stopYes": "Stop",
       "stopNo": "Keep going",
       "soundName": "Focus sound",
-      "soundLabel": "Focus sound: {name}",
-      "soundOn": "Playing",
-      "soundOff": "Off",
-      "soundPlay": "Play focus sound",
       "soundPause": "Pause focus sound",
       "soundPrev": "Previous scene",
       "soundNext": "Next scene",
@@ -3252,14 +3826,6 @@
     "widgets": {
       "small": "Awake · {time}",
       "smallNoEnd": "Awake · no end",
-      "presets": "Presets",
-      "presetsLabel": "Start a preset",
-      "presenting": "Presenting",
-      "cooking": "Cooking",
-      "reading": "Reading",
-      "hour": "1 h",
-      "min45": "45 m",
-      "min30": "30 m",
       "session": "Keeping the screen awake",
       "awakeUntil": "Awake until {time}",
       "awakeNoEnd": "Awake · no end",
@@ -3268,52 +3834,75 @@
       "stop": "Stop",
       "start": "Start",
       "left": "{dur} left",
-      "ends": "Ends {time} · tap to extend",
-      "quick": "Keep awake · 1 h",
-      "quickLabel": "Keep this screen awake for 1 hour",
-      "name": "This screen"
+      "quick": "Keep awake · 1 h"
     },
     "kiosk": {
-      "section": "Kiosk mode on a shared screen",
-      "region": "Kiosk screen",
-      "kicker": "RECEPTION",
+      "kicker": "Reception",
       "headline": "Please take a seat.",
       "line": "We’ll call your name.",
-      "hold": "Hold 3 s to exit",
-      "holding": "Keep holding…",
-      "holdLabel": "Hold for 3 seconds to exit kiosk mode",
-      "unlocked": "Kiosk unlocked",
-      "unlockedBody": "Change the face, the schedule or the message — or leave kiosk mode. It locks again after 30 seconds without a touch.",
-      "back": "Back to kiosk",
-      "leave": "Leave kiosk mode",
-      "face": "FACE",
-      "screen": "SCREEN",
-      "midnight": "Midnight",
-      "oled": "OLED black",
-      "schedule": "Schedule",
-      "scheduleBody": "{days} {from} – {to}. Outside these hours the screen is allowed to sleep.",
-      "weekdays": "Weekdays",
-      "everyday": "Every day",
-      "alwaysBody": "Every day, all day. The screen stays awake until you leave kiosk mode.",
       "burn": "Burn-in care",
-      "burnBody": "The whole layout drifts a few pixels every 3 minutes, OLED uses pure black and the screen dims to 40% after 10 PM. Try “Shift now”.",
       "shift": "Shift now",
-      "start": "Start kiosk mode",
       "asleep": "Outside the schedule: the screen may sleep until {time}.",
-      "licensed": "Kiosk licence active",
-      "invalid": "This kiosk link could not be verified. Open the link you were given again."
+      "invalid": "This kiosk link could not be verified. Open the link you were given again.",
+      "setup": {
+        "h1": "Wall mode",
+        "lead": "One clock and one message, full screen, for a reception TV, a dashboard or a shared tablet. It looks after the panel while it runs.",
+        "caption": "This is what the screen will show.",
+        "title": "Set it up",
+        "face": "Face",
+        "message": "Message",
+        "text": {
+          "kicker": "Small line above",
+          "msg": "Message",
+          "line": "Line below"
+        },
+        "textHelp": "Up to 80 characters each. Leave them empty to show only the clock.",
+        "textFull": "That is 80 characters, the most a line can hold.",
+        "schedule": "Schedule",
+        "plan": {
+          "always": "All day, every day",
+          "weekdays": "Weekdays, {from} to {to}",
+          "everyday": "Every day, {from} to {to}"
+        },
+        "planAlways": "The screen stays awake until you leave wall mode.",
+        "planHours": "Outside these hours the screen may sleep.",
+        "hours": "Change the hours",
+        "from": "From",
+        "to": "To",
+        "overnight": "These hours run past midnight.",
+        "background": "Background",
+        "screen": {
+          "oled": "OLED black",
+          "dark": "Midnight",
+          "light": "Light"
+        },
+        "screenHelp": "OLED black lights the fewest pixels.",
+        "burnLabel": "Full brightness from {to} to {from}, 40 percent from {from} to {to}",
+        "bright": "full brightness",
+        "burn": "Always on. Everything drifts a few pixels every 3 minutes, and the screen dims to 40% from {from} to {to}.",
+        "start": "Start wall mode",
+        "startHelp": "Goes full screen on this device. To leave, hold the corner for 3 seconds.",
+        "noFull": "This browser did not go full screen. On a computer, press F11.",
+        "before": {
+          "title": "Before you hang it up",
+          "power": {
+            "title": "Plug it in",
+            "body": "A screen that is on all day needs power, and the browser must stay in front."
+          },
+          "address": {
+            "title": "Copy the address",
+            "body": "Your choices are in the page address. Open the same address on every screen."
+          },
+          "hold": {
+            "title": "Hold to change something",
+            "body": "Holding the corner for 3 seconds unlocks the wall, so you can change the setup or leave. It locks again after 30 seconds without a touch."
+          }
+        }
+      }
     },
     "embedPage": {
-      "eyebrow": "Website widget",
-      "h1": "Keep your readers' screens awake",
-      "lead": "Add a Cook Mode button that keeps your readers' screens awake: one script tag, an honest status and no third-party requests. Free with a credit link.",
+      "h1": "Keep your readers’ screens awake",
       "builder": "Build your widget",
-      "builderSub": "Pick how it looks. The demo and the snippet change as you go.",
-      "demo": "Live demo",
-      "demoNote": "This is the real widget, with the credit line the loader adds under it.",
-      "snippet": "Install: one line",
-      "snippetNote": "Paste it where the widget should appear. The loader adds the credit link itself.",
-      "copy": "Copy",
       "copied": "Copied",
       "mode": {
         "_": "Mode",
@@ -3348,29 +3937,120 @@
         "_": "Language",
         "page": "Match the page"
       },
-      "allow": "Why the allow attribute matters",
-      "allowBody": "Browsers let an embedded page keep the screen awake only when the site allows it with allow=\"screen-wake-lock\". The loader always adds it. If your platform strips script tags, paste this iframe instead and keep the allow attribute.",
-      "api": "JavaScript API",
-      "apiBody": "The loader exposes window.AwakeTabEmbed with on(\"state\", callback), start('{ preset, ms, until }'), stop() and setTheme(theme). Call start() from a click: the video fallback needs a tap.",
       "licence": "The credit line",
-      "licenceBody": "The widget is free. The loader adds one small credit link under it, and keeping the screen awake works the same on every site."
+      "licenceBody": "The widget is free. The loader adds one small credit link under it, and keeping the screen awake works the same on every site.",
+      "page": {
+        "lead": "A small timer for recipe pages and tutorials. One line of code, no third-party requests, free with a credit link.",
+        "modeHelp": {
+          "cook": "Cook has kitchen timers of 5, 10, 15 and 30 minutes, up to three at once.",
+          "standard": "Standard has one timer with Start and Stop.",
+          "clock": "Clock shows the time of day.",
+          "minimal": "Minimal is one line and a button."
+        },
+        "sizeHelp": "Compact is 320 × 104. Full width is 240 high.",
+        "sample": {
+          "address": "yoursite.com/lemon-risotto",
+          "note": "Sample page, live widget",
+          "title": "Lemon risotto",
+          "intro": "Serves four. Keep the stock warm while you stir.",
+          "need": "You need",
+          "rice": "300 g risotto rice",
+          "stock": "1 litre warm stock",
+          "lemon": "1 lemon",
+          "onion": "1 small onion",
+          "method": "Method",
+          "step1": "Soften the onion in butter for five minutes.",
+          "step2": "Stir in the rice, then add stock a ladle at a time.",
+          "step3": "Finish with lemon and cheese."
+        },
+        "code": "Your code",
+        "copy": "Copy the code",
+        "copyFailed": "Press Ctrl+C to copy, or ⌘C on a Mac.",
+        "paste": "Paste it where the widget should appear.",
+        "pasteNow": "Now paste it where the widget should appear.",
+        "credit": "The credit line is added for you.",
+        "dev": "Developer reference",
+        "attributes": "Script settings",
+        "attribute": "Attribute",
+        "values": "Values",
+        "control": "Control it from your page",
+        "controlBody": "Call start() from a click. The video fallback needs a tap. start() also takes ms, a length in milliseconds, or until, a time such as 17:30.",
+        "noScripts": "If your platform removes scripts",
+        "noScriptsBody": "Paste the iframe, and keep the allow attribute. Without it, browsers refuse to keep the screen awake."
+      }
     },
     "embed": {
       "stop": "Stop",
-      "retry": "Retry",
-      "fixLabel": "How to fix (opens AwakeTab)",
       "timers": {
         "remove": "Remove {name}",
-        "done": "{name} is done",
-        "default": "{minutes}-minute timer",
         "quick": "{minutes} min",
-        "left": "{time} left",
         "finished": "Done"
       }
     },
     "unit": {
       "min": "min",
       "h": "h"
+    },
+    "daylight": {
+      "mini": {
+        "added": "15 minutes added · now until {time}",
+        "addedPaused": "15 minutes added · {dur} left",
+        "undo": "Undo",
+        "sound": "Sound",
+        "fix": "See the fix",
+        "againFor": "Start again · {dur}",
+        "open": "Open",
+        "stopUntil": "It would stay on until {time}.",
+        "why": {
+          "tap": "The browser let go, so the screen may go dark. The clock kept running.",
+          "battery": "Battery saver looks to be on, so the screen may still go dark.",
+          "unknown": "The browser said no, so the screen may still go dark.",
+          "insecure": "This page is not secure, so the screen may still go dark.",
+          "policy": "This page does not allow it, so the screen may still go dark."
+        }
+      },
+      "widgets": {
+        "region": "AwakeTab widget",
+        "noEnd": "No end",
+        "canSleep": "the screen can sleep",
+        "hour": "1 hour",
+        "would": "If you start now, it ends about an hour later.",
+        "quick": "Keep awake 1 hour",
+        "other": "Other lengths"
+      }
+    },
+    "wall": {
+      "region": "Wall mode",
+      "preview": "Preview of the wall",
+      "leave": "Hold for 3 seconds to leave",
+      "leaveLabel": "Hold for 3 seconds to leave wall mode",
+      "holding": "Keep holding · {seconds, plural, one {# second} other {# seconds}}",
+      "unlocked": "Wall mode is unlocked",
+      "unlockedBody": "It locks again after 30 seconds without a touch.",
+      "back": "Back to the wall",
+      "setup": "Change the setup",
+      "exit": "Leave wall mode",
+      "resume": "Resume",
+      "useVideo": "Use video",
+      "seeFix": "See the fix",
+      "tryAgain": "Try again",
+      "why": {
+        "needsyou": "The browser let go of the screen, so it may go dark. The clock kept running.",
+        "paused": "The clock is paused, so the screen may go dark.",
+        "battery": "Battery saver looks to be on, so the screen may still go dark.",
+        "unknown": "The browser refused, so the screen may still go dark.",
+        "insecure": "This page is not secure, so the screen may still go dark.",
+        "policy": "This page may not hold the screen, so it may still go dark.",
+        "unsupported": "A silent video can keep the screen on instead."
+      },
+      "fixTitle": "How to fix it",
+      "fix": {
+        "battery": "Plug this device in or turn off battery saver. Then try again.",
+        "unknown": "Keep this page in front and check that battery saver is off. Then try again.",
+        "insecure": "Open this page again with an address that starts with https.",
+        "policy": "Open the wall in its own browser window, not inside another page."
+      },
+      "checked": "Last checked at {time}."
     }
   }
 }

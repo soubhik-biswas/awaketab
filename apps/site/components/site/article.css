@@ -1,0 +1,302 @@
+@layer components {
+  .at-opening {
+    --light-pane: 190px;
+    position: relative;
+    overflow: hidden;
+    margin-block-start: calc(-1 * var(--site-head, 0px));
+    padding-block-start: var(--site-head, 0px);
+    background: linear-gradient(180deg, var(--wall-hi), var(--wall));
+  }
+
+  .at-opening[data-flat="wall"] {
+    background: var(--wall-hi);
+  }
+
+  .at-opening[data-flat="sheet"] {
+    background: var(--sheet);
+  }
+
+  .at-opening h1 {
+    text-wrap: balance;
+  }
+
+  .at-lead {
+    font-size: 20px;
+    line-height: 1.42;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    text-wrap: pretty;
+  }
+
+  .at-link,
+  .at-prose a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+  }
+
+  .at-prose code {
+    font-family: var(--font-mono);
+    font-size: 0.92em;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  .at-prose {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .at-prose > * {
+    margin: 0;
+    max-width: 68ch;
+    text-wrap: pretty;
+  }
+
+  .at-prose > * + * {
+    margin-block-start: 16px;
+  }
+
+  .at-prose > :is(ul, ol) {
+    padding-inline-start: 22px;
+  }
+
+  .at-prose > ul {
+    list-style: disc;
+  }
+
+  .at-prose > ol {
+    list-style: decimal;
+  }
+
+  .at-prose > :is(ul, ol) > li {
+    padding-block: 4px;
+  }
+
+  .at-prose > h3 {
+    margin-block: 32px 0;
+    font-size: 19px;
+    line-height: 1.35;
+    font-weight: 600;
+  }
+
+  .at-prose > h3 + * {
+    margin-block-start: 8px;
+  }
+
+  .at-prose > .at-rt {
+    max-width: none;
+    margin-block: 24px;
+  }
+
+  .at-rt {
+    position: relative;
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+    line-height: 1.45;
+    text-align: start;
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+
+  .at-rt,
+  .at-rt :is(tbody, tr, th, td) {
+    display: block;
+  }
+
+  .at-rt thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .at-rt tr {
+    padding-block: 16px;
+    border-block-start: 1px solid var(--line);
+  }
+
+  .at-rt th {
+    font-weight: 600;
+    text-align: start;
+  }
+
+  .at-rt tbody th {
+    padding-block-end: 8px;
+    font-size: 17px;
+  }
+
+  .at-rt td {
+    display: grid;
+    grid-template-columns: minmax(88px, 112px) minmax(0, 1fr);
+    gap: 12px;
+    padding-block: 4px;
+  }
+
+  .at-lab {
+    color: var(--ink-2);
+    overflow-wrap: anywhere;
+  }
+
+  .at-rt tbody th > .at-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    line-height: 1.3;
+  }
+
+  .at-fold > summary {
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .at-fold > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .at-fold::details-content {
+    opacity: 0;
+    transition: opacity var(--time-panel) var(--ease-out);
+  }
+
+  .at-fold[open]::details-content {
+    opacity: 1;
+  }
+
+  .at-fold[open] > summary .at-plus {
+    opacity: 0;
+  }
+
+  .at-contents a[aria-current] {
+    font-weight: 700;
+    box-shadow: inset 4px 0 0 var(--ink);
+  }
+
+  .at-screen {
+    --light-pane: 90px;
+    --light-bar: 8px;
+    --light-soft: 1.5px;
+    --hole: var(--wall-hi);
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(100deg, var(--wall), var(--wall-hi));
+  }
+
+  .at-big {
+    font-size: min(128px, calc((100vw - 40px) / (var(--n) * 0.47)));
+    line-height: 0.9;
+    font-weight: 500;
+    letter-spacing: -0.05em;
+    white-space: nowrap;
+  }
+
+  .at-span {
+    clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+  }
+
+  .at-span-open {
+    mask: linear-gradient(90deg, #000 60%, transparent);
+  }
+
+  .oled .at-span {
+    border-inline-end: 2px solid var(--edge);
+  }
+
+  .at-panes {
+    transform: skewX(-9deg);
+    transform-origin: 50% 100%;
+  }
+
+  .at-panes > i {
+    background: linear-gradient(var(--sun) 0 44%, transparent 44% 48%, var(--sun) 48%);
+  }
+
+  .oled .at-panes > i {
+    border-inline-start: 1px solid var(--edge);
+    background: none;
+  }
+
+  @media (width >= 600px) {
+    .at-opening {
+      --light-pane: 260px;
+    }
+
+    .at-lead {
+      font-size: 23px;
+    }
+
+    .at-big {
+      font-size: min(180px, calc((100vw - 80px) / (var(--n) * 0.47)));
+    }
+  }
+
+  @media (width >= 700px) {
+    .at-rt {
+      display: table;
+    }
+
+    .at-rt thead {
+      position: static;
+      display: table-header-group;
+      clip-path: none;
+    }
+
+    .at-rt tbody {
+      display: table-row-group;
+    }
+
+    .at-rt tr {
+      display: table-row;
+    }
+
+    .at-rt :is(th, td) {
+      display: table-cell;
+      padding-block: 12px;
+      padding-inline: 0 20px;
+      border-block-end: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    .at-rt tbody th {
+      padding-block-end: 12px;
+      font-size: 15px;
+    }
+
+    .at-rt thead th {
+      width: var(--w, auto);
+      border-block-end: 2px solid var(--ink);
+    }
+
+    .at-rt tbody th > .at-link {
+      display: inline-block;
+      min-height: 0;
+      margin-block: -12px;
+      padding-block: 12px;
+    }
+
+    .at-lab {
+      display: none;
+    }
+  }
+
+  @media (width >= 1000px) {
+    .at-big {
+      font-size: min(260px, calc(58vw / (var(--n) * 0.47)));
+    }
+  }
+
+  @media (width >= 1200px) {
+    .at-opening {
+      --light-pane: 330px;
+    }
+  }
+
+  @media (width >= 1440px) {
+    .at-big {
+      font-size: min(260px, calc(820px / (var(--n) * 0.47)));
+    }
+  }
+}

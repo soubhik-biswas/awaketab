@@ -68,7 +68,7 @@ faq:
   - q: "¿Por qué AwakeTab dice “No despierta” en mi celular?"
     a: "Casi siempre la pestaña no estaba a la vista cuando AwakeTab pidió el bloqueo, o la página está dentro de un marco (iframe) que no lo permite; el motivo aparece debajo del indicador. El Ahorro de batería no es la causa: Chrome no rechaza el Wake Lock por él. Repetir el intento sin cambiar esa condición da el mismo rechazo."
   - q: "¿Sigue encendida la pantalla si abro YouTube o WhatsApp?"
-    a: "No. Al salir de Chrome o cambiar de pestaña, el navegador libera el bloqueo y el indicador muestra “En pausa”. Además, algunos fabricantes ponen en suspensión las apps que no usas y pueden cerrar la pestaña mientras estás fuera."
+    a: "No. Al salir de Chrome o cambiar de pestaña, el navegador libera el bloqueo y el indicador muestra “Toca para reanudar”. Además, algunos fabricantes ponen en suspensión las apps que no usas y pueden cerrar la pestaña mientras estás fuera."
   - q: "¿Funciona en Samsung Internet o Firefox para Android?"
     a: "Sí. Samsung Internet 14+ y Firefox 126+ tienen Wake Lock nativo en Android, igual que Opera 70+. En Samsung, las “apps en suspensión” pueden cerrar el navegador cuando lo dejas en segundo plano, pero no afectan una pestaña visible."
   - q: "¿Puedo tener AwakeTab y otra app a la vez?"
@@ -105,7 +105,7 @@ Según nuestra [matriz de compatibilidad](/es/learn/matriz-compatibilidad-navega
 
 ## Qué pasa cuando sales de Chrome
 
-Android solo deja mantener la pantalla encendida a la pestaña que está enfrente. Al abrir otra app, ir al inicio o cambiar de pestaña, Chrome suelta el bloqueo de inmediato. AwakeTab lo refleja al instante: “En pausa”. Mientras tanto, el tiempo de la sesión no avanza. Al regresar, AwakeTab lo vuelve a pedir; espera a ver “Despierta” antes de dejar el celular.
+Android solo deja mantener la pantalla encendida a la pestaña que está enfrente. Al abrir otra app, ir al inicio o cambiar de pestaña, Chrome suelta el bloqueo de inmediato. AwakeTab lo refleja al instante: “Toca para reanudar”. Mientras tanto, el tiempo de la sesión no avanza. Al regresar, AwakeTab lo vuelve a pedir; espera a ver “Despierta” antes de dejar el celular.
 
 ## Límites en Android
 

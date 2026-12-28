@@ -40,6 +40,8 @@ Set with `pnpm -F site exec wrangler secret put <NAME>` (and `--env preview` for
 - **Delete account.** No board draws it, but the privacy page promises it under Settings → Account. Decide where it goes (a row in Manage plan or under the account card when signed in) before Pro starts.
 - **Passkey package.** `@better-auth/passkey@1.7.14` was five days old when added; check for a newer patch release matching the installed Better Auth before launch.
 
+- **What the server cannot do yet.** The Pro page and the About Pro panel promise syncing between screens, starting and stopping other screens, and one shared history. None of the three exists on the server. Do not switch Pro on until they do, or take those promises off the pages first. Also missing: renaming a screen, a list of receipts, the reason a card was refused, and the trial and cancelled states of a plan.
+
 ## 5. Switch it on
 
 1. Set `NEXT_PUBLIC_PRO_ENABLED=1` where the site is built, because it is read at build time: as a build variable of `awaketab-site` in Workers Builds (Cloudflare dashboard → the Worker → Settings → Build) for production, and in `apps/site/.env.local` for local work.

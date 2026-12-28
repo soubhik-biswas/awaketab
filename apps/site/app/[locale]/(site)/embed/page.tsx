@@ -11,11 +11,10 @@ export async function generateMetadata(): Promise<Metadata> {
     title: titleFor(t('h1')),
     description: t('description'),
     path: ROUTES.embed,
-    og: { template: 'guide', kicker: 'Website widget', title: t('h1'), scene: 'cooking' },
+    og: { template: 'guide', kicker: 'Website widget', title: t('h1') },
   });
 }
 
-// The embed landing page inside the site's header and footer; its owner draws the body.
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   await englishOnly(params);
   const t = await getTranslations({ locale: 'en', namespace: 'page.embed' });

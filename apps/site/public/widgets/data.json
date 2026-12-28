@@ -1,19 +1,27 @@
 {
-  "live": false,
-  "awake": false,
-  "status": "Not awake",
-  "pill": "Not awake",
-  "line": "start in AwakeTab",
-  "ends": "start in AwakeTab",
-  "digits": "60:00",
-  "label": "This screen",
-  "quick": "Keep awake · 1 h",
-  "extend": "+15 min",
-  "stop": "Stop",
-  "presetsTitle": "Presets",
-  "presets": [
-    { "name": "Presenting", "length": "1 h", "preset": "p60" },
-    { "name": "Cooking", "length": "45 m", "preset": "p45" },
-    { "name": "Reading", "length": "30 m", "preset": "p30" }
-  ]
+  "state": "ready",
+  "status": "Not keeping awake",
+  "side": "",
+  "time": "1 hour",
+  "short": "",
+  "note": "If you start now, it ends about an hour later.",
+  "sign": "ready",
+  "light": "ready",
+  "line": "",
+  "main": {
+    "title": "Keep awake · 1 h",
+    "verb": "preset",
+    "preset": "p60"
+  },
+  "second": {
+    "title": "Other lengths",
+    "verb": "open",
+    "preset": "p60"
+  },
+  "quick": {
+    "title": "Keep awake 1 hour",
+    "verb": "preset",
+    "preset": "p60"
+  },
+  "art": "https://awaketab.com/serwist/widgets/"
 }

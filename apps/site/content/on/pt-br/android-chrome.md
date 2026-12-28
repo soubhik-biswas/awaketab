@@ -73,7 +73,7 @@ rows:
       text: "No Chrome, as Configurações do AwakeTab têm “Parar automaticamente com bateria fraca”, com o limite que você escolher."
 faq:
   - q: "Se eu abrir o YouTube ou outro app, a tela continua ligada?"
-    a: "Não pelo AwakeTab. Quando o Chrome vai para segundo plano, o bloqueio é liberado e o indicador mostra “Pausado”. Volte para a aba e o AwakeTab pede o bloqueio de novo. Com a tela dividida, os dois ficam visíveis ao mesmo tempo."
+    a: "Não pelo AwakeTab. Quando o Chrome vai para segundo plano, o bloqueio é liberado e o indicador mostra “Toque para retomar”. Volte para a aba e o AwakeTab pede o bloqueio de novo. Com a tela dividida, os dois ficam visíveis ao mesmo tempo."
   - q: "Aparece “Não está ligada”. O que é?"
     a: "Na maioria das vezes a aba não estava visível quando o AwakeTab pediu o bloqueio, ou a página está dentro de um quadro (iframe) sem permissão; o motivo aparece embaixo do indicador. A Economia de bateria não é a causa: o Chrome não recusa o Wake Lock por causa dela."
   - q: "Meu Samsung ou Xiaomi fecha o Chrome depois de um tempo. Por quê?"

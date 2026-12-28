@@ -37,7 +37,7 @@ faq:
   - q: "AwakeTab fonctionne-t-il quand le mode Économie d’énergie est activé ?"
     a: "Safari ne vérifie pas ce mode et ne refuse donc pas le verrou pour cette raison. Mais le mode règle le Verrouillage automatique sur 30 secondes, et nous n’avons pas encore vérifié sur un appareil si l’écran reste allumé malgré tout. Le résultat figurera sur notre page consacrée aux tests."
   - q: "Si je quitte Safari pour une autre appli, l’écran reste-t-il allumé ?"
-    a: "Non. Dès que l’onglet AwakeTab n’est plus visible, iOS retire le verrou et la pastille passe à « En pause ». C’est alors le Verrouillage automatique qui reprend la main."
+    a: "Non. Dès que l’onglet AwakeTab n’est plus visible, iOS retire le verrou et la pastille passe à « Touchez pour reprendre ». C’est alors le Verrouillage automatique qui reprend la main."
   - q: "Faut-il laisser le Verrouillage automatique sur Jamais en permanence ?"
     a: "Ce n’est pas nécessaire. Vous pouvez garder un délai court au quotidien et ouvrir AwakeTab dans Safari seulement quand un écran doit rester allumé ; la session s’arrête à la fin de la durée choisie."
 honestLimit: "Le mode Économie d’énergie grise l’option Jamais et règle le verrouillage sur 30 s ; nous n’avons pas encore vérifié sur un appareil si le verrou de Safari tient malgré tout. Un profil professionnel peut aussi limiter ce délai."

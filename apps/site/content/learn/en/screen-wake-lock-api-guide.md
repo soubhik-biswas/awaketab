@@ -45,7 +45,7 @@ rows:
       value: "iOS 18.4 and later"
   errors:
     - title: "The page is hidden or not active"
-      text: "The request is rejected, and a held lock is released. AwakeTab shows \"Paused\" and asks again when you come back."
+      text: "The request is rejected, and a held lock is released. AwakeTab shows \"Tap to resume\" and asks again when you come back."
     - title: "A Permissions-Policy blocks it"
       text: "Common in an iframe without `allow=\"screen-wake-lock\"`. AwakeTab shows \"Not awake\"."
     - title: "Safari has not had a tap yet"

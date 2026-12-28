@@ -2,6 +2,7 @@
 
 import { useTheme } from 'next-themes';
 import { useIsClient, useMediaQuery } from 'usehooks-ts';
+import { useNow } from '@/components/site/ends-at';
 import { cn } from '@/lib/utils';
 import { Face, isFaceId, type TFaceMotion, type TFaceState, type TFaceTheme } from '@/components/face';
 
@@ -40,6 +41,7 @@ export function SiteFace({
 }) {
   const { resolvedTheme } = useTheme();
   const mounted = useIsClient();
+  const now = useNow();
   const wide = useMediaQuery('(min-width: 700px)', { defaultValue: true, initializeWithValue: false });
   const large = useMediaQuery('(min-width: 1100px)', { defaultValue: true, initializeWithValue: false });
   const px = !wide && phoneSize ? phoneSize : !large && tabletSize ? tabletSize : size;
@@ -65,6 +67,9 @@ export function SiteFace({
         }}
       />
     );
+  // A clock that is ready to start names its end from the visitor's own time, as the text beside it does.
+  const at = now === null ? null : new Date(now);
+  const clock = nowSec ?? (state === 'idle' && at ? at.getHours() * 3600 + at.getMinutes() * 60 : undefined);
   const drawing = (
     <Face
       face={isFaceId(face) ? face : 'ring'}
@@ -76,7 +81,7 @@ export function SiteFace({
       bare={bare}
       framed={framed}
       indef={indef}
-      {...(nowSec === undefined ? {} : { nowSec })}
+      {...(clock === undefined ? {} : { nowSec: clock })}
       {...(motion ? { motion } : {})}
       {...(className ? { className } : {})}
     />

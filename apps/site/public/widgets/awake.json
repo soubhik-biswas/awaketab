@@ -2,22 +2,43 @@
   "type": "AdaptiveCard",
   "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
   "version": "1.6",
-  "selectAction": { "type": "Action.Execute", "verb": "open" },
-  "verticalContentAlignment": "Center",
+  "backgroundImage": {
+    "url": "${art}light-${light}-${if($host.widgetSize == 'small', 'wide', 'tall')}-${if($host.hostTheme == 'light', 'light', 'dark')}.png",
+    "fillMode": "Cover"
+  },
+  "verticalContentAlignment": "Bottom",
+  "selectAction": {
+    "type": "Action.Execute",
+    "verb": "open"
+  },
   "body": [
     {
+      "type": "Image",
+      "url": "${art}sign-${sign}-${if($host.hostTheme == 'light', 'light', 'dark')}.png",
+      "altText": "",
+      "width": "40px"
+    },
+    {
       "type": "TextBlock",
-      "text": "${digits}",
+      "text": "${short}",
+      "$when": "${short != ''}",
       "size": "ExtraLarge",
-      "weight": "Lighter",
-      "horizontalAlignment": "Center"
+      "weight": "Bolder",
+      "spacing": "Small"
     },
     {
       "type": "TextBlock",
       "text": "${status}",
+      "weight": "Bolder",
+      "spacing": "Small",
+      "wrap": true
+    },
+    {
+      "type": "TextBlock",
+      "text": "${side}",
+      "$when": "${state == 'awake' && side != ''}",
       "size": "Small",
-      "isSubtle": true,
-      "horizontalAlignment": "Center",
+      "spacing": "None",
       "wrap": true
     }
   ]

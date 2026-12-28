@@ -3,7 +3,6 @@
 import type { ComponentType } from 'react';
 import '@/components/tool/glance.css';
 import { Cws01, Cws02, Cws03, Cws04, Cws05 } from './cws';
-import { toneVars } from './kit';
 import { Og01, Og02, Og03, Og04, Og07, Og08 } from './og';
 import { Ph01, Ph02, Ph03, Ph04, Ph05 } from './ph';
 import { FRAMES, type TFrameId } from './sizes';
@@ -32,9 +31,7 @@ const DRAW: Readonly<Record<TFrameId, ComponentType>> = {
   'promo-marquee-1400x560': PromoMarquee,
 };
 
-// The status dot breathes on the site; a screenshot needs it at rest.
-const PAGE_CSS =
-  'html,body{margin:0;padding:0;overflow:hidden}#asset [data-slot=status-pill] *{animation:none!important}';
+const PAGE_CSS = 'html,body{margin:0;padding:0;overflow:hidden}';
 
 export function AssetFrame({ id }: { id: TFrameId }) {
   const { w, h, tone } = FRAMES[id];
@@ -44,8 +41,8 @@ export function AssetFrame({ id }: { id: TFrameId }) {
       <style>{PAGE_CSS}</style>
       <div
         id="asset"
-        className={tone}
-        style={{ position: 'absolute', left: 0, top: 0, width: w, height: h, overflow: 'hidden', ...toneVars(tone) }}
+        className={`${tone} font-sans text-ink`}
+        style={{ position: 'absolute', left: 0, top: 0, width: w, height: h, overflow: 'hidden' }}
       >
         <Draw />
       </div>

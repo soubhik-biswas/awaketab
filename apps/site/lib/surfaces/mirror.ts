@@ -6,8 +6,21 @@ const HEARTBEAT_MS = 1500;
 
 export type TMirrorSnap = Pick<
   IWakeSnapshot,
-  'state' | 'now' | 'totalSec' | 'endsAt' | 'pausedAt' | 'pauseReason' | 'endedAt' | 'mode'
+  | 'state'
+  | 'now'
+  | 'totalSec'
+  | 'startedAt'
+  | 'endsAt'
+  | 'pausedAt'
+  | 'pausedMs'
+  | 'pauseReason'
+  | 'endedAt'
+  | 'mode'
+  | 'advice'
 >;
+
+// What the mini clock's popup may ask of the tab that opened it.
+type TMirrorAction = 'stop' | 'add' | 'undo' | 'pause' | 'resume' | 'retry' | 'start';
 
 // The same envelope as the tabs protocol in @awaketab/core, plus the engine's own state for the mini clock.
 export type TMirrorMessage =
@@ -25,10 +38,12 @@ export type TMirrorMessage =
         totalSec: number;
         pauseReason: TPauseReason | null;
         endedAt: number | null;
+        pausedMs: number;
         mode: 'native' | 'video' | null;
+        advice: IWakeSnapshot['advice'];
       };
     }
-  | { type: 'intent'; tabId: string; ts: number; target: string; action: 'stop' | 'add'; ms?: number }
+  | { type: 'intent'; tabId: string; ts: number; target: string; action: TMirrorAction; ms?: number }
   | { type: 'bye'; tabId: string; ts: number };
 
 const WAKE_STATES: readonly TWakeState[] = [
@@ -42,6 +57,21 @@ const WAKE_STATES: readonly TWakeState[] = [
   'unsupported',
   'ended',
 ];
+
+const MIRROR_ACTIONS: readonly TMirrorAction[] = ['stop', 'add', 'undo', 'pause', 'resume', 'retry', 'start'];
+
+const ADVICE: Record<NonNullable<IWakeSnapshot['advice']>, true> = {
+  hidden_document: true,
+  permissions_policy: true,
+  insecure_context: true,
+  unsupported_browser: true,
+  ios_safari_old: true,
+  firefox_old: true,
+  iframe_no_allow: true,
+};
+
+const readAdvice = (v: unknown): IWakeSnapshot['advice'] =>
+  typeof v === 'string' && Object.hasOwn(ADVICE, v) ? (v as IWakeSnapshot['advice']) : null;
 
 const newId = () =>
   typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : String(Math.random());
@@ -61,7 +91,15 @@ export function stateMessage(tabId: string, s: IWakeSnapshot, ts = Date.now()): 
     startedAt: s.startedAt,
     endsAt: s.endsAt,
     pausedAt: s.pausedAt,
-    surface: { state: s.state, totalSec: s.totalSec, pauseReason: s.pauseReason, endedAt: s.endedAt, mode: s.mode },
+    surface: {
+      state: s.state,
+      totalSec: s.totalSec,
+      pauseReason: s.pauseReason,
+      endedAt: s.endedAt,
+      pausedMs: s.pausedMs,
+      mode: s.mode,
+      advice: s.advice,
+    },
   };
 }
 
@@ -78,24 +116,24 @@ export function readState(data: unknown, now = Date.now()): (TMirrorSnap & { tab
     state: s.state as TWakeState,
     now,
     totalSec: num(s.totalSec) ?? 0,
+    startedAt: num(m.startedAt),
     endsAt: num(m.endsAt),
     pausedAt: num(m.pausedAt),
+    pausedMs: num(s.pausedMs) ?? 0,
     pauseReason: s.pauseReason === 'user' || s.pauseReason === 'hidden' ? s.pauseReason : null,
     endedAt: num(s.endedAt),
     mode: s.mode === 'native' || s.mode === 'video' ? s.mode : null,
+    advice: readAdvice(s.advice),
   };
 }
 
-export interface IMirrorHostActions {
-  extend(sec: number): void;
-  stop(): void;
-}
+export type TMirrorHostActions = Record<Exclude<TMirrorAction, 'add'>, () => void> & { extend(sec: number): void };
 
-// The opener's side: tells the mini clock popup what the engine is doing and carries out its +15 and stop.
+// The opener's side: tells the mini clock popup what the engine is doing and carries out what its buttons ask.
 export function hostMirror(
   read: () => IWakeSnapshot,
   subscribe: (cb: () => void) => () => void,
-  actions: IMirrorHostActions,
+  actions: TMirrorHostActions,
   channel?: BroadcastChannel,
 ): () => void {
   const ch = channel ?? openChannel();
@@ -104,7 +142,7 @@ export function hostMirror(
   let last = '';
   const post = (force = false) => {
     const s = read();
-    const key = `${s.state}|${s.endsAt}|${s.pausedAt}|${s.totalSec}|${s.mode}`;
+    const key = `${s.state}|${s.endsAt}|${s.pausedAt}|${s.totalSec}|${s.mode}|${s.advice}`;
     if (!force && key === last) return;
     last = key;
     ch.postMessage(stateMessage(tabId, s));
@@ -114,8 +152,9 @@ export function hostMirror(
     if (!m || typeof m !== 'object' || m.tabId === tabId) return;
     if (m.type === 'hello') post(true);
     if (m.type === 'intent' && m.target === tabId) {
-      if (m.action === 'stop') actions.stop();
-      if (m.action === 'add') actions.extend(Math.round((num(m.ms) ?? 900_000) / 1000));
+      const ask = MIRROR_ACTIONS.find((a) => a === m.action);
+      if (ask === 'add') actions.extend(Math.round((num(m.ms) ?? 900_000) / 1000));
+      else if (ask) actions[ask]();
     }
   };
   ch.addEventListener('message', onMessage);
@@ -133,7 +172,7 @@ export function hostMirror(
 
 export interface IMirror {
   snap(now?: number): TMirrorSnap | null;
-  send(action: 'stop' | 'add', ms?: number): void;
+  send(action: TMirrorAction, ms?: number): void;
   dispose(): void;
 }
 

@@ -48,7 +48,7 @@ faq:
   - q: "¿El proyector también se queda encendido?"
     a: "El proyector o la pantalla externa siguen el tiempo de apagado de pantalla del sistema operativo. Mientras AwakeTab esté visible y el indicador diga “Despierta”, ese tiempo no corre; si la pestaña se oculta, la regla del sistema vuelve a aplicar."
   - q: "¿Qué pasa si cambio de ventana para abrir un video en plena charla?"
-    a: "Si ese video tapa AwakeTab por completo, el bloqueo se libera y el indicador muestra “En pausa”. Al regresar, AwakeTab vuelve a solicitarlo; espera a ver “Despierta” antes de seguir hablando."
+    a: "Si ese video tapa AwakeTab por completo, el bloqueo se libera y el indicador muestra “Toca para reanudar”. Al regresar, AwakeTab vuelve a solicitarlo; espera a ver “Despierta” antes de seguir hablando."
   - q: "¿Me mantiene como disponible en Teams mientras presento?"
     a: "No. La presencia en Teams, Slack y Zoom depende de la actividad del teclado y el mouse, no de la pantalla. AwakeTab nunca simula pulsaciones ni movimientos para fingirla."
 honestLimit: "Las apps de diapositivas en pantalla completa ocultan la pestaña: usa el minirreloj (Chrome, Edge o Firefox 151+ en escritorio) o la extensión, y recuerda que el proyector sigue el tiempo de apagado de pantalla del sistema."

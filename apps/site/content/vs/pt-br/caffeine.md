@@ -57,7 +57,7 @@ picks:
       text: "O AwakeTab nunca aperta teclas nem mexe o mouse, o que importa se a política de TI da sua empresa proíbe simuladores de entrada."
 faq:
   - q: "O AwakeTab funciona com a aba escondida, como o Caffeine funciona sem janela?"
-    a: "Não. É a maior diferença entre os dois. Quando a aba do AwakeTab fica oculta ou o navegador é minimizado, o bloqueio é liberado e o indicador mostra “Pausado”. O Caffeine atua no sistema inteiro sem nada visível."
+    a: "Não. É a maior diferença entre os dois. Quando a aba do AwakeTab fica oculta ou o navegador é minimizado, o bloqueio é liberado e o indicador mostra “Toque para retomar”. O Caffeine atua no sistema inteiro sem nada visível."
   - q: "O Caffeine ou o AwakeTab me deixam verde no Teams?"
     a: "O AwakeTab, não: ele nunca simula teclas nem mouse, e a presença no Teams e no Slack segue a entrada do teclado e do mouse. O Caffeine para Mac não simula teclas (usa uma asserção de energia do macOS), e não prometemos nada sobre o efeito dele em apps de chat."
   - q: "Preciso de permissão de administrador para usar o AwakeTab no Mac do trabalho?"
@@ -96,7 +96,7 @@ Tampa fechada não é motivo para escolher nenhum dos dois: com a tampa fechada,
 
 ## Como testar o AwakeTab no lugar do Caffeine
 
-Abra o AwakeTab no Safari, no Chrome ou no Firefox do Mac e deixe a sessão em “Sem fim” (até você parar), que já vem sugerida aqui. Toque em “Manter ligada” e deixe a janela à vista num canto. Se você minimizar a janela ou escondê-la atrás de um app em tela cheia, o indicador muda para “Pausado” — o comportamento esperado de uma aba. Para detalhes do sistema, veja [impedir que a tela do Mac desligue](/pt-br/on/macos).
+Abra o AwakeTab no Safari, no Chrome ou no Firefox do Mac e deixe a sessão em “Sem fim” (até você parar), que já vem sugerida aqui. Toque em “Manter ligada” e deixe a janela à vista num canto. Se você minimizar a janela ou escondê-la atrás de um app em tela cheia, o indicador muda para “Toque para retomar” — o comportamento esperado de uma aba. Para detalhes do sistema, veja [impedir que a tela do Mac desligue](/pt-br/on/macos).
 
 ## Resumo honesto
 

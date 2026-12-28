@@ -50,9 +50,9 @@ The images and the toolbar icons (`public/icons/extension-16/32/48/128.png`) are
 
 ## Verification and remaining submission work
 
-Keep a verification record with the exact source revision, package version, SHA-256, build flags and test results. Run the flow against the final production package in a fresh profile: a 1-hour session, Pause and Resume, Stop, no end, the toolbar badge in each state, popup reopen, each option, Add this site, and no optional site permissions by default.
+Keep a verification record with the exact source revision, package version, SHA-256, build flags and test results. Run the flow against the final production package in a fresh profile: a 1-hour session, Pause and Resume, Stop, no end, the toolbar badge in each state, popup reopen, each option, adding a site, and no optional site permissions by default.
 
-Automated tests establish browser API behavior and accessibility checks. They do not establish that a real display stayed lit through a full idle interval on every operating system. Before submission, record a physical idle/timer check on a target machine, the end chime (off by default: choose Two tones or Bell in Options first) and the global shortcut. Chrome must remain running; a deliberate lock or closed laptop lid can still sleep.
+Automated tests establish browser API behavior and accessibility checks. They do not establish that a real display stayed lit through a full idle interval on every operating system. Before submission, record a physical idle/timer check on a target machine, the end chime (off by default: choose Two notes or Bell in Options first) and the global shortcut. Chrome must remain running; a deliberate lock or closed laptop lid can still sleep.
 
 In the publisher dashboard, verify the signed-in account is the owner's authorized publisher account, developer registration, contact verification, 2-Step Verification and existing item/draft status. Confirm the public homepage, privacy policy and help centre work. Upload the correct ZIP, select the current matching productivity/tools category, complete disclosures from the actual implementation, choose distribution and inspect every dashboard warning. Do not infer registration, mailbox delivery, trader status, submission or approval from repository files.
 

@@ -65,7 +65,7 @@ rows:
       text: "Ein per Gruppenrichtlinie erzwungener Sperrbildschirm, eine Smartcard-Sperre oder ein Monitor, der sich von selbst abschaltet, stehen über jedem Browser. Dimmt das Display trotz „Wach“, liegt die Ursache dort."
 faq:
   - q: "Bleibt der Bildschirm an, wenn ich das Browserfenster minimiere?"
-    a: "Nein. Minimieren, ein Tab-Wechsel oder ein Fenster, das AwakeTab komplett verdeckt, lassen den Browser den Wake Lock freigeben. Die Anzeige zeigt dann „Pausiert“. Holen Sie das Fenster zurück und warten Sie auf „Wach“."
+    a: "Nein. Minimieren, ein Tab-Wechsel oder ein Fenster, das AwakeTab komplett verdeckt, lassen den Browser den Wake Lock freigeben. Die Anzeige zeigt dann „Antippen zum Fortsetzen“. Holen Sie das Fenster zurück und warten Sie auf „Wach“."
   - q: "Wo stelle ich unter Windows 11 ein, wann der Bildschirm ausgeht?"
     a: "Unter Einstellungen → System → Netzbetrieb und Akku. Dort legen Sie getrennt für Akku- und Netzbetrieb fest, wann das Display abschaltet. Auf Firmen-PCs ist diese Einstellung oft per Richtlinie gesperrt; AwakeTab braucht dagegen keine Installation und keine Administratorrechte."
   - q: "Was hat Modern Standby damit zu tun?"

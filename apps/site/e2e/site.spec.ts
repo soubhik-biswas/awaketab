@@ -90,6 +90,7 @@ test('Settings has no paid-plan wording', async ({ page }) => {
   await openTool(page);
   await tool(page).getByRole('button', { name: 'Settings' }).click();
   const settings = tool(page).getByRole('dialog', { name: 'Settings' });
+  await settings.getByRole('button', { name: /^Sharing and privacy/u }).click();
   await expect(settings.getByText('Count my visits')).toBeVisible();
   expect(paidWords(await settings.innerText())).toEqual([]);
 });

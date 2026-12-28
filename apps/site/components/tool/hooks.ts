@@ -91,6 +91,54 @@ export function useIdle(
   return { idle: active && idle, wake: wakeUp, rest };
 }
 
+const SHIFT_MS = 180_000;
+const SHIFTS: ReadonlyArray<readonly [number, number]> = [
+  [0, 0],
+  [6, -4],
+  [-5, 5],
+  [5, 6],
+  [-6, -5],
+];
+
+// While the controls rest on a screen that stays on for hours, the page moves a few pixels now and then, so no line
+// burns in. It is back in its place with the controls.
+export function useShift(active: boolean): readonly [number, number] {
+  const [at, setAt] = useState(0);
+  useEffect(() => {
+    if (!active) return;
+    const id = setInterval(() => setAt((n) => (n + 1) % SHIFTS.length), SHIFT_MS);
+    return () => {
+      clearInterval(id);
+      setAt(0);
+    };
+  }, [active]);
+  return SHIFTS[at] ?? [0, 0];
+}
+
+// Marks the tool while its tab is hidden. Nothing in it moves then, and what changed in the meantime is in its place
+// on the way back, without a slide: the mark goes only after that has been drawn.
+export function useAway(ref: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    let frame = 0;
+    const sync = () => {
+      cancelAnimationFrame(frame);
+      if (document.visibilityState === 'hidden') {
+        ref.current?.setAttribute('data-away', '');
+        return;
+      }
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => ref.current?.removeAttribute('data-away'));
+      });
+    };
+    sync();
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener('visibilitychange', sync);
+    };
+  }, [ref]);
+}
+
 // One value read from the wake engine: the caller is drawn again only when that value changes, not every second.
 export function useWakeValue<T extends string | number | boolean | null>(select: (snap: IWakeSnapshot) => T): T {
   return useSyncExternalStore(

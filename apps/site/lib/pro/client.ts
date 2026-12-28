@@ -1,7 +1,6 @@
 'use client';
 
 import { DEFAULT_SETTINGS } from '@awaketab/core';
-import { identityFor } from '@/components/product/device-presence';
 import { authClient, signOutEverywhere } from '@/lib/auth/client';
 import { PRO_ENABLED } from '@/lib/features';
 import { SETTINGS_KEY } from '@/lib/tool/settings';
@@ -11,8 +10,10 @@ import {
   STUDIO_KEY,
   type IProAccount,
   type IProDevice,
+  type IProLicense,
   type IProSnapshot,
   type IProSource,
+  type TDeviceList,
   type TSoundMix,
   type IStudioSettings,
   type TMixKey,
@@ -21,15 +22,18 @@ import {
 import { forgetAccount, readAccount } from './account';
 import { deviceKind } from './device';
 import {
+  deactivateDevice,
   fetchActivations,
+  forgetLicense,
   isProActive,
+  lapseState,
   LICENSE_KEY,
   readLicense,
   renewsAt,
   sha256Hex,
   type IActivation,
 } from './license';
-import { longDate, MAX_DEVICES, portalUrl } from './plans';
+import { MAX_DEVICES, portalUrl } from './plans';
 import { syncAccount } from './session';
 
 const DEFAULT_STUDIO: IStudioSettings = { lamp: '', glow: 70 };
@@ -85,30 +89,32 @@ function writeMix(mix: TSoundMix): void {
 
 function accountFrom(): IProAccount | null {
   const acct = readAccount();
-  if (!acct) return null;
-  const lic = isProActive() ? readLicense() : null;
-  const renews = lic ? renewsAt(lic) : null;
+  return acct ? { name: acct.name, method: acct.method } : null;
+}
+
+function licenseFrom(): IProLicense | null {
+  const lic = readLicense();
+  if (!lic) return null;
   return {
-    name: acct.name,
-    method: acct.method,
-    plan: lic?.plan === 'pro_lifetime' ? 'lifetime' : lic?.plan === 'pro_monthly' ? 'monthly' : 'yearly',
-    renewsOn: renews ? longDate(renews) : '',
+    plan: lic.plan === 'pro_lifetime' ? 'lifetime' : lic.plan === 'pro_monthly' ? 'monthly' : 'yearly',
+    periodEnd: renewsAt(lic),
+    until: lic.exp * 1000,
+    lapse: lapseState(lic.plan, lic.exp),
   };
 }
 
-// Other devices show when they were added: there is no presence service, so only this device is live.
 async function devicesFrom(rows: IActivation[]): Promise<IProDevice[]> {
   const here = readLicense()?.deviceId;
   const hereHash = here ? await sha256Hex(here) : '';
-  return rows.map((row, index) => ({
-    id: row.devHash,
-    name: row.label,
-    kind: deviceKind(row.label),
-    identity: identityFor(index),
-    status: 'idle',
-    detail: `Added ${longDate(row.at)}`,
-    current: row.devHash === hereHash,
-  }));
+  return rows
+    .map((row) => ({
+      id: row.devHash,
+      name: row.label,
+      kind: deviceKind(row.label),
+      lastSeen: row.at,
+      current: row.devHash === hereHash,
+    }))
+    .sort((a, b) => Number(b.current) - Number(a.current) || a.name.localeCompare(b.name));
 }
 
 // The real Pro data behind the tool's Pro views: licence and devices from the licence API, the account from the
@@ -117,14 +123,17 @@ export function createProSource(): IProSource {
   const subs = new Set<() => void>();
   let snap: IProSnapshot | null = null;
   let devices: IProDevice[] = [];
+  let list: TDeviceList = readLicense() ? 'loading' : 'none';
   let expired = false;
   let loading: Promise<void> | null = null;
 
   const build = (): IProSnapshot => ({
     isPro: isProActive(),
     account: accountFrom(),
+    license: licenseFrom(),
     expired,
     devices,
+    list,
     maxDevices: MAX_DEVICES,
     studio: readStudio(),
     mix: readMix(),
@@ -135,10 +144,17 @@ export function createProSource(): IProSource {
   };
   const refreshDevices = () => {
     loading ??= (async () => {
-      const list = await fetchActivations();
-      if (list !== 'offline' && list !== 'none' && Array.isArray(list.activations))
-        devices = await devicesFrom(list.activations);
-      else if (list === 'none' || (list !== 'offline' && list.revoked)) devices = [];
+      const answer = await fetchActivations();
+      if (answer === 'none' || (answer !== 'offline' && answer.revoked)) {
+        devices = [];
+        list = 'none';
+      } else if (answer === 'offline' || !Array.isArray(answer.activations)) {
+        // No answer is "try again", never "no screens".
+        list = 'offline';
+      } else {
+        devices = await devicesFrom(answer.activations);
+        list = 'ready';
+      }
       loading = null;
       emit();
     })();
@@ -200,9 +216,25 @@ export function createProSource(): IProSource {
       writeMix(mix);
       emit({ mix });
     },
-    addDevice() {
-      window.location.assign('/pro/manage');
-      return Promise.resolve();
+    async removeDevice(id) {
+      const here = devices.find((d) => d.id === id)?.current === true;
+      const rows = await deactivateDevice(id);
+      if (!rows) return false;
+      if (here) {
+        // This browser is no longer an activation, so its stored licence is dead.
+        devices = [];
+        list = 'none';
+        forgetLicense();
+      } else {
+        devices = await devicesFrom(rows);
+      }
+      emit();
+      return true;
+    },
+    reloadDevices() {
+      list = 'loading';
+      emit();
+      refreshDevices();
     },
     async signOut() {
       await signOutEverywhere();

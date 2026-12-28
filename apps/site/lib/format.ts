@@ -48,16 +48,6 @@ export function formatDuration(seconds: number): string {
   return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
 }
 
-export function formatDurationWords(seconds: number): string {
-  const total = Math.max(0, Math.ceil(seconds / 60));
-  const h = Math.floor(total / 60);
-  const m = total % 60;
-  const hours = h === 1 ? '1 hour' : `${h} hours`;
-  const minutes = m === 1 ? '1 minute' : `${m} minutes`;
-  if (h === 0) return minutes;
-  return m === 0 ? hours : `${hours} ${minutes}`;
-}
-
 export function formatFullDate(value: Date | number, locale = 'en'): string {
   const date = toDate(value);
   if (!isEnglish(locale)) {

@@ -134,15 +134,17 @@ export function pipeTables(markdown: string): string {
     while (j < lines.length && (lines[j] ?? '').trim().startsWith('|')) rows.push(cells(lines[j++] ?? ''));
     const labels = cells(head).map((c) => escapeHtml(plain(c)));
     const th = cells(head)
-      .map((c) => `<th>${inline(c)}</th>`)
+      .map((c) => `<th role="columnheader" scope="col">${inline(c)}</th>`)
       .join('');
-    const body = rows
-      .map((r) => `<tr>${r.map((c, k) => `<td data-label="${labels[k] ?? ''}">${inline(c)}</td>`).join('')}</tr>`)
-      .join('');
-    // A table scrolls inside a named, focusable region (WCAG 2.1.1); phones restack each row.
+    const cell = (c: string, k: number): string =>
+      k === 0
+        ? `<th role="rowheader" scope="row">${inline(c)}</th>`
+        : `<td role="cell"><span class="at-lab" aria-hidden="true">${labels[k] ?? ''}</span><div>${inline(c)}</div></td>`;
+    const body = rows.map((r) => `<tr role="row">${r.map(cell).join('')}</tr>`).join('');
+    // Phones show each row as a list, which drops the table roles, so they are written out.
     out.push(
       '',
-      `<div class="site-table" role="region" tabindex="0" aria-label="${labels.join(', ')}"><table><thead><tr>${th}</tr></thead><tbody>${body}</tbody></table></div>`,
+      `<table class="at-rt" role="table" aria-label="${labels.join(', ')}"><thead role="rowgroup"><tr role="row">${th}</tr></thead><tbody role="rowgroup">${body}</tbody></table>`,
       '',
     );
     i = j - 1;
@@ -176,7 +178,7 @@ const MARKER = /<p>::([a-z]+)(?:\s+([\w.-]+))?<\/p>/gu;
 const H2 = /<h2\b[^>]*>[\s\S]*?<\/h2>/gu;
 
 // The rendered body cut at each h2 into sections, with `::block` lines as placed blocks. `::ad` only splits: the
-// page's one ad slot sits below the tool.
+// page's one ad slot sits below the text.
 export function splitArticle(html: string): ISection[] {
   const sections: ISection[] = [];
   let current: ISection | null = null;

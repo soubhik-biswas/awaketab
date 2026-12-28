@@ -202,8 +202,12 @@ export function createFakeChrome(opts: { power?: boolean; deny?: boolean; uiLang
       onInstalled: fakeEvent(),
       onMessage: fakeEvent(),
       sendMessage: () => Promise.resolve(null),
+      openOptionsPage: () => Promise.resolve(),
     },
-    commands: { onCommand: fakeEvent() },
+    commands: {
+      onCommand: fakeEvent(),
+      getAll: () => Promise.resolve([{ name: 'toggle', shortcut: 'Alt+Shift+A' }]),
+    },
     tabs: {
       query: (q) =>
         Promise.resolve(
@@ -223,12 +227,14 @@ export function createFakeChrome(opts: { power?: boolean; deny?: boolean; uiLang
         opened.push(p.url);
         return Promise.resolve({});
       },
+      update: () => Promise.resolve({}),
       onUpdated: fakeEvent(),
       onRemoved: fakeEvent(),
       onActivated: fakeEvent(),
     },
     windows: {
       get: (id) => Promise.resolve({ id, state: windows.get(id) ?? 'normal' }),
+      update: () => Promise.resolve({}),
       onFocusChanged: fakeEvent(),
     },
     i18n: { getUILanguage: () => opts.uiLanguage ?? 'en-US' },

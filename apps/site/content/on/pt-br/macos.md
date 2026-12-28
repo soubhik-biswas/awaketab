@@ -67,7 +67,7 @@ rows:
       text: "O AwakeTab não é a resposta, porque nunca simula entrada."
 faq:
   - q: "Se eu usar o Mission Control ou mudar de Mesa, a tela continua ligada?"
-    a: "Só enquanto a janela do AwakeTab estiver à vista. Minimizada no Dock, esquecida em outra Mesa ou coberta por outras janelas, ela pode ser tratada como oculta; aí o bloqueio é liberado e o indicador mostra “Pausado” até você voltar."
+    a: "Só enquanto a janela do AwakeTab estiver à vista. Minimizada no Dock, esquecida em outra Mesa ou coberta por outras janelas, ela pode ser tratada como oculta; aí o bloqueio é liberado e o indicador mostra “Toque para retomar” até você voltar."
   - q: "O Mac também deixa de entrar em repouso?"
     a: "Sim, no caso do repouso por inatividade, enquanto a tela estiver ligada: o Chrome segura uma asserção que impede o repouso da tela e, segundo a documentação da Apple, o Mac também não entra em repouso por inatividade enquanto ela vale. Para manter o Mac acordado com a tela apagada, use o comando caffeinate ou um app nativo."
   - q: "Dá para usar o MacBook com a tampa fechada e o AwakeTab aberto?"

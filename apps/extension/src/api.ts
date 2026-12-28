@@ -52,6 +52,11 @@ interface IWindow {
   state?: string;
 }
 
+interface ICommand {
+  name?: string;
+  shortcut?: string;
+}
+
 export interface IExtApi {
   power?: {
     requestKeepAwake(level: 'display'): void;
@@ -96,19 +101,23 @@ export interface IExtApi {
       (message: unknown, sender: unknown, sendResponse: (response: unknown) => void) => boolean | undefined
     >;
     sendMessage(message: unknown): Promise<unknown>;
+    openOptionsPage(): Promise<void>;
   };
   commands: {
     onCommand: IExtEvent<(command: string) => void>;
+    getAll(): Promise<ICommand[]>;
   };
   tabs: {
     query(q: ITabQuery): Promise<ITab[]>;
     create(p: { url: string }): Promise<unknown>;
+    update(tabId: number, p: { active: boolean }): Promise<unknown>;
     onUpdated: IExtEvent<(tabId: number, change: { status?: string; url?: string }, tab: ITab) => void>;
     onRemoved: IExtEvent<(tabId: number) => void>;
     onActivated: IExtEvent<(info: { tabId: number; windowId: number }) => void>;
   };
   windows?: {
     get(windowId: number): Promise<IWindow>;
+    update(windowId: number, p: { focused: boolean }): Promise<unknown>;
     onFocusChanged: IExtEvent<(windowId: number) => void>;
   };
   i18n?: { getUILanguage(): string };

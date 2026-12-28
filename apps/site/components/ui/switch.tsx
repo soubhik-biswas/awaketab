@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { cn } from 'cn';
+import { CheckIcon } from 'lucide-react';
 import { Switch as SwitchPrimitive } from 'radix-ui';
 
 function Switch({
@@ -16,16 +17,19 @@ function Switch({
       data-slot="switch"
       data-size={size}
       className={cn(
-        'peer group/switch relative inline-flex h-[26px] w-11 shrink-0 cursor-pointer items-center rounded-full border transition-[background-color,border-color] duration-fast ease-glide outline-none after:absolute after:inset-x-0 after:-inset-y-[9px] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring disabled:cursor-not-allowed data-[state=checked]:border-lamp data-[state=checked]:bg-lamp data-[state=unchecked]:border-input data-[state=unchecked]:bg-surface-3 disabled:data-[state=checked]:border-border disabled:data-[state=checked]:bg-secondary disabled:data-[state=unchecked]:border-border disabled:data-[state=unchecked]:bg-secondary',
+        'peer group/switch relative inline-flex h-8 w-13 shrink-0 cursor-pointer items-center rounded-full border-2 border-edge bg-well p-0 [transition:background-color_var(--time-quick)_var(--ease-out),border-color_var(--time-quick)_var(--ease-out)] after:absolute after:-inset-x-0.5 after:-inset-y-2 hover:border-ink disabled:cursor-not-allowed disabled:border-dashed disabled:border-edge disabled:bg-transparent data-[state=checked]:border-ink data-[state=checked]:bg-ink disabled:data-[state=checked]:border-edge disabled:data-[state=checked]:bg-transparent',
         className,
       )}
       {...props}
     >
+      <CheckIcon
+        aria-hidden="true"
+        strokeWidth={3}
+        className="absolute start-1.5 size-4 text-on-ink opacity-0 [transition:opacity_var(--time-quick)_var(--ease-out)] group-disabled/switch:text-ink-2 group-data-[state=checked]/switch:opacity-100"
+      />
       <SwitchPrimitive.Thumb
         data-slot="switch-thumb"
-        className={cn(
-          'pointer-events-none absolute top-[2px] left-[2px] block size-5 rounded-full shadow-[0_1px_2px_rgba(0,0,0,.25)] transition-transform duration-fast ease-glide data-[state=checked]:translate-x-[18px] data-[state=checked]:bg-lamp-foreground data-[state=unchecked]:translate-x-0 data-[state=unchecked]:bg-card data-disabled:bg-border!',
-        )}
+        className="pointer-events-none absolute start-1 block size-5 rounded-full bg-edge [transition:translate_var(--time-quick)_var(--ease-out),background-color_var(--time-quick)_var(--ease-out)] data-[state=checked]:translate-x-5 data-[state=checked]:bg-on-ink data-[disabled]:data-[state=checked]:bg-edge"
       />
     </SwitchPrimitive.Root>
   );

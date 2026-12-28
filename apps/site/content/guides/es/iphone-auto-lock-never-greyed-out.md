@@ -44,7 +44,7 @@ faq:
   - q: "¿AwakeTab funciona con el Modo de bajo consumo activado?"
     a: "Todavía no lo sabemos con certeza. Safari no tiene ninguna regla que rechace el Wake Lock por ese modo, pero aún no registramos una prueba en un dispositivo que confirme si la pantalla sigue encendida más allá de los 30 segundos. Si el iPhone se bloquea igual, apaga el modo y vuelve a iniciar la sesión."
   - q: "Ya apagué el Modo de bajo consumo, ¿la pantalla sigue encendida si cambio de app?"
-    a: "No. Safari solo mantiene el Wake Lock mientras la pestaña está al frente. Si abres otra app o bajas al inicio, el bloqueo se libera y el indicador muestra “En pausa” hasta que regreses."
+    a: "No. Safari solo mantiene el Wake Lock mientras la pestaña está al frente. Si abres otra app o bajas al inicio, el bloqueo se libera y el indicador muestra “Toca para reanudar” hasta que regreses."
   - q: "¿Qué versión necesito para usar AwakeTab en lugar de cambiar el ajuste?"
     a: "Safari 16.4 o posterior. Si agregaste AwakeTab a la pantalla de inicio, esa app necesita iOS 18.4 o posterior; con versiones anteriores, úsalo en Safari."
 honestLimit: "El Modo de bajo consumo pone Nunca en gris y fija 30 segundos; aún no registramos una prueba que confirme si el Wake Lock de Safari mantiene la pantalla encendida con ese modo activo."

@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { cn } from 'cn';
-import { ChevronDownIcon } from 'lucide-react';
+import { MinusIcon, PlusIcon } from 'lucide-react';
 import { Accordion as AccordionPrimitive } from 'radix-ui';
 
 function Accordion({ ...props }: React.ComponentProps<typeof AccordionPrimitive.Root>) {
@@ -11,27 +11,32 @@ function Accordion({ ...props }: React.ComponentProps<typeof AccordionPrimitive.
 
 function AccordionItem({ className, ...props }: React.ComponentProps<typeof AccordionPrimitive.Item>) {
   return (
-    <AccordionPrimitive.Item
-      data-slot="accordion-item"
-      className={cn('border-b last:border-b-0', className)}
-      {...props}
-    />
+    <AccordionPrimitive.Item data-slot="accordion-item" className={cn('border-t border-line', className)} {...props} />
   );
 }
 
 function AccordionTrigger({ className, children, ...props }: React.ComponentProps<typeof AccordionPrimitive.Trigger>) {
   return (
-    <AccordionPrimitive.Header className="flex">
+    <AccordionPrimitive.Header className="m-0 flex">
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         className={cn(
-          'flex flex-1 items-start justify-between gap-4 rounded-md py-4 text-left text-sm font-medium transition-all outline-none hover:underline focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 [&[data-state=open]>svg]:rotate-180',
+          'group/accordion-trigger flex min-h-15 flex-1 cursor-pointer items-center justify-between gap-4 border-0 bg-transparent px-0 py-3 text-start type-subhead text-ink underline-offset-[5px] hover:underline disabled:cursor-not-allowed disabled:text-ink-2 disabled:no-underline',
           className,
         )}
         {...props}
       >
         {children}
-        <ChevronDownIcon className="pointer-events-none size-4 shrink-0 translate-y-0.5 text-muted-foreground transition-transform duration-200" />
+        <PlusIcon
+          aria-hidden="true"
+          strokeWidth={1.75}
+          className="size-5 shrink-0 group-data-[state=open]/accordion-trigger:hidden"
+        />
+        <MinusIcon
+          aria-hidden="true"
+          strokeWidth={1.75}
+          className="hidden size-5 shrink-0 group-data-[state=open]/accordion-trigger:block"
+        />
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
   );
@@ -39,12 +44,8 @@ function AccordionTrigger({ className, children, ...props }: React.ComponentProp
 
 function AccordionContent({ className, children, ...props }: React.ComponentProps<typeof AccordionPrimitive.Content>) {
   return (
-    <AccordionPrimitive.Content
-      data-slot="accordion-content"
-      className="overflow-hidden text-sm data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down"
-      {...props}
-    >
-      <div className={cn('pt-0 pb-4', className)}>{children}</div>
+    <AccordionPrimitive.Content data-slot="accordion-content" className="overflow-hidden" {...props}>
+      <div className={cn('max-w-[62ch] pb-4.5 type-body', className)}>{children}</div>
     </AccordionPrimitive.Content>
   );
 }

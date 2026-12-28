@@ -69,7 +69,7 @@ rows:
       text: "Le Wake Lock exige une connexion sécurisée, et une intégration sans l’autorisation `screen-wake-lock` est refusée. Ouvrez AwakeTab directement."
 faq:
   - q: "Si je passe sur une autre appli puis reviens dans Safari, l’écran reste-t-il allumé ?"
-    a: "Non. Quitter Safari, revenir à l’écran d’accueil ou changer d’onglet libère le verrou, et la pastille passe à « En pause ». À votre retour, AwakeTab redemande le verrou ; si l’onglet est resté masqué trop longtemps, la session s’arrête et il faut la relancer."
+    a: "Non. Quitter Safari, revenir à l’écran d’accueil ou changer d’onglet libère le verrou, et la pastille passe à « Touchez pour reprendre ». À votre retour, AwakeTab redemande le verrou ; si l’onglet est resté masqué trop longtemps, la session s’arrête et il faut la relancer."
   - q: "Pourquoi mon iPhone se verrouille après 30 secondes malgré AwakeTab ?"
     a: "Le mode Économie d’énergie est sans doute activé : il règle le Verrouillage automatique sur 30 secondes et grise l’option Jamais. Safari ne refuse pas le verrou pour autant, mais nous n’avons pas encore vérifié sur un appareil si l’écran reste allumé dans ce cas. Pour retrouver un délai plus long, désactivez-le dans Réglages → Batterie."
   - q: "Mon iPhone est resté sur une version antérieure à iOS 16.4. Que se passe-t-il ?"

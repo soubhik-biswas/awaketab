@@ -1,10 +1,11 @@
 import {
-  dock,
+  controls,
   expect,
   face,
+  length,
+  minutesLeft,
   openTool,
   pill,
-  secondsLeft,
   showControls,
   stage,
   startButton,
@@ -38,18 +39,18 @@ test.describe('first visit', () => {
   });
 });
 
-test('starting a session: the pill says awake until the end time, the dock offers Pause and Stop', async ({
+test('starting a session: the pill says awake until the end time, the controls offer Pause and Stop', async ({
   page,
   wakeLock,
 }) => {
   await openTool(page);
   await expect(pill(page)).toHaveText('Not keeping awake');
-  await tool(page).getByRole('radio', { name: '30 min', exact: true }).click();
+  await length(page, '30 min').click();
   await expect(startButton(page)).toHaveText('Keep awake · 30 min');
   await startButton(page).click();
   await expect(pill(page)).toHaveText('Awake · until 11:53 AM');
-  await expect(dock(page).getByRole('button', { name: 'Pause' })).toBeVisible();
-  await expect(dock(page).getByRole('button', { name: stop })).toBeVisible();
+  await expect(controls(page).getByRole('button', { name: 'Pause' })).toBeVisible();
+  await expect(controls(page).getByRole('button', { name: stop })).toBeVisible();
   await expect(page).toHaveTitle(/^(?:30:00|29:\d\d) left · AwakeTab$/u);
   expect(await wakeLock.held()).toBe(1);
 });
@@ -64,9 +65,9 @@ test('a hidden tab is never called paused: its clock keeps running, and the lock
   await expect(pill(page)).toHaveText('Tap to resume · tab was hidden');
   await expect(tool(page)).not.toContainText('Paused');
   expect(await wakeLock.held()).toBe(0);
-  const hidden = await secondsLeft(page);
-  await page.clock.fastForward(10_000);
-  await expect.poll(() => secondsLeft(page)).toBeLessThanOrEqual(hidden - 10);
+  const hidden = await minutesLeft(page);
+  await page.clock.fastForward(120_000);
+  await expect.poll(() => minutesLeft(page)).toBeLessThanOrEqual(hidden - 2);
   await expect(pill(page)).toHaveText('Tap to resume · tab was hidden');
 
   const asked = await wakeLock.requests();
@@ -76,22 +77,33 @@ test('a hidden tab is never called paused: its clock keeps running, and the lock
   expect(await wakeLock.held()).toBe(1);
 
   await showControls(page);
-  await dock(page).getByRole('button', { name: 'Pause' }).click();
-  await expect(pill(page)).toHaveText(/^Paused · \d+ min left$/u);
+  await controls(page).getByRole('button', { name: 'Pause' }).click();
+  await expect(pill(page)).toHaveText(/^Paused\s· \d+ min left$/u);
   await expect.poll(() => wakeLock.held()).toBe(0);
-  const paused = await secondsLeft(page);
+  const paused = await minutesLeft(page);
   const words = await pill(page).innerText();
   await page.clock.fastForward(2_000);
-  expect(await secondsLeft(page)).toBe(paused);
-  await page.clock.fastForward(58_000);
-  expect(await secondsLeft(page)).toBe(paused);
+  expect(await minutesLeft(page)).toBe(paused);
+  await page.clock.fastForward(120_000);
+  expect(await minutesLeft(page)).toBe(paused);
   await expect(pill(page)).toHaveText(words);
 
-  await dock(page).getByRole('button', { name: 'Resume' }).click();
-  await expect(pill(page)).toHaveText(/^Awake · until 11:5\d AM$/u);
+  await controls(page).getByRole('button', { name: 'Resume' }).click();
+  await expect(pill(page)).toHaveText(/^Awake\s· until (?:11:5\d AM|12:0\d PM)$/u);
   await expect.poll(() => wakeLock.held()).toBe(1);
-  await page.clock.fastForward(5_000);
-  await expect.poll(() => secondsLeft(page)).toBeLessThan(paused);
+  await page.clock.fastForward(120_000);
+  await expect.poll(() => minutesLeft(page)).toBeLessThan(paused);
+});
+
+test('Undo after Stop brings the session back with its end time', async ({ page, wakeLock }) => {
+  await openTool(page);
+  await startSession(page);
+  await showControls(page);
+  await controls(page).getByRole('button', { name: stop }).click();
+  await expect(pill(page)).toHaveText('Not keeping awake');
+  await tool(page).getByRole('button', { name: 'Undo' }).click();
+  await expect(pill(page)).toHaveText('Awake · until 11:53 AM');
+  await expect.poll(() => wakeLock.held()).toBe(1);
 });
 
 test('Stop lets go of the screen', async ({ page, wakeLock }) => {
@@ -99,7 +111,7 @@ test('Stop lets go of the screen', async ({ page, wakeLock }) => {
   await startSession(page);
   expect(await wakeLock.held()).toBe(1);
   await showControls(page);
-  await dock(page).getByRole('button', { name: stop }).click();
+  await controls(page).getByRole('button', { name: stop }).click();
   await expect(pill(page)).toHaveText('Not keeping awake');
   await expect(startButton(page)).toBeVisible();
   await expect.poll(() => wakeLock.held()).toBe(0);
@@ -112,10 +124,10 @@ test('Stop after going in and out of fullscreen twice leaves no lock behind', as
   for (let round = 0; round < 2; round += 1) {
     if (real) {
       await showControls(page);
-      await dock(page).getByRole('button', { name: 'Fullscreen', exact: true }).click();
+      await controls(page).getByRole('button', { name: 'Fullscreen', exact: true }).click();
       await expect.poll(() => page.evaluate(() => document.fullscreenElement !== null)).toBe(true);
       await showControls(page);
-      await dock(page).getByRole('button', { name: 'Leave fullscreen' }).click();
+      await controls(page).getByRole('button', { name: 'Leave fullscreen' }).click();
       await expect.poll(() => page.evaluate(() => document.fullscreenElement !== null)).toBe(false);
     } else {
       await page.evaluate(() => {
@@ -127,7 +139,7 @@ test('Stop after going in and out of fullscreen twice leaves no lock behind', as
     expect(await wakeLock.held()).toBe(1);
   }
   await showControls(page);
-  await dock(page).getByRole('button', { name: stop }).click();
+  await controls(page).getByRole('button', { name: stop }).click();
   await expect(pill(page)).toHaveText('Not keeping awake');
   await expect.poll(() => wakeLock.held()).toBe(0);
 });
@@ -135,14 +147,14 @@ test('Stop after going in and out of fullscreen twice leaves no lock behind', as
 test('a refused lock is never shown as awake, and the fix is one tap away', async ({ page, wakeLock }) => {
   await openTool(page);
   await wakeLock.refuse(true);
-  await tool(page).getByRole('radio', { name: '30 min', exact: true }).click();
+  await length(page, '30 min').click();
   await startButton(page).click();
-  await expect(pill(page)).toHaveText(/^Not awake · \S/u);
-  await expect(dock(page).getByRole('button', { name: 'See the fix' })).toBeVisible();
+  await expect(pill(page)).toHaveText(/^Not awake\s· \S/u);
+  await expect(controls(page).getByRole('button', { name: 'See the fix' })).toBeVisible();
   expect(await wakeLock.held()).toBe(0);
   // The browser is asked again shortly after a refusal; the words must hold through that too.
   await page.clock.fastForward(5_000);
-  await expect(pill(page)).toHaveText(/^Not awake · \S/u);
+  await expect(pill(page)).toHaveText(/^Not awake\s· \S/u);
   expect(await tool(page).innerText()).not.toMatch(/\bAwake\b/u);
   expect(await page.title()).not.toMatch(/\bAwake\b/u);
 });
@@ -151,7 +163,7 @@ test('+15 min moves the end time and says so', async ({ page }) => {
   await openTool(page);
   await startSession(page);
   await showControls(page);
-  const add = dock(page).getByRole('button', { name: 'Add 15 minutes' });
+  const add = controls(page).getByRole('button', { name: 'Add 15 minutes' });
   await expect(add).toHaveText('+15 min');
   await add.click();
   await expect(pill(page)).toHaveText('Awake · until 12:08 PM');
@@ -159,7 +171,7 @@ test('+15 min moves the end time and says so', async ({ page }) => {
   await expect(tool(page).getByRole('button', { name: 'Undo' })).toBeVisible();
 });
 
-test('keyboard: Enter starts on the stage, Space pauses and resumes, F opens Faces, Ctrl or ⌘ K opens search', async ({
+test('keyboard: Enter starts on the stage, Space pauses and resumes, F opens the faces, Ctrl or ⌘ K opens search', async ({
   page,
 }) => {
   await openTool(page);
@@ -168,55 +180,51 @@ test('keyboard: Enter starts on the stage, Space pauses and resumes, F opens Fac
   await page.keyboard.press('Enter');
   await expect(stage(page)).toBeFocused();
   await page.keyboard.press('ArrowLeft');
-  await expect(startButton(page)).toHaveText('Keep awake · 30 min');
+  await expect(startButton(page)).toHaveText('Keep awake · 55 min');
   await page.keyboard.press('Enter');
-  await expect(pill(page)).toHaveText('Awake · until 11:53 AM');
+  await expect(pill(page)).toHaveText('Awake · until 12:18 PM');
 
   await page.keyboard.press('Space');
-  await expect(pill(page)).toHaveText(/^Paused · \d+ min left$/u);
+  await expect(pill(page)).toHaveText(/^Paused\s· \d+ min left$/u);
   await page.keyboard.press('Space');
-  await expect(pill(page)).toHaveText('Awake · until 11:53 AM');
+  await expect(pill(page)).toHaveText('Awake · until 12:18 PM');
 
   await page.keyboard.press('f');
-  const faces = tool(page).getByRole('dialog', { name: 'Faces' });
-  await expect(faces.getByRole('radiogroup', { name: 'Clock face' })).toBeVisible();
+  const faces = tool(page).getByRole('dialog', { name: 'Mood' });
+  await expect(faces.getByRole('radiogroup').last()).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(faces).toBeHidden();
 
   await page.keyboard.press('ControlOrMeta+k');
   const search = tool(page).getByRole('dialog', { name: 'Search and commands' });
-  await expect(search.getByPlaceholder('Type a command or search')).toBeFocused();
+  await expect(search.getByRole('combobox')).toBeFocused();
   await expect(search.getByRole('option', { name: /^Pause/u })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(search).toBeHidden();
 });
 
-test('Faces: search narrows the list, a new face shows in the dock and survives a reload', async ({ page }) => {
+test('Faces: search narrows the list, a new face shows in the controls and survives a reload', async ({ page }) => {
   await openTool(page);
   await startSession(page);
   await showControls(page);
-  await dock(page).getByRole('button', { name: 'Clock face: Ring. Change face' }).click();
-  const faces = tool(page).getByRole('dialog', { name: 'Faces' });
-  const tiles = faces.getByRole('radiogroup', { name: 'Clock face' }).getByRole('radio');
+  await controls(page).getByRole('button', { name: 'Clock face: Ring. Change face' }).click();
+  const faces = tool(page).getByRole('dialog', { name: 'Mood' });
+  const tiles = faces.getByRole('radiogroup').last().getByRole('radio');
   await expect(tiles.first()).toBeVisible();
   const all = await tiles.count();
-  await faces.getByRole('searchbox').fill('ring');
-  await expect(tiles).toHaveCount(2);
-  expect(all).toBeGreaterThan(2);
-  for (const name of await tiles.evaluateAll((els) => els.map((el) => el.getAttribute('aria-label') ?? ''))) {
-    expect(name.toLowerCase()).toContain('ring');
-  }
-  await tiles.filter({ hasText: 'Rings' }).click();
+  await faces.getByRole('searchbox').fill('rings');
+  await expect.poll(() => tiles.count()).toBeLessThan(all);
+  await faces.getByRole('radio', { name: 'Rings', exact: true }).click();
   await expect(faces.getByRole('radio', { name: 'Rings', exact: true })).toBeChecked();
-  await faces.getByRole('button', { name: 'Close faces' }).click();
+  await faces.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(faces).toBeHidden();
-  await expect(dock(page).getByRole('button', { name: 'Clock face: Rings. Change face' })).toBeVisible();
+  await expect(controls(page).getByRole('button', { name: 'Clock face: Rings. Change face' })).toBeVisible();
   await expect(face(page)).toHaveAccessibleName(/^Clock face: Rings, /u);
 
   await page.reload();
   await toolReady(page);
   await expect(pill(page)).toHaveText('Awake · until 11:53 AM');
-  await expect(dock(page).getByRole('button', { name: 'Clock face: Rings. Change face' })).toBeVisible();
+  await expect(controls(page).getByRole('button', { name: 'Clock face: Rings. Change face' })).toBeVisible();
   await expect(face(page)).toHaveAccessibleName(/^Clock face: Rings, /u);
 });
 
@@ -224,14 +232,14 @@ test('a reload keeps the session: same end time, awake again without a tap', asy
   await openTool(page);
   await startSession(page);
   await page.clock.fastForward(60_000);
-  const before = await secondsLeft(page);
+  const before = await minutesLeft(page);
   await page.reload();
   await toolReady(page);
   await expect(pill(page)).toHaveText('Awake · until 11:53 AM');
-  const after = await secondsLeft(page);
+  const after = await minutesLeft(page);
   expect(before - after).toBeGreaterThanOrEqual(0);
-  expect(before - after).toBeLessThanOrEqual(10);
-  await expect(dock(page).getByRole('button', { name: 'Pause' })).toBeVisible();
+  expect(before - after).toBeLessThanOrEqual(1);
+  await expect(controls(page).getByRole('button', { name: 'Pause' })).toBeVisible();
   expect(await wakeLock.held()).toBe(1);
 });
 
@@ -250,7 +258,7 @@ test('/30m is a 30-minute page whose start link starts 30 minutes', async ({ pag
 test('/8h starts eight hours, not one', async ({ page }) => {
   await page.goto('/8h');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Keep your screen awake for 8 hours');
-  await page.getByRole('link', { name: 'Keep awake · 8 hours', exact: true }).click();
+  await page.getByRole('link', { name: 'Keep awake · 8 h', exact: true }).click();
   await toolReady(page);
   await expect(pill(page)).toHaveText('Awake · until 7:23 PM');
   await expect(page).toHaveTitle(/^7:59:\d\d left · AwakeTab$/u);

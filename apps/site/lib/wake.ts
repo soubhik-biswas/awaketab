@@ -34,6 +34,16 @@ interface IAnnounce {
 export interface IWakeSnapshot extends ISession {
   peerHolds: boolean;
   announce: IAnnounce | null;
+  // When a refused session with a fixed end stopped counting, so its clock can stand still.
+  frozenAt?: number | null;
+}
+
+interface IStopped {
+  snap: IWakeSnapshot;
+  awakeSec: number;
+  sessionId: string;
+  fixedEnd: number | null;
+  at: number;
 }
 
 interface IFinished {
@@ -60,6 +70,8 @@ const CHANNEL = 'awaketab';
 // A tab that holds the lock says so every few seconds; one that has been silent this long is taken for closed.
 const HEARTBEAT_MS = 3_000;
 const PEER_TIMEOUT_MS = 10_000;
+// A refused lock is asked for again this often while the tab is in view.
+const RETRY_MS = 15_000;
 
 const INITIAL: IWakeSnapshot = { ...IDLE_SESSION, peerHolds: false, announce: null };
 
@@ -88,6 +100,9 @@ class WakeController {
   private untapped = false;
   private failed = false;
   private beatAt = 0;
+  // The end time the person asked for by the clock. It never moves, unlike the end of a length.
+  private fixedEnd: number | null = null;
+  private stopped: IStopped | null = null;
   private readonly store = typeof window === 'undefined' ? null : createStorage();
 
   subscribe = (cb: () => void): (() => void) => {
@@ -194,6 +209,8 @@ class WakeController {
   private step(now: number) {
     const s = this.snap;
     this.beat(now);
+    this.retry(now);
+    if (this.stand(now)) return;
     if (isAwake(s.state)) {
       this.awakeSec += 1;
       if (this.awakeSec % 60 === 0) this.safely(() => this.creditMinute(now));
@@ -214,6 +231,24 @@ class WakeController {
     }
     this.send({ type: 'tick', now }, extra);
     if (isLive(this.snap.state) && now % 15_000 < 1000) this.safely(() => this.persist());
+  }
+
+  // A refused session is not awake, so its length does not run down: the end moves along with the clock.
+  private stand(now: number): boolean {
+    const s = this.snap;
+    if (s.state !== 'blocked' || s.endsAt === null || this.fixedEnd !== null) return false;
+    const gap = Math.max(0, now - s.now);
+    this.send({ type: 'tick', now }, { endsAt: s.endsAt + gap, pausedMs: s.pausedMs + gap });
+    if (now % 15_000 < 1000) this.safely(() => this.persist());
+    return true;
+  }
+
+  // Battery saver may be off again, or a power setting changed: the session picks up by itself. An address without
+  // https stays refused, so it is not asked again.
+  private retry(now: number) {
+    const s = this.snap;
+    if (s.state !== 'blocked' || s.advice === 'insecure_context' || document.visibilityState !== 'visible') return;
+    if (now - (s.checkedAt ?? 0) >= RETRY_MS) this.checkAgain();
   }
 
   // While this tab keeps the screen awake it repeats its lock state, and peers that have gone quiet are dropped.
@@ -245,7 +280,7 @@ class WakeController {
       if (isAwake(this.snap.state)) this.send({ type: 'hidden', now }, this.say('hidden'));
       return;
     }
-    this.send({ type: 'tick', now });
+    if (!this.stand(now)) this.send({ type: 'tick', now });
     this.beat(now);
     const s = this.snap;
     if (isDue(s, now)) {
@@ -258,6 +293,7 @@ class WakeController {
   };
 
   private onPageHide = () => {
+    this.settleStop();
     this.persist();
     this.post({ type: 'bye', tabId: this.tabId, ts: Date.now() });
   };
@@ -296,7 +332,7 @@ class WakeController {
     const after = this.snap.state;
     if (after === before) return;
     if (after === 'blocked') {
-      this.patch(this.say('refused'));
+      this.patch({ ...this.say('refused'), frozenAt: this.fixedEnd === null ? null : Date.now() });
       this.emit('refused', { advice });
     }
     this.persist();
@@ -339,6 +375,8 @@ class WakeController {
     this.boot();
     const s = this.snap;
     if (s.state === 'starting' || isAwake(s.state)) return;
+    this.settleStop();
+    this.fixedEnd = null;
     const now = Date.now();
     this.sessionId = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : String(now);
     this.awakeSec = 0;
@@ -353,6 +391,7 @@ class WakeController {
     this.boot();
     const s = this.snap;
     if (s.state === 'unsupported' || s.state === 'idle' || s.state === 'ended') {
+      this.settleStop();
       this.sessionId = String(Date.now());
       this.awakeSec = 0;
     }
@@ -371,6 +410,8 @@ class WakeController {
     const before = this.snap.state;
     this.send({ type: 'pause', now: Date.now() });
     if (this.snap.state === before) return;
+    // A pause moves the end, so the time asked for no longer holds.
+    this.fixedEnd = null;
     this.patch(this.say('paused'));
     void this.releaseAll();
     this.persist();
@@ -398,11 +439,58 @@ class WakeController {
     this.clearSession();
   }
 
+  // The person's Stop. It can be taken back until settleStop, so the session is only written down then.
+  stopWithUndo() {
+    const s = this.snap;
+    if (!isLive(s.state)) {
+      this.stop();
+      return;
+    }
+    this.settleStop();
+    this.stopped = {
+      snap: s,
+      awakeSec: this.awakeSec,
+      sessionId: this.sessionId,
+      fixedEnd: this.fixedEnd,
+      at: Date.now(),
+    };
+    void this.releaseAll();
+    this.send({ type: 'stop', now: Date.now() });
+    this.clearSession();
+  }
+
+  undoStop() {
+    const was = this.stopped;
+    if (!was) return;
+    const now = Date.now();
+    const paused = was.snap.pausedAt !== null;
+    if (isLive(this.snap.state) || (!paused && was.snap.endsAt !== null && was.snap.endsAt <= now)) {
+      this.settleStop();
+      return;
+    }
+    this.stopped = null;
+    this.sessionId = was.sessionId;
+    this.awakeSec = was.awakeSec;
+    this.fixedEnd = was.fixedEnd;
+    this.patch({ ...was.snap, now, state: paused ? 'paused' : 'starting', announce: null });
+    this.persist();
+    if (!paused) void this.acquire(was.snap.mode === 'video' ? 'video' : 'native');
+  }
+
+  settleStop() {
+    const was = this.stopped;
+    if (!was) return;
+    this.stopped = null;
+    this.safely(() => this.record('user', was.at, was.snap, was.awakeSec));
+  }
+
   // From an ended session a further stretch starts fresh; otherwise it moves the end time.
   extend(sec: number) {
     const s = this.snap;
     if (sec <= 0) return;
+    this.fixedEnd = null;
     if (s.state === 'ended' || s.state === 'idle') {
+      this.settleStop();
       this.sessionId = String(Date.now());
       this.awakeSec = 0;
       this.send({ type: 'extend', sec, now: Date.now() }, { peerHolds: false });
@@ -428,19 +516,24 @@ class WakeController {
     this.persist();
   }
 
-  // Keep awake until a wall-clock time: moves a live session's end, or starts one from idle.
-  until(endsAt: number) {
+  // Keep awake until a wall-clock time: moves a live session's end, or starts one from idle. `fixed` is an end the
+  // person asked for by the clock.
+  until(endsAt: number, fixed = true) {
     const s = this.snap;
     if (!isLive(s.state) || s.endsAt === null) {
       const sec = Math.round((endsAt - Date.now()) / 1000);
-      if (sec > 0) this.start(sec);
+      if (sec <= 0) return;
+      this.start(sec);
+      if (fixed) this.fixedEnd = endsAt;
       return;
     }
+    this.fixedEnd = fixed ? endsAt : null;
     this.send({ type: 'until', endsAt, now: Date.now() });
     this.persist();
   }
 
   setLength(totalSec: number) {
+    this.fixedEnd = null;
     this.send({ type: 'length', sec: totalSec, now: Date.now() });
     if (isLive(this.snap.state)) this.persist();
   }
@@ -475,20 +568,19 @@ class WakeController {
     }
   }
 
-  private record(reason: TFinishReason, endedAt: number) {
-    const s = this.snap;
+  private record(reason: TFinishReason, endedAt: number, s = this.snap, awakeSec = this.awakeSec) {
     if (s.startedAt === null) return;
     const stats = this.store?.stats();
     if (stats && this.store) {
-      if (this.awakeSec % 60 >= 30) creditMinutes(stats, endedAt, 1);
-      if (this.awakeSec >= 60) {
+      if (awakeSec % 60 >= 30) creditMinutes(stats, endedAt, 1);
+      if (awakeSec >= 60) {
         stats.sessions += 1;
         stats.daySessions = countDay(stats.daySessions, endedAt);
       }
       stats.lastSessionAt = endedAt;
       this.store.writeStats(stats);
     }
-    this.emit('finished', { startedAt: s.startedAt, endedAt, totalSec: s.totalSec, awakeSec: this.awakeSec, reason });
+    this.emit('finished', { startedAt: s.startedAt, endedAt, totalSec: s.totalSec, awakeSec, reason });
     this.awakeSec = 0;
   }
 

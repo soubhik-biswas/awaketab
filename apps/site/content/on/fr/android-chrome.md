@@ -65,7 +65,7 @@ rows:
       text: "Ouvrir une notification ou revenir à l’écran d’accueil masque la page. Android retire le verrou ; c’est une règle du système, pas un réglage d’AwakeTab."
 faq:
   - q: "L’écran reste-t-il allumé si je passe sur WhatsApp ou YouTube ?"
-    a: "Non. Dès que Chrome passe en arrière-plan, l’onglet est masqué et Android retire le verrou ; la pastille affiche « En pause » à votre retour. Pour garder une autre appli à côté, utilisez l’écran partagé afin que Chrome reste visible."
+    a: "Non. Dès que Chrome passe en arrière-plan, l’onglet est masqué et Android retire le verrou ; la pastille affiche « Touchez pour reprendre » à votre retour. Pour garder une autre appli à côté, utilisez l’écran partagé afin que Chrome reste visible."
   - q: "Pourquoi AwakeTab affiche « Pas allumé » sur mon téléphone ?"
     a: "Chrome a refusé le verrou, et la ligne sous la pastille en donne la cause. Ce n’est pas l’économiseur de batterie : Chrome ne le vérifie pas. Le plus souvent, l’onglet n’était pas visible au démarrage, ou AwakeTab est intégré dans une page sans l’autorisation screen-wake-lock. Ouvrez awaketab.com directement, gardez l’onglet au premier plan et touchez « Garder allumé »."
   - q: "Ma session avait disparu quand je suis revenu dans Chrome. Pourquoi ?"

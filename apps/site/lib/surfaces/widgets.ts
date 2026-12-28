@@ -1,76 +1,145 @@
 import type { TPresetId } from '@awaketab/core';
-import { digits, type ISurfaceView } from '@/lib/surfaces/session';
+import { surfaceLight, type ISurfaceView } from '@/lib/surfaces/session';
 import { WIDGET_ACTION, WIDGET_SYNC } from '@/lib/surfaces/widget-protocol';
 
-type TWidgetPresetKey = 'presenting' | 'cooking' | 'reading';
-type TWidgetLengthKey = 'hour' | 'min45' | 'min30';
-
-export interface IWidgetPreset {
-  key: TWidgetPresetKey;
-  len: TWidgetLengthKey;
+interface IWidgetPreset {
   preset: TPresetId;
   sec: number;
 }
 
-// The presets a widget tap may start; the quick-start widget starts the first, one hour.
+// The presets a widget tap may start; the widgets offer the first, one hour.
 export const WIDGET_PRESETS: readonly IWidgetPreset[] = [
-  { key: 'presenting', len: 'hour', preset: 'p60', sec: 3600 },
-  { key: 'cooking', len: 'min45', preset: 'p45', sec: 2700 },
-  { key: 'reading', len: 'min30', preset: 'p30', sec: 1800 },
+  { preset: 'p60', sec: 3600 },
+  { preset: 'p45', sec: 2700 },
+  { preset: 'p30', sec: 1800 },
 ];
 
-export type TWidgetAction =
-  { action: 'extend' } | { action: 'stop' } | { action: 'open' } | { action: 'preset'; preset: TPresetId };
+const QUICK: TPresetId = 'p60';
 
+export type TWidgetAction =
+  | { action: 'extend' }
+  | { action: 'stop' }
+  | { action: 'resume' }
+  | { action: 'open' }
+  | { action: 'preset'; preset: TPresetId };
+
+type TWidgetVerb = TWidgetAction['action'];
+type TWidgetState = 'ready' | 'awake' | 'paused' | 'tap' | 'blocked';
+
+interface IWidgetButton {
+  title: string;
+  verb: TWidgetVerb;
+  // Read by the service worker for the verb "preset" only.
+  preset: TPresetId;
+}
+
+// One flat record for the three templates in public/widgets, which only show or hide what is in it.
 export interface IWidgetData {
-  live: boolean;
-  awake: boolean;
+  state: TWidgetState;
+  // The status words, and what stands beside them: "Awake", "until 12:26 PM".
   status: string;
-  pill: string;
+  side: string;
+  // Whole minutes only: the system redraws a widget now and then, so seconds would be false.
+  time: string;
+  short: string;
+  note: string;
+  // Names of the drawn pictures; "" hides the picture.
+  sign: string;
+  light: string;
   line: string;
-  ends: string;
-  digits: string;
-  label: string;
-  quick: string;
-  extend: string;
-  stop: string;
-  presetsTitle: string;
-  presets: Array<{ name: string; length: string; preset: TPresetId }>;
+  main: IWidgetButton;
+  second: IWidgetButton;
+  quick: IWidgetButton;
 }
 
 export interface IWidgetStrings {
   status: string;
-  pill: string;
-  line: string;
-  ends: string;
-  label: string;
+  side: string;
+  // "38 min left" and "38 min".
+  left: string;
+  short: string;
+  noEnd: string;
+  canSleep: string;
+  hour: string;
+  would: string;
+  start: string;
   quick: string;
+  other: string;
   extend: string;
+  resume: string;
   stop: string;
-  presetsTitle: string;
-  presets: Array<{ name: string; length: string }>;
+  fix: string;
 }
 
-// What the installed app's Windows widgets (large, small, quick start) show, from the same reading as the mini clock.
+function widgetState(view: Pick<ISurfaceView, 'label'>): TWidgetState {
+  switch (view.label) {
+    case 'awake':
+    case 'fallback':
+    case 'starting':
+      return 'awake';
+    case 'paused':
+      return 'paused';
+    case 'hidden':
+    case 'needsyou':
+      return 'tap';
+    case 'blocked':
+      return 'blocked';
+    default:
+      return 'ready';
+  }
+}
+
+const SIGN: Record<ISurfaceView['label'], string> = {
+  awake: 'awake',
+  fallback: 'video',
+  starting: 'ready',
+  paused: 'paused',
+  hidden: 'tap',
+  needsyou: 'tap',
+  blocked: 'blocked',
+  unsupported: 'ready',
+  ended: 'ended',
+  idle: 'ready',
+};
+
+// Which tenth of the session the pictures show. The light has a picture for no end as well.
+function widgetPictures(view: ISurfaceView): Pick<IWidgetData, 'light' | 'line' | 'sign'> {
+  const state = widgetState(view);
+  const tenth = Math.round(Math.max(0, surfaceLight(view, 60).p) * 10);
+  const sign = SIGN[view.label];
+  if (state === 'ready') return { sign, light: 'ready', line: '' };
+  if (state === 'blocked') return { sign, light: 'none', line: '' };
+  const drawn = view.awake ? 'awake' : 'paused';
+  if (view.indef) return { sign, light: `${drawn}-open`, line: '' };
+  return { sign, light: `${drawn}-${tenth}`, line: `${drawn}-${tenth}` };
+}
+
+// What the installed app's widgets (large, small, quick start) show, from the same reading as the mini clock.
 export function widgetData(view: ISurfaceView, s: IWidgetStrings): IWidgetData {
+  const state = widgetState(view);
+  const button = (title: string, verb: TWidgetVerb): IWidgetButton => ({ title, verb, preset: QUICK });
+  const start = button(s.start, 'preset');
+  const open = button(s.other, 'open');
+  const stop = button(s.stop, 'stop');
+  const resume = button(s.resume, 'resume');
+  const fix = button(s.fix, 'open');
+  const buttons: Record<TWidgetState, Pick<IWidgetData, 'main' | 'second' | 'quick'>> = {
+    ready: { main: start, second: open, quick: button(s.quick, 'preset') },
+    awake: { main: view.canExtend ? button(s.extend, 'extend') : open, second: stop, quick: stop },
+    paused: { main: resume, second: stop, quick: resume },
+    tap: { main: resume, second: stop, quick: resume },
+    blocked: { main: fix, second: stop, quick: fix },
+  };
+  const counting = state === 'awake' || state === 'paused' || state === 'tap';
   return {
-    live: view.live,
-    awake: view.awake,
+    state,
     status: s.status,
-    pill: s.pill,
-    line: s.line,
-    ends: s.ends,
-    digits: view.indef ? '∞' : digits(view.remain),
-    label: s.label,
-    quick: s.quick,
-    extend: s.extend,
-    stop: s.stop,
-    presetsTitle: s.presetsTitle,
-    presets: WIDGET_PRESETS.map((p, i) => ({
-      name: s.presets[i]?.name ?? p.key,
-      length: s.presets[i]?.length ?? '',
-      preset: p.preset,
-    })),
+    side: state === 'paused' ? s.canSleep : s.side,
+    time: counting ? (view.indef ? s.noEnd : s.left) : state === 'ready' ? s.hour : '',
+    short: counting ? (view.indef ? s.noEnd : s.short) : '',
+    note: state === 'ready' ? s.would : '',
+    ...widgetPictures(view),
+    ...buttons[state],
   };
 }
 
@@ -78,7 +147,9 @@ export function readWidgetAction(data: unknown): TWidgetAction | null {
   if (!data || typeof data !== 'object') return null;
   const m = data as Record<string, unknown>;
   if (m.type !== WIDGET_ACTION) return null;
-  if (m.action === 'extend' || m.action === 'stop' || m.action === 'open') return { action: m.action };
+  if (m.action === 'extend' || m.action === 'stop' || m.action === 'resume' || m.action === 'open') {
+    return { action: m.action };
+  }
   if (m.action === 'preset' && WIDGET_PRESETS.some((p) => p.preset === m.preset)) {
     return { action: 'preset', preset: m.preset as TPresetId };
   }

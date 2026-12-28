@@ -1,37 +1,37 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import {
   ArrowUpLeft,
   ChevronLeft,
   ChevronRight,
   Maximize2,
   Minimize2,
-  Music2,
+  Music,
   Pause,
   Play,
-  Plus,
   RotateCcw,
-  RotateCw,
   Square,
+  Undo2,
   Volume2,
-  VolumeX,
-  type LucideIcon,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { Face, StateIcon, type TFaceId, type TFaceTheme } from '@/components/face';
+import { Sign } from '@/components/daylight/sign';
+import { WindowLight } from '@/components/daylight/window-light';
+import { Face, type TFaceId, type TFaceTheme } from '@/components/face';
+import { useReducedMotion } from '@/components/face/use-reduced-motion';
+import { DOT, useSurfaceWords } from '@/components/pip/words';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { clockUntil } from '@/lib/tool/clock';
-import type { TToolLang } from '@/lib/tool/strings';
 import type { TMiniSize } from '@/lib/surfaces/pip';
-import { digits, type ISurfaceView } from '@/lib/surfaces/session';
-import type { TScene } from '@/lib/tool/sound-scenes';
-import { SCENE_ICON } from '@/components/tool/sound-icons';
+import { digits, shortDuration, signOf, surfaceLight, type ISurfaceView } from '@/lib/surfaces/session';
+import { clockTime } from '@/lib/tool/clock';
+import type { TToolLang } from '@/lib/tool/strings';
+import type { TBlockReason } from '@/lib/tool/ui';
 
 export interface IMiniSound {
   on: boolean;
   name: string;
-  scene: TScene | null;
   toggle: () => void;
   step: (dir: 1 | -1) => void;
 }
@@ -41,9 +41,13 @@ export interface IMiniActions {
   pause?: () => void;
   resume?: () => void;
   extend?: () => void;
+  undo?: () => void;
   stop?: () => void;
   start?: () => void;
+  // The length `start` runs, for its label; 0 has no end.
+  startSec?: number;
   retry?: () => void;
+  fix?: () => void;
   back?: () => void;
   sound?: IMiniSound | null;
 }
@@ -56,250 +60,139 @@ interface IMiniViewProps {
   fmt: 12 | 24;
   now: number;
   size: TMiniSize;
-  onSize?: (size: TMiniSize) => void;
+  reason?: TBlockReason;
+  // `resize` is false when the person already changed the window by its edge.
+  onSize?: (size: TMiniSize, resize: boolean) => void;
+  // Given by a window of its own: it also turns on that window's keys (Space, +, P, Esc).
+  onClose?: () => void;
   actions: IMiniActions;
   leaving?: boolean;
   className?: string;
 }
 
-type TLabel = ISurfaceView['label'];
-
-// The tool's state colours come from --tg-state, which glance.css sets from data-state on a [data-slot="tool"] box.
-const TONE_STATE: Record<TLabel, string> = {
-  awake: 'running',
-  fallback: 'fallback',
-  starting: 'starting',
-  paused: 'paused',
-  hidden: 'paused',
-  needsyou: 'needsyou',
-  blocked: 'blocked',
-  unsupported: 'unsupported',
-  ended: 'ended',
-  idle: 'idle',
-};
-
-const PULSE = new Set<TLabel>(['awake', 'fallback', 'starting']);
-const EASE = 'cubic-bezier(.16,1,.3,1)';
 export const MINI_CLOSE_MS = 220;
 const STOP_ASK_MS = 6000;
+const ADDED_MS = 6000;
+const FACE_RATIO = 0.875;
+const FACE_MIN = 88;
 
-interface IAct {
-  key: string;
-  label: string;
-  icon: LucideIcon;
-  run: () => void;
-}
+const FADE = 'transition-opacity duration-(--time-quick) ease-out starting:opacity-0';
+const WRAP = 'min-w-0 leading-[1.15] text-balance whitespace-normal';
+const SMALL_ACT = cn(WRAP, 'max-w-28 px-3 text-[15px]');
+const ROW_ACT = cn(WRAP, 'min-h-12 px-2');
+const SECOND_ACT = cn(WRAP, 'px-2 text-[15px]');
 
-function calmWindow(el: HTMLElement): Window | null {
-  const win = el.ownerDocument.defaultView;
-  if (!win || typeof el.animate !== 'function') return null;
-  return win.matchMedia('(prefers-reduced-motion: reduce)').matches ? null : win;
-}
+// Timers of the element's own window: the tab behind the mini clock is hidden, and its timers are slowed down.
+const windowOf = (el: HTMLElement): Window & typeof globalThis => el.ownerDocument.defaultView ?? window;
 
-// Measured in the element's own window, which for the floating clock is not the tab's.
 function useBox(el: HTMLElement | null): { w: number; h: number } {
   const [box, setBox] = useState({ w: 0, h: 0 });
   useLayoutEffect(() => {
-    const win = el?.ownerDocument.defaultView;
-    if (!el || !win) return;
+    if (!el) return;
     const read = () => {
       const w = el.clientWidth;
       const h = el.clientHeight;
       setBox((b) => (b.w === w && b.h === h ? b : { w, h }));
     };
     read();
-    const ro = new win.ResizeObserver(read);
+    const ro = new (windowOf(el).ResizeObserver)(read);
     ro.observe(el);
     return () => ro.disconnect();
   }, [el]);
   return box;
 }
 
-// One line of text that shrinks to its box instead of being cut, and wraps only at the smallest size.
-function Fit({
-  base,
-  min = 12,
-  className,
-  children,
-}: {
-  base: number;
-  min?: number;
-  className?: string;
-  children: ReactNode;
-}) {
-  const [el, setEl] = useState<HTMLSpanElement | null>(null);
-  useLayoutEffect(() => {
-    if (!el) return;
-    el.style.whiteSpace = 'nowrap';
-    el.style.fontSize = `${String(base)}px`;
-    const over = el.scrollWidth / Math.max(1, el.clientWidth);
-    if (over <= 1.01) return;
-    const next = Math.max(min, Math.floor(base / over));
-    el.style.fontSize = `${String(next)}px`;
-    if (el.scrollWidth > el.clientWidth + 1) el.style.whiteSpace = 'normal';
-  });
-  return (
-    <span ref={setEl} className={cn('block min-w-0 overflow-hidden', className)}>
-      {children}
-    </span>
-  );
-}
-
-// Content rises in softly when it appears or changes size, and fades before the window closes.
-function Fade({ leaving, className, children }: { leaving: boolean; className?: string; children: ReactNode }) {
-  const [el, setEl] = useState<HTMLDivElement | null>(null);
+// Calls `done` once `ms` after `mark` was set.
+function useExpiry(el: HTMLElement | null, mark: unknown, ms: number, done: () => void): void {
+  const onDone = useRef(done);
   useEffect(() => {
-    if (!el) return;
-    const win = calmWindow(el);
-    if (!win) return;
-    const anim = leaving
-      ? el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: MINI_CLOSE_MS, easing: EASE, fill: 'forwards' })
-      : el.animate(
-          [
-            { opacity: 0, transform: 'translateY(4px)' },
-            { opacity: 1, transform: 'none' },
-          ],
-          {
-            duration: 420,
-            easing: EASE,
-          },
-        );
-    return () => anim.cancel();
-  }, [el, leaving]);
-  return (
-    <div ref={setEl} className={className}>
-      {children}
-    </div>
-  );
+    onDone.current = done;
+  });
+  useEffect(() => {
+    if (!el || !mark) return;
+    const win = windowOf(el);
+    const id = win.setTimeout(() => onDone.current(), ms);
+    return () => win.clearTimeout(id);
+  }, [el, mark, ms]);
 }
 
-function Glyph({ view }: { view: ISurfaceView }) {
+// The words wrap after the dot, never inside a half when there is room.
+function Status({ text, alert, className }: { text: string; alert: boolean; className?: string }) {
+  const parts = text.split(DOT);
   return (
-    <span
-      aria-hidden="true"
-      className={cn('tg-glyph flex size-4 flex-none rounded-full', PULSE.has(view.label) && 'tg-pulse')}
-    >
-      <StateIcon state={view.face} c="currentColor" />
+    <span key={alert ? 'alert' : 'status'} role={alert ? 'alert' : 'status'} className={className}>
+      {parts.map((part, i) => (
+        <Fragment key={i}>
+          <span className="inline-block">{i < parts.length - 1 ? `${part} ·` : part}</span>{' '}
+        </Fragment>
+      ))}
     </span>
   );
 }
 
-function Btn({
-  act,
-  primary = false,
-  pressed,
-  className,
-  children,
-}: {
-  act: IAct;
-  primary?: boolean;
-  pressed?: boolean;
-  className?: string;
-  children?: ReactNode;
-}) {
-  const Icon = act.icon;
+// The words on the clock face itself. English is drawn into the faces, so it is replaced only where it would be wrong.
+function useFaceWords(
+  view: ISurfaceView,
+  until: string | null,
+  lang: TToolLang,
+  fmt: 12 | 24,
+): { top?: string; end?: string } {
+  const tf = useTranslations('face.t');
+  const tg = useTranslations('tool.glance.face');
+  const en = lang === 'en';
+  const end = until ? tf('end.until', { time: until }) : tf('end.indef');
+  switch (view.label) {
+    case 'hidden':
+    case 'needsyou':
+      return { top: tf('top.blocked'), end };
+    case 'awake':
+    case 'fallback':
+      if (en) return view.endsAt !== null && until !== clockTime(view.endsAt, lang, fmt) ? { end } : {};
+      return { top: until ? tg('left') : tf('top.awakeFor'), end };
+    case 'ended':
+      if (en) return {};
+      return { top: tf('top.up'), end: view.endedAt ? tf('end.ended', { time: view.endedAt }) : undefined };
+    case 'idle':
+      return en ? {} : { top: tg('ready') };
+    default:
+      return en ? {} : { top: tf(`top.${view.label}`), end };
+  }
+}
+
+function SoundKey({ label, run, children }: { label: string; run: () => void; children: ReactNode }) {
   return (
-    <button
-      type="button"
-      onClick={act.run}
-      aria-label={act.label}
-      aria-pressed={pressed}
-      title={act.label}
-      className={cn(
-        'tg-btn inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-[14px] px-3 text-[15px] font-bold',
-        primary
-          ? 'border-0 bg-(--tg-violet) text-(--tg-on-violet) shadow-[0_8px_22px_color-mix(in_srgb,var(--tg-violet)_30%,transparent),inset_0_1px_0_rgba(255,255,255,.25)]'
-          : 'flex-none border border-(--tg-border) bg-(--tg-s2) text-(--tg-text)',
-        className,
-      )}
-    >
-      <Icon
-        className="size-[18px] flex-none"
-        strokeWidth={2}
-        fill={act.icon === Play || act.icon === Pause || act.icon === Square ? 'currentColor' : 'none'}
-        aria-hidden="true"
-      />
+    <Button variant="ghost" size="icon" aria-label={label} title={label} onClick={run}>
       {children}
-    </button>
+    </Button>
   );
 }
 
-const SOUND_KEY =
-  'tg-btn inline-flex h-10 flex-none items-center justify-center rounded-[12px] border-0 bg-transparent text-(--tg-t2) hover:text-(--tg-text)';
-
-// The focus sound has its own row: what plays, a play button that also starts it, and a step through the scenes.
-function SoundCard({ sound }: { sound: IMiniSound }) {
-  const t = useTranslations('surfaces');
-  const Icon = sound.scene ? SCENE_ICON[sound.scene] : Music2;
+function SoundRow({ sound, onOff }: { sound: IMiniSound; onOff: () => void }) {
+  const t = useTranslations('surfaces.pip');
   return (
     <div
       role="group"
-      aria-label={t('pip.soundName')}
-      className="flex items-center gap-0.5 rounded-[16px] border border-(--tg-border) bg-(--tg-s1) p-1"
+      aria-label={t('soundName')}
+      className={cn('flex items-center rounded-control bg-sheet shadow-[inset_0_0_0_1.5px_var(--edge)]', FADE)}
     >
-      <span
-        aria-hidden="true"
-        className={cn(
-          'flex size-10 flex-none items-center justify-center rounded-[12px] transition-colors duration-500',
-          sound.on
-            ? 'bg-[color-mix(in_srgb,var(--tg-violet)_20%,transparent)] text-(--tg-violet)'
-            : 'bg-(--tg-s2) text-(--tg-t2)',
-        )}
-      >
-        <Icon className="size-[18px]" strokeWidth={2} />
+      <SoundKey label={t('soundPrev')} run={() => sound.step(-1)}>
+        <ChevronLeft />
+      </SoundKey>
+      <span aria-live="polite" className="min-w-0 flex-1 text-center text-[15px] leading-[1.2] font-semibold">
+        {sound.name}
       </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-1 px-2">
-        <span className="flex items-center gap-1.5 text-[11px] leading-none font-semibold text-(--tg-t2)">
-          {sound.on ? (
-            <span aria-hidden="true" className="tg-eq flex h-2.5 items-end gap-[2px]">
-              <span className="h-full w-[2px] rounded-full bg-(--tg-violet)" />
-              <span className="h-full w-[2px] rounded-full bg-(--tg-violet)" />
-              <span className="h-full w-[2px] rounded-full bg-(--tg-violet)" />
-            </span>
-          ) : null}
-          {sound.on ? t('pip.soundOn') : t('pip.soundOff')}
-        </span>
-        <Fit base={14} min={12} className="leading-[1.2] font-bold">
-          {sound.name}
-        </Fit>
-      </div>
-      <button
-        type="button"
-        onClick={() => sound.step(-1)}
-        aria-label={t('pip.soundPrev')}
-        title={t('pip.soundPrev')}
-        className={cn(SOUND_KEY, 'w-8')}
-      >
-        <ChevronLeft className="size-[18px]" strokeWidth={2} aria-hidden="true" />
-      </button>
-      <button
-        type="button"
-        onClick={sound.toggle}
-        aria-label={sound.on ? t('pip.soundPause') : t('pip.soundPlay')}
-        title={sound.on ? t('pip.soundPause') : t('pip.soundPlay')}
-        className="tg-btn inline-flex size-10 flex-none items-center justify-center rounded-full border border-(--tg-border-hi) bg-(--tg-s2) text-(--tg-text)"
-      >
-        {sound.on ? (
-          <Pause className="size-4" fill="currentColor" strokeWidth={0} aria-hidden="true" />
-        ) : (
-          <Play className="ml-0.5 size-4" fill="currentColor" strokeWidth={0} aria-hidden="true" />
-        )}
-      </button>
-      <button
-        type="button"
-        onClick={() => sound.step(1)}
-        aria-label={t('pip.soundNext')}
-        title={t('pip.soundNext')}
-        className={cn(SOUND_KEY, 'w-8')}
-      >
-        <ChevronRight className="size-[18px]" strokeWidth={2} aria-hidden="true" />
-      </button>
+      <SoundKey label={t('soundPause')} run={onOff}>
+        <Pause className="fill-current" />
+      </SoundKey>
+      <SoundKey label={t('soundNext')} run={() => sound.step(1)}>
+        <ChevronRight />
+      </SoundKey>
     </div>
   );
 }
 
-// The mini clock's content, for the floating window, the popup and the dev preview. Compact is a slim pill (state,
-// time left, end time); expanded adds the face and the controls. Either reflows to the window it is given.
+// The mini clock's content, for the floating window, the popup and the dev preview. Small is the time, the state and
+// one button; large adds the face and every control. Either reflows to the window it is given.
 export function MiniView({
   view,
   theme,
@@ -308,248 +201,476 @@ export function MiniView({
   fmt,
   now,
   size,
+  reason = 'unknown',
   onSize,
+  onClose,
   actions: a,
   leaving = false,
   className,
 }: IMiniViewProps) {
   const t = useTranslations('surfaces');
-  const tw = useTranslations('tool.when');
-  const [root, setRoot] = useState<HTMLDivElement | null>(null);
+  const tm = useTranslations('surfaces.daylight.mini');
+  const words = useSurfaceWords()(view, { now, lang, fmt, reason });
+  const reduced = useReducedMotion();
+  const [root, setRoot] = useState<HTMLElement | null>(null);
   const [slot, setSlot] = useState<HTMLDivElement | null>(null);
   const { w, h } = useBox(root);
-  const box = useBox(slot);
+  const room = useBox(slot);
+  useLayoutEffect(() => {
+    if (!root || !slot) return;
+    const top = slot.getBoundingClientRect().top - root.getBoundingClientRect().top;
+    root.style.setProperty('--veil-top', `${Math.round(top)}px`);
+    root.style.setProperty('--veil-bottom', `${Math.round(top + room.h)}px`);
+  }, [root, slot, room.h, h]);
   const [asking, setAsking] = useState(false);
-  const keep = useRef<HTMLButtonElement>(null);
+  const [added, setAdded] = useState<{ from: number | null } | null>(null);
+  const keepRef = useRef<HTMLButtonElement>(null);
+  const stopRef = useRef<HTMLButtonElement>(null);
+  const plusRef = useRef<HTMLButtonElement>(null);
+  const soundRef = useRef<HTMLButtonElement>(null);
+  // The layout whose size button was pressed, so focus can move to the other one's when it appears.
+  const sizedFrom = useRef<TMiniSize | null>(null);
 
-  const label = view.label;
+  const { label, live } = view;
+  const measured = w > 0;
   const roomy = w >= 220 && h >= 176;
-  const layout: TMiniSize = w === 0 ? size : size === 'expanded' && roomy ? 'expanded' : 'compact';
+  const layout: TMiniSize = !measured ? size : size === 'expanded' && roomy ? 'expanded' : 'compact';
 
-  const word = t(`status.${label}`);
-  const until =
-    view.endsAt === null ? null : clockUntil(view.endsAt, now, lang, fmt, (time) => tw('tomorrow', { time }));
-  const line = (() => {
-    switch (label) {
-      case 'awake':
-      case 'fallback':
-        return until ? t('line.until', { time: until }) : t('line.noEnd');
-      case 'paused':
-      case 'hidden':
-        return t('pip.paused');
-      case 'needsyou':
-        return a.retry ? t('pip.needs') : t('line.needsyou');
-      case 'ended':
-        return view.endedAt ? t('line.ended', { time: view.endedAt }) : t('line.idle');
-      default:
-        return t(`line.${label}`);
-    }
-  })();
-  const timed = view.endsAt !== null && (label === 'awake' || label === 'fallback' || label === 'paused');
-  const big = timed ? digits(view.remain) : word;
+  // The layout that is leaving stays drawn for the length of the crossfade.
+  const [shown, setShown] = useState<TMiniSize>(layout);
+  const [past, setPast] = useState<TMiniSize | null>(null);
+  if (shown !== layout) {
+    setPast(shown);
+    setShown(layout);
+  }
+  useExpiry(root, past, MINI_CLOSE_MS, () => setPast(null));
 
-  const back: IAct | null = a.back ? { key: 'back', label: t('pip.back'), icon: ArrowUpLeft, run: a.back } : null;
-  const primary = ((): IAct | null => {
-    switch (label) {
-      case 'awake':
-      case 'fallback':
-      case 'starting':
-        return a.pause ? { key: 'pause', label: t('pip.pause'), icon: Pause, run: a.pause } : null;
-      case 'paused':
-      case 'hidden':
-        return a.resume ? { key: 'resume', label: t('pip.resume'), icon: Play, run: a.resume } : null;
-      case 'needsyou':
-        return a.retry ? { key: 'retry', label: t('pip.retry'), icon: RotateCw, run: a.retry } : back;
-      case 'blocked':
-      case 'unsupported':
-        return back;
-      case 'ended':
-        return a.start ? { key: 'again', label: t('pip.again'), icon: RotateCcw, run: a.start } : back;
-      case 'idle':
-        return a.start ? { key: 'start', label: t('widgets.start'), icon: Play, run: a.start } : back;
-    }
-  })();
-  const stopping = view.live && label !== 'ended';
-  const extend: IAct | null =
-    a.extend && view.canExtend && stopping
-      ? { key: 'extend', label: t('widgets.extendLabel'), icon: Plus, run: a.extend }
-      : null;
-  const stop: IAct | null =
-    a.stop && stopping ? { key: 'stop', label: t('widgets.stop'), icon: Square, run: () => setAsking(true) } : null;
-  const sound = a.sound && stopping ? a.sound : null;
-  // With room, the sound gets its own row; a short window keeps it as one button beside the controls.
-  const card = sound !== null && h >= 300;
-  const soundAct: IAct | null =
-    sound && !card
-      ? {
-          key: 'sound',
-          label: sound.name ? t('pip.soundLabel', { name: sound.name }) : t('pip.soundName'),
-          icon: sound.on ? Volume2 : VolumeX,
-          run: sound.toggle,
+  // A small window pulled larger by its edge gets the large layout.
+  const wasRoomy = useRef(false);
+  useEffect(() => {
+    if (!measured) return;
+    if (roomy && !wasRoomy.current && size === 'compact') onSize?.('expanded', false);
+    wasRoomy.current = roomy;
+  }, [measured, roomy, size, onSize]);
+
+  const awake = label === 'awake' || label === 'fallback';
+  const tap = label === 'needsyou' || label === 'hidden';
+  const running = awake || label === 'paused';
+  const timed = running || tap || label === 'starting';
+  const seconds = view.indef ? (view.elapsed ?? 0) : view.remain;
+  const time = timed ? digits(seconds) : null;
+  const sign = signOf(view);
+  const alert = label === 'blocked';
+
+  const plus = added !== null && running && view.endsAt !== added.from;
+  useExpiry(root, added, ADDED_MS, () => setAdded(null));
+  const extend =
+    a.extend && running && view.canExtend
+      ? () => {
+          setAdded({ from: view.endsAt });
+          a.extend?.();
         }
       : null;
-  const sizeAct: IAct | null = onSize
-    ? layout === 'compact'
-      ? { key: 'bigger', label: t('pip.bigger'), icon: Maximize2, run: () => onSize('expanded') }
-      : { key: 'smaller', label: t('pip.smaller'), icon: Minimize2, run: () => onSize('compact') }
-    : null;
+  const undo =
+    a.undo && plus
+      ? () => {
+          setAdded(null);
+          a.undo?.();
+          plusRef.current?.focus();
+        }
+      : null;
+  const status = !plus
+    ? words.status
+    : label === 'paused' || !words.until
+      ? tm('addedPaused', { dur: words.left })
+      : tm('added', { time: words.until });
 
-  // A stop asks once, inline; it puts itself away if left alone.
-  const ask = asking && stop !== null;
+  const ask = asking && live && Boolean(a.stop);
+  const closeAsk = () => {
+    const inside = root?.contains(root.ownerDocument.activeElement) ?? false;
+    setAsking(false);
+    if (inside && root) windowOf(root).setTimeout(() => stopRef.current?.focus(), 0);
+  };
+  useExpiry(root, asking, STOP_ASK_MS, closeAsk);
   useEffect(() => {
-    if (!ask) return;
-    keep.current?.focus();
-    const id = setTimeout(() => setAsking(false), STOP_ASK_MS);
-    return () => clearTimeout(id);
+    if (ask) keepRef.current?.focus();
   }, [ask]);
 
-  const bigBase = Math.round(Math.min(52, Math.max(18, Math.min(h * 0.36, w * 0.12))));
-  const bigClass = timed
-    ? 'font-mono font-semibold tabular-nums tracking-[-0.03em]'
-    : 'font-display font-bold tracking-[-0.02em]';
-  const fix = PULSE.has(label) ? null : primary;
-  const innerW = Math.max(0, w - 24);
-  const others = [extend, stop, soundAct].filter(Boolean).length;
-  const showPrimaryLabel = innerW - others * 50 >= 104;
-  const faceSize = Math.floor(Math.min(box.w, box.h));
-  const soundWide = w >= 400;
+  const again = a.start ? (a.startSec ? tm('againFor', { dur: shortDuration(a.startSec, t) }) : t('pip.again')) : '';
+  const resume = tap ? (a.retry ?? a.resume) : a.resume;
+  const space = awake ? a.pause : label === 'paused' || tap ? resume : label === 'ended' ? a.start : undefined;
 
-  return (
-    <div
-      ref={setRoot}
-      data-slot="tool"
-      data-state={TONE_STATE[label]}
-      role="region"
-      aria-label={t('pip.region')}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape' && ask) {
-          e.stopPropagation();
-          setAsking(false);
-        }
-      }}
-      className={cn('relative box-border h-full w-full overflow-hidden font-sans text-(--tg-text)', className)}
-    >
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_100%_at_50%_0%,color-mix(in_srgb,var(--tg-state)_12%,transparent),transparent_70%)]"
-      />
-      <span className="sr-only" role="status" aria-live="polite">
-        {word}
-      </span>
-      {layout === 'compact' ? (
-        <Fade key="compact" leaving={leaving} className="relative flex h-full items-center gap-3 px-3">
-          <Glyph view={view} />
-          <div className="flex min-w-0 flex-1 flex-col justify-center gap-1">
-            <Fit base={bigBase} min={14} className={cn('leading-[1.05]', bigClass)}>
-              {big}
-            </Fit>
-            {h >= 56 ? (
-              <span className="text-[12px] leading-[1.25] font-medium text-(--tg-t2)">
-                {timed ? `${word} · ${line}` : line}
-              </span>
-            ) : null}
-          </div>
-          {fix ? <Btn act={fix} primary className="flex-none px-0" /> : null}
-          {sizeAct ? <Btn act={sizeAct} /> : null}
-        </Fade>
-      ) : (
-        <Fade key="expanded" leaving={leaving} className="relative flex h-full flex-col gap-2 p-3">
-          <div className="flex items-start gap-1.5">
-            <div className="flex min-h-11 min-w-0 flex-1 items-center">
-              <span className="tg-glass tg-pill inline-flex min-h-[38px] max-w-full items-center gap-2 rounded-[19px] py-1.5 pr-3.5 pl-3 text-[13px] leading-[1.25] font-semibold">
-                <Glyph view={view} />
-                <span className="min-w-0">{`${word} · ${line}`}</span>
-              </span>
-            </div>
-            {back && primary?.key !== 'back' ? <Btn act={back} /> : null}
-            {sizeAct ? <Btn act={sizeAct} /> : null}
-          </div>
-          <div ref={setSlot} className="relative flex min-h-0 flex-1 items-center justify-center">
-            {faceSize >= 72 ? (
+  const keys = useRef<{ space?: () => void; plus: (() => void) | null; esc: (() => void) | null }>({
+    plus: null,
+    esc: null,
+  });
+  useEffect(() => {
+    keys.current = { space, plus: extend, esc: ask ? closeAsk : null };
+  });
+  useEffect(() => {
+    if (!root || !onClose) return;
+    const win = windowOf(root);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+      // The target lives in the mini window's own realm, so it is not an instance of this window's HTMLElement.
+      const target = e.target as Partial<Pick<Element, 'closest'>> | null;
+      const onButton = typeof target?.closest === 'function' && target.closest('button') !== null;
+      if (e.key === 'p' || e.key === 'P') onClose();
+      else if (e.key === '+') keys.current.plus?.();
+      else if (e.key === 'Escape') keys.current.esc?.();
+      else if (e.key === ' ' && !onButton && keys.current.space) {
+        e.preventDefault();
+        keys.current.space();
+      }
+    };
+    win.addEventListener('keydown', onKey);
+    return () => win.removeEventListener('keydown', onKey);
+  }, [root, onClose]);
+
+  const sizeButton = (from: TMiniSize) => {
+    if (!onSize) return null;
+    const small = from === 'compact';
+    const name = small ? t('pip.bigger') : t('pip.smaller');
+    return (
+      <Button
+        ref={(el) => {
+          if (!el || !sizedFrom.current || from !== layout || from === sizedFrom.current) return;
+          sizedFrom.current = null;
+          el.focus();
+        }}
+        variant="ghost"
+        size="icon"
+        aria-label={name}
+        title={name}
+        onClick={() => {
+          sizedFrom.current = from;
+          onSize(small ? 'expanded' : 'compact', true);
+        }}
+      >
+        {small ? <Maximize2 /> : <Minimize2 />}
+      </Button>
+    );
+  };
+
+  const smallAct = (() => {
+    if (undo)
+      return (
+        <Button variant="secondary" className={SMALL_ACT} onClick={undo}>
+          {tm('undo')}
+        </Button>
+      );
+    if (awake && a.pause)
+      return (
+        <Button size="icon" aria-label={t('pip.pause')} title={t('pip.pause')} onClick={a.pause}>
+          <Pause className="fill-current" />
+        </Button>
+      );
+    if (label === 'paused' && a.resume)
+      return (
+        <Button size="icon" aria-label={t('pip.resume')} title={t('pip.resume')} onClick={a.resume}>
+          <Play className="fill-current" />
+        </Button>
+      );
+    const act: [string, (() => void) | undefined] | null = tap
+      ? [t('pip.resume'), resume]
+      : label === 'blocked' || label === 'unsupported'
+        ? [tm('fix'), a.fix]
+        : label === 'ended'
+          ? [t('pip.again'), a.start]
+          : label === 'idle'
+            ? [t('pip.back'), a.back]
+            : null;
+    return act?.[1] ? (
+      <Button className={SMALL_ACT} onClick={act[1]}>
+        {act[0]}
+      </Button>
+    ) : null;
+  })();
+  const smallHasSize = w >= 380 || (!undo && (running || label === 'starting') && (w === 0 || w >= 270));
+
+  const compact = (
+    <div className="flex h-full items-center gap-2 ps-3 pe-2">
+      <div className="min-w-0 flex-1">
+        {time ? (
+          <>
+            <p className="flex items-center gap-2 text-[36px] leading-none font-semibold tracking-[-0.03em] whitespace-nowrap">
+              <Sign state={sign} className="size-6" />
+              <span role="timer">{time}</span>
+            </p>
+            <Status
+              text={status}
+              alert={alert}
+              className={cn('mt-1 block text-[13px] leading-4 font-semibold', h > 0 && h < 64 && 'sr-only')}
+            />
+          </>
+        ) : (
+          <p className="flex items-center gap-2 text-[17px] leading-[1.25] font-semibold">
+            <Sign state={sign} className="size-6" />
+            <Status text={status} alert={alert} className="min-w-0" />
+          </p>
+        )}
+      </div>
+      <div className="flex flex-none items-center">
+        {smallAct}
+        {smallHasSize ? sizeButton('compact') : null}
+      </div>
+    </div>
+  );
+
+  const why = tap ? tm('why.tap') : label === 'blocked' ? tm(`why.${reason}`) : null;
+  const sound = a.sound && running ? a.sound : null;
+  const tall = !measured || h >= 300;
+  const stopButton = a.stop ? (
+    <Button key="stop" ref={stopRef} variant="secondary" className={ROW_ACT} onClick={() => setAsking(true)}>
+      <Square className="fill-current" />
+      {t('widgets.stop')}
+    </Button>
+  ) : null;
+
+  const mainRow = (() => {
+    switch (label) {
+      case 'awake':
+      case 'fallback':
+        return [
+          a.pause ? (
+            <Button key="pause" className={ROW_ACT} onClick={a.pause}>
+              <Pause className="fill-current" />
+              {t('pip.pause')}
+            </Button>
+          ) : null,
+          stopButton,
+        ];
+      case 'paused':
+      case 'hidden':
+      case 'needsyou':
+        return [
+          resume ? (
+            <Button key="resume" className={ROW_ACT} onClick={resume}>
+              <Play className="fill-current" />
+              {t('pip.resume')}
+            </Button>
+          ) : null,
+          stopButton,
+        ];
+      case 'blocked':
+        return [
+          a.fix ? (
+            <Button key="fix" className={ROW_ACT} onClick={a.fix}>
+              {tm('fix')}
+            </Button>
+          ) : null,
+          a.retry ? (
+            <Button key="retry" variant="secondary" className={ROW_ACT} onClick={a.retry}>
+              {t('pip.retry')}
+            </Button>
+          ) : (
+            stopButton
+          ),
+        ];
+      case 'unsupported':
+        return [
+          a.fix ? (
+            <Button key="fix" className={ROW_ACT} onClick={a.fix}>
+              {tm('fix')}
+            </Button>
+          ) : null,
+        ];
+      case 'ended':
+        return [
+          a.start ? (
+            <Button key="again" className={ROW_ACT} onClick={a.start}>
+              <RotateCcw />
+              {again}
+            </Button>
+          ) : null,
+        ];
+      case 'starting':
+        return [stopButton];
+      default:
+        return [
+          a.start ? (
+            <Button key="start" className={ROW_ACT} onClick={a.start}>
+              <Play className="fill-current" />
+              {t('widgets.start')}
+            </Button>
+          ) : null,
+        ];
+    }
+  })().filter((b) => b !== null);
+
+  const secondRow = [
+    extend ? (
+      <Button key="plus" ref={plusRef} variant="secondary" className={SECOND_ACT} onClick={extend}>
+        <span aria-hidden="true">{t('widgets.extend')}</span>
+        <span className="sr-only">{t('widgets.extendLabel')}</span>
+      </Button>
+    ) : null,
+    undo ? (
+      <Button key="undo" variant="secondary" className={SECOND_ACT} onClick={undo}>
+        <Undo2 />
+        {tm('undo')}
+      </Button>
+    ) : sound ? (
+      <Button
+        key="sound"
+        ref={soundRef}
+        variant="secondary"
+        aria-pressed={sound.on}
+        aria-label={`${tm('sound')}: ${sound.name}`}
+        className={SECOND_ACT}
+        onClick={sound.toggle}
+      >
+        {sound.on ? <Volume2 /> : <Music />}
+        {tm('sound')}
+      </Button>
+    ) : null,
+  ].filter((b) => b !== null);
+
+  const facePx = Math.floor(Math.min(room.w, room.h / FACE_RATIO));
+  const labels = useFaceWords(view, words.until, lang, fmt);
+
+  const expanded = (
+    <div className="flex h-full flex-col gap-2 px-3 pt-1 pb-3">
+      <div className="-mx-2 flex min-h-11 flex-none items-center justify-between">
+        {a.back ? (
+          <Button variant="ghost" className={cn(WRAP, 'text-start text-[15px]')} onClick={a.back}>
+            <ArrowUpLeft />
+            {t('pip.back')}
+          </Button>
+        ) : (
+          <span />
+        )}
+        {sizeButton('expanded')}
+      </div>
+      <p className="-mt-2 flex-none text-center text-[17px] leading-[1.3] font-semibold text-balance">
+        <Sign state={sign} className="me-2 inline-block size-5 align-[-3px]" />
+        <Status text={status} alert={alert} />
+      </p>
+      <div ref={setSlot} className="relative min-h-0 flex-1">
+        <div role="timer" aria-label={time ?? status} className="absolute inset-0 flex items-center justify-center">
+          {facePx >= FACE_MIN ? (
+            <div aria-hidden="true">
               <Face
                 face={face}
                 theme={theme}
                 state={view.face}
                 needs={view.needs}
-                size={faceSize}
-                remain={view.remain}
+                size={facePx}
+                remain={seconds}
                 total={view.total || 3600}
                 nowSec={view.nowSec}
                 indef={view.indef}
                 fmt={fmt}
+                lblTop={labels.top}
+                lblEnd={labels.end}
                 bare
                 motion="auto"
               />
-            ) : box.h >= 28 ? (
-              <Fit base={Math.min(44, Math.max(18, box.h * 0.7))} min={14} className={cn('text-center', bigClass)}>
-                {big}
-              </Fit>
-            ) : null}
-          </div>
-          {ask ? (
-            <div role="group" aria-label={t('pip.stopAsk')} className="flex flex-col gap-1.5">
-              {h >= 240 ? (
-                <span className="text-center text-[13px] leading-[1.3] font-semibold text-(--tg-text)">
-                  {t('pip.stopAsk')}
-                </span>
-              ) : null}
-              <div className="flex gap-1.5">
-                <button
-                  ref={keep}
-                  type="button"
-                  onClick={() => setAsking(false)}
-                  className="tg-btn inline-flex h-11 min-w-0 flex-1 items-center justify-center rounded-[14px] border border-(--tg-border-hi) bg-(--tg-s2) px-3 text-[14px] font-bold text-(--tg-text)"
-                >
-                  <Fit base={14} min={12} className="text-center">
-                    {t('pip.stopNo')}
-                  </Fit>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAsking(false);
-                    a.stop?.();
-                  }}
-                  className="tg-btn inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-[14px] border-0 bg-(--tg-red) px-3 text-[14px] font-bold text-(--tg-on-red)"
-                >
-                  <Square className="size-4 flex-none" fill="currentColor" strokeWidth={0} aria-hidden="true" />
-                  <Fit base={14} min={12}>
-                    {t('pip.stopYes')}
-                  </Fit>
-                </button>
-              </div>
             </div>
-          ) : (
-            <div
-              role="group"
-              aria-label={t('pip.controls')}
-              className="flex flex-wrap items-center justify-center gap-1.5"
+          ) : time && room.h >= 28 ? (
+            <span className="text-[36px] leading-none font-semibold tracking-[-0.03em]">{time}</span>
+          ) : null}
+        </div>
+      </div>
+      {ask ? (
+        <div
+          role="group"
+          aria-label={t('pip.stopAsk')}
+          className="grid flex-none gap-1 text-center transition-opacity duration-(--time-panel) ease-out starting:opacity-0"
+        >
+          <p className="text-[19px] leading-[1.3] font-semibold text-balance">{t('pip.stopAsk')}</p>
+          {awake && words.until && tall ? (
+            <p className="text-[15px] leading-[1.35] text-balance">{tm('stopUntil', { time: words.until })}</p>
+          ) : null}
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <Button ref={keepRef} className={ROW_ACT} onClick={closeAsk}>
+              {t('pip.stopNo')}
+            </Button>
+            <Button
+              variant="destructive"
+              className={ROW_ACT}
+              onClick={() => {
+                setAsking(false);
+                a.stop?.();
+              }}
             >
-              {primary ? (
-                <Btn act={primary} primary className="flex-1">
-                  {showPrimaryLabel ? (
-                    <Fit base={15} min={12}>
-                      {primary.label}
-                    </Fit>
-                  ) : null}
-                </Btn>
-              ) : null}
-              {extend ? <Btn act={extend} /> : null}
-              {stop ? <Btn act={stop} /> : null}
-              {soundAct && sound ? (
-                <Btn act={soundAct} pressed={sound.on} className={sound.on ? 'text-(--tg-volt)' : 'text-(--tg-t2)'}>
-                  {soundWide ? (
-                    <Fit base={13} min={12} className="max-w-[160px] font-semibold text-(--tg-text)">
-                      {sound.name || t('pip.soundName')}
-                    </Fit>
-                  ) : null}
-                </Btn>
-              ) : null}
+              <Square className="fill-current" />
+              {t('pip.stopYes')}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div role="group" aria-label={t('pip.controls')} className="grid flex-none gap-2">
+          {sound?.on && tall ? (
+            <SoundRow
+              sound={sound}
+              onOff={() => {
+                sound.toggle();
+                soundRef.current?.focus();
+              }}
+            />
+          ) : null}
+          {why && tall ? <p className="text-center text-[15px] leading-[1.35] text-balance">{why}</p> : null}
+          {mainRow.length > 0 ? (
+            <div className={cn('grid gap-2', mainRow.length > 1 && 'grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]')}>
+              {mainRow}
             </div>
-          )}
-          {card ? <SoundCard sound={sound} /> : null}
-        </Fade>
+          ) : null}
+          {tall && secondRow.length > 0 ? (
+            <div className={cn('grid gap-2', secondRow.length > 1 && 'grid-cols-2')}>{secondRow}</div>
+          ) : null}
+        </div>
       )}
     </div>
+  );
+
+  const open = surfaceLight(view, reduced ? 60 : 30);
+  // Half-open slats would run through the words, so they stay beside the clock, or away when there is none.
+  const slats = open.slat < 0.9;
+  const light = slats && (layout === 'compact' || facePx < FACE_MIN) ? { ...open, glow: 0 } : open;
+  const layers = past && past !== layout ? [past, layout] : [layout];
+
+  return (
+    <section
+      ref={setRoot}
+      data-slot="mini-view"
+      data-state={sign}
+      data-size={layout}
+      aria-label={t('pip.region')}
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape' || !ask) return;
+        e.preventDefault();
+        e.stopPropagation();
+        closeAsk();
+      }}
+      className={cn(
+        'relative isolate box-border h-full w-full overflow-hidden bg-[linear-gradient(100deg,var(--wall),var(--wall-hi))] font-sans text-ink tabular-nums [--hole:var(--wall-hi)]',
+        className,
+      )}
+    >
+      <WindowLight
+        {...light}
+        glow={theme === 'oled' ? light.glow / 2 : light.glow}
+        veil={slats ? 1 : 0}
+        className={
+          layout === 'expanded'
+            ? '[--light-bar:12px] [--light-pane:100px] [--light-slat:22px] [--light-soft:2px]'
+            : '[--light-bar:8px] [--light-pane:88px] [--light-slat:14px] [--light-soft:2px]'
+        }
+        style={{ '--w': `${w}px` } as CSSProperties}
+      />
+      {layers.map((l) => {
+        const out = leaving || l !== layout;
+        return (
+          <div
+            key={l}
+            inert={l !== layout}
+            className={cn('absolute inset-0 z-(--z-controls)', FADE, out && 'opacity-0')}
+          >
+            {l === 'compact' ? compact : expanded}
+          </div>
+        );
+      })}
+    </section>
   );
 }

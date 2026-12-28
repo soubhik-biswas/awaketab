@@ -9,13 +9,14 @@ const never = () => () => undefined;
 
 const STYLES = `
 html{color-scheme:light dark}
-body{margin:0;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:#f4f4f9;color:#0b1020;font-family:ui-sans-serif,system-ui,sans-serif}
-main{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:520px;text-align:center}
-h1{margin:0;font-size:30px;line-height:1.1;letter-spacing:-0.02em}
-p{margin:0;font-size:16px;line-height:1.5;color:#4b5165}
-button{margin-top:12px;height:56px;padding:0 28px;border:0;border-radius:999px;background:#6633f5;color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
-button:focus-visible{outline:2px solid #1c64b8;outline-offset:3px}
-@media (prefers-color-scheme:dark){body{background:#05060a;color:#f2f4fa}p{color:#a6afc2}button{background:#9f7bff;color:#0b0718}button:focus-visible{outline-color:#7cbbff}}
+body{margin:0;min-height:100svh;display:flex;align-items:center;padding:24px;box-sizing:border-box;background:linear-gradient(#d5dae2,#c2c9d4) fixed;color:#11151c;font-family:"Hanken Grotesk","Helvetica Neue",ui-sans-serif,system-ui,sans-serif}
+main{display:flex;flex-direction:column;align-items:flex-start;gap:16px;width:100%;max-width:560px;margin:0 auto}
+h1{margin:0;font-size:36px;line-height:1.1;font-weight:600;letter-spacing:-0.028em;text-wrap:balance}
+p{margin:0;font-size:20px;line-height:1.42;font-weight:500;color:#39414e}
+button{margin-top:8px;min-height:56px;padding:8px 24px;border:1.5px solid #2a3ccb;border-radius:12px;background:#2a3ccb;color:#fff;font:inherit;font-size:17px;font-weight:600;cursor:pointer}
+button:hover{background:#2231ab}
+button:focus-visible{outline:3px solid #11151c;outline-offset:3px}
+@media (prefers-color-scheme:dark){body{background:linear-gradient(#1a1f28,#12161d) fixed;color:#f0f3f8}p{color:#b7c0cd}button{border-color:#9dacff;background:#9dacff;color:#0b1030}button:hover{background:#b3beff}button:focus-visible{outline-color:#f0f3f8}}
 `;
 
 // The last screen, for a failure in the page's own layout. Nothing above it is left, so it brings its own words and

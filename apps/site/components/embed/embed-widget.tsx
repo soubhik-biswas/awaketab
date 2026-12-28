@@ -1,309 +1,197 @@
 'use client';
 
 import type { CSSProperties, ReactNode } from 'react';
-import { X } from 'lucide-react';
+import { Pause, Play, Square } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import type { TLockState } from '@awaketab/wake';
-import { Mark, type TMarkLamp } from '@/components/brand/mark';
+import { StateLine } from '@/components/embed/state-line';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
 import type { TEmbedMode, TEmbedSize } from '@/lib/embed/protocol';
-import { COOK_MAX_TIMERS, COOK_QUICK_MIN, type ICookTimer } from '@/lib/embed/timers';
+import { cn } from '@/lib/utils';
+import type { TWakeState } from '@/lib/wake';
 
-const EMBED_FIX_URL = 'https://awaketab.com/embed#allow';
-
-// The Glance status pill's colour per lock state; at rest it is hollow and quiet.
-const PILL_TONE: Record<TLockState, string> = {
-  idle: 'text-muted-foreground-strong',
-  requesting: 'text-info',
-  held: 'text-lamp',
-  lost: 'text-warning',
-  denied: 'text-destructive',
-  unsupported: 'text-muted-foreground-strong',
-  fallback: 'text-lamp',
-};
-const SOLID: ReadonlySet<TLockState> = new Set<TLockState>(['requesting', 'held', 'lost', 'denied', 'fallback']);
-const VIOLET =
-  'border-0 bg-[linear-gradient(180deg,#7A4DFF,#6633F5_45%,#5124E0)] text-white shadow-[0_12px_30px_var(--primary-glow)] dark:bg-[linear-gradient(180deg,#B39BFF,#9F7BFF_45%,#7C5CFF)] dark:text-[#0B0718]';
-const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring';
-
-const BEAD: Record<TLockState, TMarkLamp> = {
-  idle: 'off',
-  requesting: 'info',
-  held: 'awake',
-  lost: 'paused',
-  denied: 'blocked',
-  unsupported: 'info',
-  fallback: 'awake',
-};
-
-export type TEmbedAction = 'start' | 'stop' | 'retry';
 export type TEmbedReason = 'unknown' | 'insecure' | 'policy';
-export type TEmbedNotice = { tone: 'bad' | 'lamp'; text: string; fix: boolean } | null;
 
 export interface IEmbedWidgetProps {
   mode: TEmbedMode;
   size: TEmbedSize;
   theme: 'light' | 'dark' | 'oled';
-  lock: TLockState;
-  action: TEmbedAction;
-  digits: string;
-  muted: boolean;
-  digitsLabel: string;
-  hint: string;
-  foot: string;
-  note: string | null;
-  notice: TEmbedNotice;
-  paused: boolean;
+  state: TWakeState;
+  // The end of a timed session and the time left of a paused one; null when it has no end.
   until?: string | null;
+  left?: string | null;
   reason?: TEmbedReason;
+  digits: string;
+  // One line under the digits: what the widget does now, or why it cannot.
+  line: string;
+  // Where "How to fix it" goes; null leaves the link out.
+  fix?: string | null;
   accent?: { bg: string; fg: string } | null;
   timers?: ReactNode;
-  long?: boolean;
-  onAction: () => void;
-  onDigits: () => void;
+  onMain: () => void;
+  onPause: () => void;
   className?: string;
 }
 
-// The website widget: status pill, big digits and Start/Stop; full size adds the mark and title, a meta line and,
-// in cook mode, the kitchen timers. A notice band along the bottom carries the fix when the lock cannot be had.
+const DIGITS = 'm-0 font-medium leading-none tracking-[-0.035em] tabular-nums';
+const FLAT = 'shadow-none active:shadow-none';
+
+// The website widget: status words, big digits and one main button, on a plain sheet with a thin edge. It is a guest
+// on somebody else's page, so it has no light, no shadow, no logo and nothing that moves.
 export function EmbedWidget(p: IEmbedWidgetProps) {
   const t = useTranslations('embed');
+  const td = useTranslations('embed.daylight');
   const ts = useTranslations('surfaces.embed');
   const tg = useTranslations('tool.glance');
   const full = p.size === 'full';
-  const live = p.lock === 'held' || p.lock === 'requesting' || p.lock === 'fallback';
-  // The tool's own pill words, so one state reads the same in the widget and on awaketab.com.
-  const pillWords: Record<TLockState, string> = {
+  const cook = p.mode === 'cook';
+  const failed = p.state === 'blocked' || p.state === 'unsupported';
+  const paused = p.state === 'paused';
+  const canPause = cook && (paused || p.state === 'running' || p.state === 'fallback');
+
+  // The tool's own words, so one state reads the same in the widget and on awaketab.com.
+  const words: Record<TWakeState, string> = {
     idle: tg('pill.idle'),
-    requesting: tg('pill.starting'),
-    held: p.until ? tg('pill.awake', { time: p.until }) : tg('pill.awakeOpen'),
-    lost: tg('pill.needsyou'),
-    denied: tg('pill.blocked', { reason: tg(`reason.${p.reason ?? 'unknown'}`) }),
-    unsupported: tg('pill.unsupported'),
+    starting: tg('pill.starting'),
+    running: p.until ? tg('pill.awake', { time: p.until }) : tg('pill.awakeOpen'),
     fallback: p.until ? tg('pill.fallback', { time: p.until }) : tg('pill.fallbackOpen'),
+    paused: p.left ? tg('pill.paused', { dur: p.left }) : tg('pill.pausedOpen'),
+    needsyou: tg('pill.needsyou'),
+    blocked: tg('pill.blocked', { reason: tg(`reason.${p.reason ?? 'unknown'}`) }),
+    unsupported: tg('pill.unsupported'),
+    ended: tg('pill.idle'),
   };
-  const pillLabel = pillWords[p.lock];
+
+  const start = p.state === 'idle' || p.state === 'ended';
+  const main = start || p.state === 'needsyou';
   const accent: CSSProperties | undefined =
-    p.accent && p.action === 'start'
-      ? { background: p.accent.bg, borderColor: p.accent.bg, color: p.accent.fg }
-      : undefined;
-  const label = p.action === 'stop' ? ts('stop') : p.action === 'retry' ? ts('retry') : t('start');
-  const solid = SOLID.has(p.lock);
-  const pill = (
-    <span
-      role="status"
-      aria-live="polite"
-      data-slot="status-pill"
-      className={cn(
-        'inline-flex h-[30px] max-w-full items-center gap-2 rounded-full border bg-glass pr-3 pl-2.5 text-[13px] font-semibold whitespace-nowrap',
-        PILL_TONE[p.lock],
-        solid ? 'border-[color-mix(in_srgb,currentColor_33%,transparent)]' : 'border-border',
-      )}
-    >
-      <span
-        aria-hidden="true"
-        className={cn(
-          'box-border size-2 flex-none rounded-full',
-          solid ? 'bg-current' : 'border-2 border-current',
-          p.lock === 'held' && 'motion-safe:animate-pulse',
-        )}
-      />
-      <span data-pill-words className="truncate">
-        {pillLabel}
-      </span>
-    </span>
-  );
-  const button = (
+    p.accent && main ? { background: p.accent.bg, borderColor: p.accent.bg, color: p.accent.fg } : undefined;
+  const mainButton = (
     <Button
       type="button"
-      variant={p.action === 'start' ? 'default' : 'secondary'}
-      onClick={p.onAction}
+      variant={main ? 'default' : 'secondary'}
+      aria-label={start ? td('startLabel') : undefined}
+      onClick={p.onMain}
       style={accent}
       className={cn(
-        'shrink-0 gap-2 rounded-full font-bold',
-        p.action === 'start' ? VIOLET : 'border border-border-hi bg-glass text-foreground hover:bg-surface-3',
-        full ? 'h-[52px] w-[112px] text-[16px] @min-[600px]:w-[128px]' : 'h-11 w-24 text-[15px]',
-        full && p.mode === 'cook' && 'h-14',
+        FLAT,
+        full
+          ? cn('min-w-0 flex-1 px-3 @min-[600px]:min-w-32 @min-[600px]:flex-none', cook ? 'min-h-16' : 'min-h-14')
+          : cn('max-w-28 text-balance whitespace-normal', cook ? 'min-h-16 min-w-24' : 'min-h-12'),
       )}
     >
-      {label}
+      {main && full ? <Play className="fill-current" aria-hidden="true" /> : null}
+      {main || failed ? null : <Square className="fill-current" aria-hidden="true" />}
+      {start ? t('start') : main ? td('resume') : failed ? td('tryAgain') : ts('stop')}
     </Button>
   );
-  const digits =
-    p.mode === 'minimal' ? (
-      <span className="text-[14px] text-muted-foreground-strong">{p.note}</span>
-    ) : (
-      <button
-        type="button"
-        onClick={p.onDigits}
-        aria-label={p.digitsLabel}
-        aria-pressed={p.mode === 'cook' && live ? p.paused : undefined}
-        className={cn(
-          'cursor-pointer self-start rounded-[12px] text-left font-light tracking-[-0.04em] tabular-nums',
-          FOCUS,
-          full ? 'text-[28px] @min-[360px]:text-[48px] @min-[600px]:text-[64px]' : 'text-[28px]',
-          p.muted ? 'text-muted-foreground-strong' : 'text-foreground',
-        )}
+  const fix =
+    failed && p.fix ? (
+      <a
+        href={p.fix}
+        target="_blank"
+        rel="noopener"
+        aria-label={td('fixLabel')}
+        className="inline-flex min-h-11 items-center type-small text-ink underline decoration-[1.5px] underline-offset-4 hover:decoration-[3px]"
       >
-        {p.digits}
-      </button>
-    );
+        {td('fix')}
+      </a>
+    ) : null;
 
-  return (
-    <div
-      data-slot="embed-widget"
-      data-lock={p.lock}
-      data-size={p.size}
-      className={cn(
-        p.theme,
-        '@container relative flex w-full flex-col overflow-hidden border border-border bg-card text-foreground shadow-panel',
-        full ? 'min-h-[240px] rounded-[28px]' : 'min-h-[104px] rounded-[18px]',
-        p.className,
-      )}
-    >
-      <span
-        aria-hidden="true"
-        className={cn(
-          'pointer-events-none absolute inset-0',
-          live
-            ? 'bg-[radial-gradient(circle_at_0%_0%,color-mix(in_srgb,var(--lamp)_14%,transparent),transparent_60%)]'
-            : 'bg-[radial-gradient(circle_at_0%_0%,color-mix(in_srgb,var(--muted-foreground)_6%,transparent),transparent_60%)]',
-        )}
-      />
-      {full ? (
-        <div className="relative flex flex-1 flex-col gap-4 px-6 py-4 @max-[599px]:px-4 @min-[600px]:flex-row">
-          <div className="flex min-w-0 flex-1 flex-col gap-3">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span aria-hidden="true" className="inline-flex">
-                <Mark size={24} lampState={BEAD[p.lock]} tone="auto" glow={false} />
-              </span>
-              <strong className="font-display text-[17px] font-bold tracking-[-0.02em]">{t('frame.title')}</strong>
-              <span className="ml-auto">{pill}</span>
-            </div>
-            <div className="flex items-end justify-between gap-4">
-              <div className="flex min-w-0 flex-col gap-1">
-                {digits}
-                <span className="min-h-[18px] text-[13px] text-muted-foreground-strong">{p.hint}</span>
-              </div>
-              {button}
-            </div>
-            <span className="mt-auto text-[13px] text-muted-foreground">{p.foot}</span>
-          </div>
-          {p.timers}
-        </div>
-      ) : (
-        <div
-          className={cn(
-            'relative grid flex-1 items-center gap-x-3 gap-y-1 p-4',
-            p.long ? 'grid-cols-[1fr_auto] grid-rows-[auto_auto]' : 'grid-cols-[1fr_auto]',
-          )}
+  if (!full) {
+    return (
+      <div className={cn('@container flex w-full', p.theme, p.className)}>
+        <section
+          aria-label={t('frame.title')}
+          data-slot="embed-widget"
+          data-state={p.state}
+          className="flex min-h-[104px] w-full items-center gap-3 rounded-control border border-edge bg-sheet px-4 py-1 text-ink [--hole:var(--sheet)] @max-[239px]:flex-wrap @max-[239px]:py-3"
         >
-          <div className={cn('flex min-w-0 flex-col gap-1', p.long && 'col-span-2')}>{pill}</div>
-          <div className="flex min-w-0 flex-col">{digits}</div>
-          <div className={cn('row-start-1 self-end', p.long ? 'col-start-2 row-start-2' : 'col-start-2 row-span-2')}>
-            {button}
-          </div>
-          <span className="sr-only">{p.hint}</span>
-        </div>
-      )}
-      {p.notice ? (
-        <div
-          role="note"
-          className={cn(
-            'relative flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-[13px]',
-            p.notice.tone === 'bad'
-              ? 'bg-[color-mix(in_srgb,var(--destructive)_8%,transparent)]'
-              : 'bg-[color-mix(in_srgb,var(--lamp)_8%,transparent)]',
-          )}
-        >
-          <span className="min-w-0 flex-1">{p.notice.text}</span>
-          {p.notice.fix ? (
-            <a
-              href={EMBED_FIX_URL}
-              target="_blank"
-              rel="noopener"
-              aria-label={ts('fixLabel')}
-              className="inline-flex min-h-11 items-center font-semibold text-foreground underline underline-offset-3"
-            >
-              {t('advice.fix')}
-            </a>
-          ) : null}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-export interface IKitchenTimersProps {
-  timers: ICookTimer[];
-  now: number;
-  format: (ms: number) => string;
-  onAdd: (minutes: number) => void;
-  onRemove: (id: string) => void;
-}
-
-// Up to three kitchen timers beside the main control (under it in a narrow frame); a finished one flashes.
-export function KitchenTimers({ timers, now, format, onAdd, onRemove }: IKitchenTimersProps) {
-  const t = useTranslations('embed.timers');
-  const ts = useTranslations('surfaces.embed.timers');
-  return (
-    <section
-      aria-label={t('title')}
-      className="flex flex-col gap-2 border-border @max-[599px]:border-t @max-[599px]:pt-3 @min-[600px]:w-[264px] @min-[600px]:border-l @min-[600px]:pl-4"
-    >
-      <strong className="text-[13px] font-semibold text-muted-foreground-strong">{t('title')}</strong>
-      {timers.length === 0 ? <span className="text-[13px] text-muted-foreground-strong">{t('empty')}</span> : null}
-      <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
-        {timers.map((x) => {
-          const done = x.doneAt !== null;
-          const flashing = done && now - (x.doneAt ?? 0) < 3000;
-          return (
-            <li
-              key={x.id}
-              className={cn(
-                'flex h-[46px] items-center gap-2 rounded-[12px] border border-border bg-glass px-3',
-                done && 'border-lamp bg-accent',
-                flashing && 'motion-safe:animate-pulse',
-              )}
-            >
-              <span className="min-w-0 flex-1 truncate text-[14px] font-semibold">{x.name}</span>
-              <span className="text-[14px] tabular-nums text-muted-foreground-strong">
-                {done ? ts('finished') : format(x.endsAt - now)}
-              </span>
+          <div className="min-w-0 flex-1">
+            <StateLine
+              state={p.state}
+              text={words[p.state]}
+              className={cn('leading-[1.25]', p.mode === 'minimal' && !failed ? 'text-[17px]' : 'text-[15px]')}
+            />
+            {failed ? (
+              fix
+            ) : p.mode === 'minimal' ? null : canPause ? (
               <button
                 type="button"
-                onClick={() => onRemove(x.id)}
-                aria-label={ts('remove', { name: x.name })}
+                onClick={p.onPause}
+                aria-label={t(paused ? 'digits.resume' : 'digits.pause', { time: p.digits })}
                 className={cn(
-                  'inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-[12px] text-muted-foreground-strong hover:bg-secondary',
-                  FOCUS,
+                  DIGITS,
+                  'relative inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-key border-0 bg-transparent p-0 text-[36px] text-ink after:absolute after:-inset-x-1 after:-inset-y-2.5',
                 )}
               >
-                <X className="size-4" strokeWidth={2} aria-hidden="true" />
+                {p.digits}
+                {paused ? (
+                  <Play className="size-5 fill-current" strokeWidth={1.75} aria-hidden="true" />
+                ) : (
+                  <Pause className="size-5 fill-current" strokeWidth={1.75} aria-hidden="true" />
+                )}
               </button>
-            </li>
-          );
-        })}
-      </ul>
-      {timers.length < COOK_MAX_TIMERS ? (
-        <div className="flex flex-wrap gap-1.5">
-          {COOK_QUICK_MIN.map((min) => (
-            <button
-              key={min}
-              type="button"
-              onClick={() => onAdd(min)}
-              aria-label={t('addLabel', { minutes: min })}
-              className={cn(
-                'inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-[12px] border-[1.5px] border-dashed border-border-hi px-3 text-[13px] font-semibold text-muted-foreground-strong hover:text-foreground',
-                FOCUS,
-              )}
-            >
-              {ts('quick', { minutes: min })}
-            </button>
-          ))}
+            ) : (
+              <p className={cn(DIGITS, 'mt-1 text-[36px]')}>{p.digits}</p>
+            )}
+            <span className="sr-only">{p.line}</span>
+          </div>
+          {mainButton}
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className={cn('@container flex w-full', p.theme, p.className)}>
+      <section
+        aria-label={t('frame.title')}
+        data-slot="embed-widget"
+        data-state={p.state}
+        className={cn(
+          'flex min-h-[240px] w-full flex-col gap-4 rounded-control border border-edge bg-sheet p-5 text-ink [--hole:var(--sheet)] @min-[600px]:flex-row @min-[600px]:gap-6',
+          cook ? '@min-[600px]:py-4' : '@min-[600px]:px-8 @min-[600px]:py-6',
+        )}
+      >
+        <div
+          className={cn(
+            'flex min-w-0 flex-1 flex-col justify-between gap-4',
+            !cook && '@min-[600px]:flex-row @min-[600px]:items-center',
+          )}
+        >
+          <div className={cn('flex min-w-0 flex-col items-start gap-1', !cook && '@min-[600px]:gap-2')}>
+            <StateLine
+              state={p.state}
+              text={words[p.state]}
+              className={cn('leading-[1.25]', p.mode === 'minimal' ? 'text-[23px]' : 'text-[19px]')}
+            />
+            {failed || p.mode === 'minimal' ? null : (
+              <p className={cn(DIGITS, 'text-[min(64px,18.5cqw)]', !cook && '@min-[600px]:text-[96px]')}>{p.digits}</p>
+            )}
+            <p className={cn('m-0 type-small', failed ? 'text-ink' : 'text-ink-2')}>{p.line}</p>
+            {fix}
+          </div>
+          <div className="flex gap-2">
+            {canPause ? (
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={p.onPause}
+                className="min-h-16 min-w-0 flex-1 px-3 @min-[600px]:min-w-32 @min-[600px]:flex-none"
+              >
+                {paused ? (
+                  <Play className="fill-current" aria-hidden="true" />
+                ) : (
+                  <Pause className="fill-current" aria-hidden="true" />
+                )}
+                {td(paused ? 'resume' : 'pause')}
+              </Button>
+            ) : null}
+            {mainButton}
+          </div>
         </div>
-      ) : null}
-    </section>
+        {p.timers}
+      </section>
+    </div>
   );
 }

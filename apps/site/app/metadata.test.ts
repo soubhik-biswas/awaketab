@@ -119,8 +119,8 @@ describe('page heads', () => {
 
   it('sets the theme colour for both schemes and the marketing icons', () => {
     expect(SITE_VIEWPORT.themeColor).toEqual([
-      { media: '(prefers-color-scheme: dark)', color: '#05060A' },
-      { media: '(prefers-color-scheme: light)', color: '#F4F4F9' },
+      { media: '(prefers-color-scheme: dark)', color: '#12161D' },
+      { media: '(prefers-color-scheme: light)', color: '#C2C9D4' },
     ]);
     const icons = JSON.stringify(SITE_ICONS);
     for (const file of ['/favicon.svg', '/icons/favicon-32.png', '/icons/apple-touch-icon-180.png']) {

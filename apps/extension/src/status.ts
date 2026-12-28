@@ -11,11 +11,11 @@ export interface IBadge {
   fg: string;
 }
 
-// The extension board's badge colours: volt, amber and red, each with its own dark ink.
+// The dark theme's signal colours on every toolbar, because an extension cannot tell the toolbar's own colour.
 export const BADGE: Record<Exclude<TExtView, 'ready'>, { bg: string; fg: string }> = {
-  awake: { bg: '#3DF58E', fg: '#04140A' },
-  paused: { bg: '#FFC53D', fg: '#1A1200' },
-  blocked: { bg: '#FF6B81', fg: '#1A0509' },
+  awake: { bg: '#3DF58E', fg: '#12161D' },
+  paused: { bg: '#FFC53D', fg: '#12161D' },
+  blocked: { bg: '#FF6B81', fg: '#12161D' },
 };
 
 type TLiveSession = ISession & { status: 'active' | 'paused' };
@@ -80,7 +80,7 @@ export function hiddenPause(session: ISession | null | undefined): boolean {
   return session?.status === 'paused' && session.modeState.hidden === true;
 }
 
-// The pill's words for each view, shared by the popup and the toolbar title.
+// The status words for each view, shared by the popup and the toolbar title.
 export function pillCopy(
   view: TExtView,
   lock: TLockState,
@@ -99,4 +99,25 @@ export function pillCopy(
     case 'ready':
       return { key: 'ext.pill.ready' };
   }
+}
+
+// The states the popup draws: the four views, with the ones that need their own words told apart.
+export type TPopupState =
+  'ready' | 'starting' | 'awake' | 'open' | 'paused' | 'hidden' | 'blocked' | 'unsupported' | 'finished';
+
+// Past this the end time would no longer be read as today's, so the popup goes back to ready.
+const FINISHED_MS = 12 * 3_600_000;
+
+export function popupState(
+  state: { view: TExtView; lock: TLockState; session: ISession | null } | null,
+  now: number,
+): TPopupState {
+  if (!state) return 'ready';
+  const { view, lock, session } = state;
+  if (view === 'blocked') return lock === 'unsupported' ? 'unsupported' : 'blocked';
+  if (view === 'paused') return hiddenPause(session) ? 'hidden' : 'paused';
+  if (view === 'awake') return session?.endsAt === null ? 'open' : 'awake';
+  if (lock === 'requesting') return 'starting';
+  const done = session?.status === 'completed' && session.endedAt !== null && now - session.endedAt < FINISHED_MS;
+  return done ? 'finished' : 'ready';
 }

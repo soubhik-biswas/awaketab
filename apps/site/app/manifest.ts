@@ -51,8 +51,8 @@ export default function manifest(): MetadataRoute.Manifest & { widgets: TWidget[
     orientation: 'any',
     lang: 'en',
     dir: 'ltr',
-    background_color: '#05060A',
-    theme_color: '#05060A',
+    background_color: '#C2C9D4',
+    theme_color: '#C2C9D4',
     categories: ['utilities', 'productivity'],
     icons: [
       { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' },
@@ -67,9 +67,13 @@ export default function manifest(): MetadataRoute.Manifest & { widgets: TWidget[
       { name: 'Until I stop', short_name: 'Until I stop', url: startHref('pinf', 'standard'), icons: ICON },
     ],
     widgets: [
-      widget('session', 'Large', 'The time left, the session name and when it ends; tap to add 15 minutes.'),
-      widget('awake', 'Small', 'The time left and whether the screen is awake.'),
-      widget('presets', 'Quick start', 'Keep the screen awake for an hour with one tap.'),
+      widget(
+        'session',
+        'Large',
+        'Whether the screen is awake, the minutes left and when it ends. Start, add time, resume or stop.',
+      ),
+      widget('awake', 'Small', 'Whether the screen is awake, and the minutes left. Tap to open the timer.'),
+      widget('presets', 'Quick start', 'One button: keep the screen awake for an hour, resume or stop.'),
     ],
   };
 }

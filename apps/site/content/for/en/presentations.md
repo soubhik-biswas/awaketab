@@ -52,7 +52,7 @@ checklist:
   - "A rehearsal past your display timeout kept the screen on."
 faq:
   - q: "My slides app is in full screen. Why did the pill change?"
-    a: "Full screen covers the AwakeTab tab, and browsers only keep the screen on for a page you can see. The pill reads “Paused” until the tab is visible again."
+    a: "Full screen covers the AwakeTab tab, and browsers only keep the screen on for a page you can see. The pill reads “Tap to resume” until the tab is visible again."
   - q: "Will the audience see AwakeTab on the projector?"
     a: "Only if you put it there. With an extended display, keep the mini clock or the AwakeTab window on your laptop screen and the slides on the projector. When you mirror the display, the mini clock shows on both, so drag it into a corner or rely on AwakeTab for Chrome instead."
   - q: "Can I stop it at the end of the talk without touching the laptop?"

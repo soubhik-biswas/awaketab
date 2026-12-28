@@ -1,148 +1,80 @@
 'use client';
 
-import { memo, useLayoutEffect, useRef, useState, type RefObject } from 'react';
-import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
-import { Check } from 'lucide-react';
-import { Face } from '@/components/face';
-import { cn } from '@/lib/utils';
+import { memo, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
+import { useTranslations } from 'next-intl';
+import dynamic from 'next/dynamic';
+import { Face, toFaceId, type TFaceId } from '@/components/face';
+import { loadFace } from '@/components/face/registry';
+import { PRO_ENABLED } from '@/lib/features';
 import { dayDate } from '@/lib/tool/clock';
 import { STAGE_ID } from '@/lib/tool/stage-id';
-import type { TRating } from '@/lib/tool/ui';
-import { isLive } from '@/lib/wake';
-import { useGlance, useTick, useTickValue, type IGlance, type ITick } from './context';
-import { FACE_FLOOR, FACE_RATIO, setFit, STAGE_BOTTOM, type ISetFit } from './fit';
+import { cn } from '@/lib/utils';
+import { isLive, type TWakeState } from '@/lib/wake';
+import { Message } from './banner';
+import { useGlance, useTick, useTickValue, type IGlance, type ITick, type TT } from './context';
+import { NO_LINE, RunControls, RunLine, Why } from './dock';
+import { LOW_H, LOW_W, roomFor } from './fit';
 import { EASE } from './kit';
-import { DOCK_BOTTOM } from './dock';
-import { Orbit } from './orbit';
-import { HINT_BOTTOM } from './overlays';
-import { SetControls } from './set-controls';
-import { Headline } from './shell';
-import { FACE_STATE, pillText, StatusPill } from './status-pill';
+import { LengthLine, StartAct } from './set-controls';
+import { Foot, Headline } from './shell';
+import { FACE_STATE, pillText, StatusLine } from './status-pill';
 
-const GLANCE_SIZE = { desktop: 560, tabletL: 470, tabletP: 640, phone: 340 } as const;
+const ProReminder = PRO_ENABLED
+  ? dynamic(() => import('@/components/pro/reminder').then((mod) => mod.ProReminder), { ssr: false })
+  : null;
 
-const ARRIVE = {
-  initial: { opacity: 0, y: 14 },
-  animate: { opacity: 1, y: 0 },
-  exit: { opacity: 0, y: -14 },
-  transition: { duration: 0.42, ease: EASE },
-};
+const OUT = { opacity: 0, transition: { duration: 0.22, ease: EASE } };
+// The clock crosses the wall with the light; for a panel or a message it moves with that.
+const GLIDE = { layout: { duration: 1.2, ease: [0.35, 0, 0.1, 1] as const } };
+const SHIFT = { layout: { duration: 0.38, ease: EASE } };
 
-const GROW = { duration: 0.5, ease: EASE };
+// The day line's desktop form needs this much width.
+const WIDE_LINE = 880;
 
-export const RATES: Array<[TRating, string]> = [
-  ['love', '😍'],
-  ['good', '🙂'],
-  ['bad', '😕'],
-];
+const READY: readonly TWakeState[] = ['idle', 'starting', 'ended'];
+const WHY: readonly TWakeState[] = ['needsyou', 'blocked', 'unsupported'];
 
-const PILL_H = 38;
-const FIRST_H = 170;
-const HINT_H = 34;
-const EDGE = 8;
-
-interface IFit {
-  px: number;
-  rings: number;
-  top: number;
-  bottom: number;
-  pad: number;
-  set: ISetFit | null;
-}
-
-// The stage's box and the face inside it, sized from the frame the tool really has. The face takes the board's size
-// and gives way to the smaller of the room's width and height, so the face, its halo and the orbit stay inside the
-// window at any shape: a short, wide desktop window, a phone on its side, a tablet. With the controls resting the
-// stage takes the whole frame bar the hint. Set mode has its own steps for short frames (fit.ts); `over` is how much
-// taller its words were drawn than planned.
-function stageFit(g: IGlance, showFirst: boolean, over: number): IFit {
-  const { W, H, phone, narrow, hidden, isSet, device } = g;
-  const gap = phone ? 14 : 20;
-  const top = hidden ? 24 : g.topH;
-  const bottom = isSet
-    ? STAGE_BOTTOM
-    : hidden
-      ? (phone ? HINT_BOTTOM.phone : HINT_BOTTOM.wide) + HINT_H + 14
-      : g.dockH + (phone ? DOCK_BOTTOM.phone : DOCK_BOTTOM.wide);
-  const pad = !hidden && g.banner && g.panel === 'none' ? (phone ? 96 : 72) : 0;
-  const set = isSet ? setFit(W, H, device, pad + over) : null;
-  const above = set ? set.above : narrow && !hidden ? PILL_H + gap : 0;
-  const below = showFirst ? FIRST_H + gap : 0;
-  const room = set ? set.room : H - top - bottom - pad - above - below;
-  const want = hidden ? Math.max(GLANCE_SIZE[device], W * 0.62) : GLANCE_SIZE[device];
-  // The stack is centred as one, so the face's centre does not depend on its own size.
-  const cy = top + pad + above + room / 2;
-  const orbitRoom = Math.min(W, 2 * Math.min(cy, H - cy)) - 2 * EDGE;
-  let px = set ? set.px : Math.min(want, W - 32, room / FACE_RATIO);
-  // On wide screens the orbit is part of the picture, so the face leaves it room to clear the dial.
-  if (!set && !narrow) px = Math.min(px, orbitRoom / 1.25);
-  px = Math.max(FACE_FLOOR, Math.round(px));
-  const rings = Math.round(Math.max(0, Math.min(px * (narrow ? 1.5 : 1.8), orbitRoom)));
-  return { px, rings, top, bottom, pad, set };
-}
-
-interface ISpill {
-  key: string;
-  over: number;
-  scroll: boolean;
-}
-
-// The stage's fit, checked against what was really drawn. Words can come out taller than planned (a longer
-// translation, a larger text size), so Set mode is measured after layout: extra height is taken out of the room,
-// which shrinks the face or drops a step, and if the stack would still pass the frame's edge the stage scrolls. The
-// extra only ever grows for one frame size and language, so the layout settles.
-function useStageFit(ref: RefObject<HTMLElement | null>, g: IGlance, showFirst: boolean) {
-  const key = `${g.W}:${g.H}:${g.lang}:${g.isSet}`;
-  const [spill, setSpill] = useState<ISpill>({ key, over: 0, scroll: false });
-  const cur = spill.key === key ? spill : { key, over: 0, scroll: false };
-  const fit = stageFit(g, showFirst, cur.over);
-  const plan = fit.set?.plan ?? null;
-  const [, refit] = useState(false);
-  useLayoutEffect(() => {
-    let alive = true;
-    // Web fonts change the height of the words when they arrive.
-    void document.fonts.ready.then(() => alive && refit(true));
-    return () => {
-      alive = false;
-    };
-  }, []);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el || plan === null) return;
-    // A part on its way out is lifted out of the stack, so it is not counted.
-    const parts = [...el.querySelectorAll<HTMLElement>(':scope > [data-part]')].filter(
-      (part) => getComputedStyle(part).position !== 'absolute',
-    );
-    const first = parts[0];
-    const last = parts[parts.length - 1];
-    if (!first || !last) return;
-    const end = last.offsetTop + last.offsetHeight;
-    const extra = Math.ceil(end - first.offsetTop - plan);
-    const over = extra > cur.over + 1 ? extra : cur.over;
-    const scroll = end > el.clientHeight + STAGE_BOTTOM;
-    if (over !== cur.over || scroll !== cur.scroll) setSpill({ key, over, scroll });
-  });
-  return { fit, key, scroll: fit.set !== null && (fit.set.scroll || cur.scroll) };
-}
+// Round faces on a plate may run past the edges of a phone: their corners are empty.
+const ROUND: ReadonlySet<TFaceId> = new Set<TFaceId>([
+  'ring',
+  'analog',
+  'luxe',
+  'rings',
+  'dive',
+  'chrono',
+  'pilot',
+  'dots',
+  'orbit',
+  'disc',
+  'skeleton',
+  'waveform',
+]);
 
 // The words inside the face, for the state it is really in. English keeps the face's own words unless one would be
-// wrong: a session that needs a tap is never "paused", and an end past midnight says tomorrow.
-function faceLabels(g: IGlance, tick: ITick): { top?: string; end?: string } {
+// wrong: a session that needs a tap is never "paused", and a clock that stands still names no end.
+function faceLabels(g: IGlance, tt: TT, tick: ITick): { top?: string; end?: string } {
   const { st, tf, indef } = g;
   const en = g.lang === 'en';
   const until = g.until(tick.endsAt);
   const late = until !== g.time(tick.endsAt);
   const open = tf(st === 'idle' ? 't.end.indefIdle' : 't.end.indef');
   const untilEnd = tf('t.end.until', { time: until });
+  if (st === 'paused') return { ...(en ? {} : { top: tf('t.top.paused') }), end: tt('clockStopped') };
+  if (st === 'blocked' || st === 'unsupported')
+    return { ...(en ? {} : { top: tf(`t.top.${FACE_STATE[st]}`) }), end: tt('notCounting') };
   if (st === 'ended')
     return en ? {} : { top: tf('t.top.up'), end: tf('t.end.ended', { time: g.time(g.endedAt ?? tick.now) }) };
   if (st === 'needsyou') return { top: tf('t.top.blocked'), end: indef ? open : untilEnd };
   if (en) {
     if (indef || !late) return {};
-    return { end: st === 'idle' ? tf('t.end.idle', { min: Math.round(g.total / 60), time: until }) : untilEnd };
+    return { end: st === 'idle' ? g.t('face.ends', { time: until }) : untilEnd };
   }
-  if (st === 'idle')
-    return { top: g.t('face.ready'), end: indef ? open : `${g.dur(g.total)} · ${g.t('face.ends', { time: until })}` };
+  if (st === 'idle') {
+    const ends = g.t('face.ends', { time: until });
+    return { top: g.t('face.ready'), end: indef ? open : late ? ends : `${g.dur(tick.remain)} · ${ends}` };
+  }
   if (st === 'running' || st === 'fallback')
     return indef
       ? { top: tf('t.top.awakeFor'), end: open }
@@ -155,206 +87,265 @@ function faceLabels(g: IGlance, tick: ITick): { top?: string; end?: string } {
 function timerName(g: IGlance, tick: ITick): string {
   const { t, st, indef } = g;
   const parts = [t('face.aria', { face: g.faceName(g.face) }), pillText(g, tick)];
-  if (st === 'idle') parts.push(indef ? t('set.noEndCap') : g.durLong(g.total));
+  if (st === 'idle') parts.push(indef ? t('set.noEndCap') : g.durLong(tick.remain));
   else if (!indef && isLive(st) && st !== 'paused')
     parts.push(t('tab.left', { t: g.durLong(Math.ceil(tick.remain / 60) * 60) }));
   return parts.join(', ');
 }
 
-function Eyebrow() {
+function LiveFace({ face, px }: { face: TFaceId; px: number }) {
   const g = useGlance();
-  const text = useTickValue((tick) => `${dayDate(tick.now, g.lang)} · ${g.time(tick.now)}`);
-  return (
-    <span className="font-mono tracking-[.16em] text-(--tg-t2) uppercase" style={{ fontSize: g.phone ? 12 : 13 }}>
-      {text}
-    </span>
-  );
-}
-
-function Hero({ eyebrow }: { eyebrow: boolean }) {
-  const g = useGlance();
-  const { phone, tabL, tabP, lang } = g;
-  const size = phone ? 36 : tabL ? 52 : tabP ? 60 : 64;
-  return (
-    <motion.div
-      {...ARRIVE}
-      data-part=""
-      className="flex flex-none flex-col items-center text-center"
-      style={{ gap: phone ? 8 : 12, maxWidth: phone ? 350 : 900 }}
-    >
-      {eyebrow ? <Eyebrow /> : null}
-      <Headline lang={lang} t={g.t} style={{ fontSize: size }} />
-    </motion.div>
-  );
-}
-
-function FirstCard() {
-  const g = useGlance();
-  return (
-    <motion.div
-      {...ARRIVE}
-      className="tg-glass flex max-w-full flex-col items-center gap-2.5 rounded-[24px] px-5 py-[18px] shadow-(--tg-shadow)"
-    >
-      <span className="inline-flex items-center gap-1.5 font-mono text-[12px] tracking-[.12em] text-(--tg-volt)">
-        <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />
-        {g.t('first.kicker', { dur: g.dur(g.total || 3600).toUpperCase() })}
-      </span>
-      <strong className="font-display font-bold tracking-[-0.02em]" style={{ fontSize: g.phone ? 22 : 24 }}>
-        {g.t('first.h')}
-      </strong>
-      <div className="flex flex-wrap justify-center gap-2">
-        {RATES.map(([k, e]) => (
-          <button
-            key={k}
-            type="button"
-            onClick={() => g.a.feedback(k)}
-            className="tg-btn tg-glass inline-flex h-11 items-center gap-2 rounded-full px-3.5 text-[14px] font-semibold whitespace-nowrap text-(--tg-text)"
-          >
-            <span aria-hidden="true" className="text-[20px] leading-none">
-              {e}
-            </span>
-            {g.t(`rate.${k}`)}
-          </button>
-        ))}
-      </div>
-    </motion.div>
-  );
-}
-
-// The face is the one timer on the stage: its name says which face it is, the state and the time left. The drawing
-// is hidden from assistive technology, which reads the name instead.
-function StageFace({ px }: { px: number }) {
-  const g = useGlance();
+  const tt: TT = useTranslations('tool.daylight.timer');
   const tick = useTick();
   const { st } = g;
-  const labels = faceLabels(g, tick);
+  const labels = faceLabels(g, tt, tick);
   return (
-    <div role="timer" aria-label={timerName(g, tick)} className="relative">
-      <div aria-hidden="true">
-        <Face
-          face={g.face}
-          theme={g.faceTheme}
-          state={FACE_STATE[st]}
-          remain={tick.remain}
-          total={g.total}
-          indef={g.indef}
-          nowSec={tick.nowSec}
-          size={px}
-          bare
-          fmt={g.fmt}
-          lamp={g.pro.studio.lamp || undefined}
-          needs={st === 'needsyou'}
-          lblTop={labels.top}
-          lblEnd={labels.end}
-          lblCap={pillText(g, tick)}
-          motion="auto"
-        />
-      </div>
+    <Face
+      face={face}
+      theme={g.faceTheme}
+      state={FACE_STATE[st]}
+      remain={tick.remain}
+      total={Math.max(1, tick.span)}
+      indef={g.indef}
+      nowSec={tick.nowSec}
+      size={px}
+      bare
+      fmt={g.fmt}
+      lamp={g.pro.studio.lamp || undefined}
+      needs={st === 'needsyou'}
+      lblTop={labels.top}
+      lblEnd={labels.end}
+      lblCap={pillText(g, tick)}
+      motion="auto"
+    />
+  );
+}
+
+// A new face comes in over the old one once its drawing is here, so the wall is never empty.
+function Dial({ px }: { px: number }) {
+  const g = useGlance();
+  const name = useTickValue((tick) => timerName(g, tick));
+  const want = toFaceId(g.face);
+  const [shown, setShown] = useState({ face: want, changed: false });
+  useEffect(() => {
+    let alive = true;
+    const put = () => {
+      if (alive) setShown((s) => (s.face === want ? s : { face: want, changed: true }));
+    };
+    void loadFace(want).then(put, put);
+    return () => {
+      alive = false;
+    };
+  }, [want]);
+  return (
+    <div role="timer" aria-label={name} className="absolute inset-0">
+      <AnimatePresence initial={false}>
+        <m.div
+          key={shown.face}
+          aria-hidden="true"
+          exit={OUT}
+          className={cn('absolute inset-0', shown.changed && 'tm-fade')}
+        >
+          <LiveFace face={shown.face} px={px} />
+        </m.div>
+      </AnimatePresence>
     </div>
   );
 }
 
-// The stage between the top bar and the dock. Set mode stacks the headline, the face and the controls; starting a
-// session sends the headline and controls out while the face grows in place (Motion layout, 500 ms), so nothing jumps.
-// Every size comes from stageFit, so nothing is drawn past the edge of the window, and only the parts that read the
-// clock are drawn again each second.
+function Words() {
+  const g = useGlance();
+  const t = useTranslations('tool.daylight.timer');
+  const now = useTickValue(
+    (tick) => `${dayDate(tick.now, g.lang, true)}${g.lang === 'ja' || g.lang === 'zh' ? ' ' : ', '}${g.time(tick.now)}`,
+  );
+  if (g.st !== 'ended')
+    return (
+      <>
+        <p>
+          <time>{now}</time>
+        </p>
+        <Headline lang={g.lang} t={g.t} />
+      </>
+    );
+  const last = g.history[0];
+  const from = g.startedAt ?? last?.startedAt ?? 0;
+  // The time the browser really held the lock, which a hidden tab makes shorter than the session.
+  const sec = last && last.startedAt === g.startedAt ? last.awakeSec : g.total;
+  return (
+    <>
+      <p>{t('upD', { dur: g.durLong(Math.max(60, Math.round(sec / 60) * 60)), time: g.time(from + g.offset) })}</p>
+      <h1 className="tm-headline">{t('upH')}</h1>
+    </>
+  );
+}
+
+// The clock's drawn width, and where it stands: the closed blinds keep to that band, so none runs through small text.
+function useClock(clock: RefObject<HTMLDivElement | null>, dial: RefObject<HTMLDivElement | null>, shape: string) {
+  const [px, setPx] = useState(480);
+  useLayoutEffect(() => {
+    const box = clock.current;
+    const face = dial.current;
+    const frame = box?.closest<HTMLElement>('.tm-frame');
+    if (!box || !face || !frame) return;
+    const read = () => {
+      if (face.offsetWidth > 0) setPx(face.offsetWidth);
+      const top = box.getBoundingClientRect().top - frame.getBoundingClientRect().top;
+      frame.style.setProperty('--veil-top', `${Math.round(top)}px`);
+      frame.style.setProperty('--veil-bottom', `${Math.round(top + box.offsetHeight)}px`);
+    };
+    read();
+    const watch = new ResizeObserver(read);
+    watch.observe(box);
+    watch.observe(face);
+    return () => watch.disconnect();
+  }, [clock, dial, shape]);
+  return px;
+}
+
+interface IMove {
+  shape: string;
+  ready: boolean;
+  // The last change was a start or an end, not a panel or a message.
+  turn: boolean;
+  // Nothing fades in on the first drawing: the server's HTML already shows it.
+  turned: boolean;
+}
+
+// The timer's page. Ready: words and button beside the clock, the day line under both. Running: the clock alone in the
+// middle, the line and the controls under it. The clock is one element in both, so it glides between its two places.
+// All sizes are in glance.css, by the room the page really has.
 export const Stage = memo(function Stage() {
   const g = useGlance();
-  const { st, phone, narrow, hidden } = g;
-  const ref = useRef<HTMLElement>(null);
-  const showFirst = st === 'ended' && g.ui.first && g.panel === 'none';
-  const { fit, key, scroll } = useStageFit(ref, g, showFirst);
-  const { px, rings, top, bottom, pad, set } = fit;
-  const h = Math.round(px * FACE_RATIO);
-  const showPill = narrow && !hidden && (set ? set.pill : true);
-  const halo =
-    st === 'running' ? 'var(--tg-halo-run)' : st === 'paused' ? 'var(--tg-amber-soft)' : 'var(--tg-halo-rest)';
-  const soft = g.dim ? 0.4 : 1;
-  const glow = (Math.max(0, Math.min(100, g.pro.studio.glow)) / 70) * soft;
-  // Motion measures the layout again only when one of these moves a box.
-  const shape = [key, px, top, bottom, pad, showPill, showFirst, set?.level ?? -1].join(':');
+  const { st, W, H, panel, hidden } = g;
+  const view = useRef<HTMLElement>(null);
+  const clock = useRef<HTMLDivElement>(null);
+  const dial = useRef<HTMLDivElement>(null);
+  const ready = READY.includes(st);
+  const why = WHY.includes(st);
+  const room = roomFor(panel, W, H);
+  const low = H <= LOW_H && W >= LOW_W;
+  const kind = g.banner;
+  // Motion measures again only when one of these moves something.
+  const shape = [ready, why, NO_LINE.includes(st), room.end, room.bottom, kind ?? ''].join(':');
+  const [move, setMove] = useState<IMove>({ shape, ready, turn: false, turned: false });
+  if (move.shape !== shape)
+    setMove({ shape, ready, turn: move.ready !== ready, turned: move.turned || move.ready !== ready });
+  const px = useClock(clock, dial, shape);
+  const glide = move.turn ? GLIDE : SHIFT;
+  const fade = move.turned && 'tm-fade';
+  // When the session begins the controls come last, after the light and the clock are on their way.
+  const soon = move.turn && !why ? 'tm-soon' : fade;
+
+  // A pressed button that leaves with its state hands its focus to the stage, so the keys keep working.
+  const act = ready ? 'ready' : why ? 'why' : 'run';
+  const lastAct = useRef(act);
+  useLayoutEffect(() => {
+    if (lastAct.current === act) return;
+    lastAct.current = act;
+    const el = document.activeElement;
+    if (el instanceof HTMLElement && el !== view.current && view.current?.contains(el))
+      view.current.focus({ preventScroll: true });
+  }, [act]);
+
   return (
-    <main
-      ref={ref}
-      id={STAGE_ID}
-      tabIndex={-1}
-      aria-label={g.t('stage.label')}
-      className={cn(
-        'absolute inset-x-0 z-[1] flex flex-col items-center px-4 outline-none',
-        set ? '[justify-content:safe_center]' : 'justify-center',
-        scroll && 'tg-scroll overflow-y-auto',
-      )}
-      style={{ top, bottom, gap: phone ? 14 : 20, paddingTop: pad || undefined }}
-    >
-      <LayoutGroup>
-        {showPill ? (
-          <motion.div layout layoutDependency={shape} transition={GROW} data-part="" className="flex-none">
-            <StatusPill />
-          </motion.div>
-        ) : null}
+    <main ref={view} id={STAGE_ID} tabIndex={-1} aria-label={g.t('stage.label')} className="tm-view">
+      <div className="tm-in" data-told={kind ? '' : undefined}>
+        {ready ? null : <Headline lang={g.lang} t={g.t} className="sr-only" />}
+        <m.div layout="position" layoutDependency={shape} transition={glide} className="tm-say">
+          <StatusLine />
+        </m.div>
         <AnimatePresence initial={false} mode="popLayout">
-          {set?.headline ? <Hero key="hero" eyebrow={set.eyebrow} /> : null}
-        </AnimatePresence>
-        {set && !set.headline ? <Headline lang={g.lang} t={g.t} className="sr-only" /> : null}
-        {!set || set.face ? (
-          <motion.div
-            layout
-            layoutDependency={shape}
-            transition={GROW}
-            data-part=""
-            className="relative flex flex-none items-center justify-center"
-            style={{ width: px, height: h }}
-          >
-            {g.settings.vibe === 'aurora' || g.settings.vibe === 'night' ? (
-              <div
-                aria-hidden="true"
-                className={cn(
-                  'pointer-events-none absolute top-1/2 left-1/2 -translate-1/2',
-                  (g.still || g.settings.motion === 'still') && 'tg-still',
-                )}
-                style={{
-                  width: rings,
-                  height: rings,
-                  maskImage: 'radial-gradient(circle closest-side, #000 74%, transparent 100%)',
-                  opacity: `calc(var(--vibe-opacity) * ${(hidden ? 0.55 : 1) * soft})`,
-                }}
-              >
-                <Orbit px={px} rings={rings} />
-              </div>
-            ) : null}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-1/2 -translate-1/2 rounded-full"
-              style={{
-                width: Math.round(px * 1.25),
-                height: Math.round(px * 1.25),
-                background: `radial-gradient(closest-side, ${halo}, transparent 70%)`,
-                opacity: glow,
-              }}
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-[15%] rounded-full blur-[4px]"
-              style={{
-                bottom: -Math.round(px * 0.06),
-                height: Math.round(px * 0.12),
-                background: 'radial-gradient(closest-side, var(--tg-floor), transparent)',
-              }}
-            />
-            <StageFace px={px} />
-          </motion.div>
-        ) : null}
-        <AnimatePresence initial={false} mode="popLayout">
-          {showFirst ? <FirstCard key="first" /> : null}
-        </AnimatePresence>
-        <AnimatePresence initial={false} mode="popLayout">
-          {set ? (
-            <motion.div key="set" {...ARRIVE} data-part="" className="w-full flex-none">
-              <SetControls note={set.note} />
-            </motion.div>
+          {ready ? (
+            <m.div key={st === 'ended' ? 'up' : 'set'} exit={OUT} className={cn('tm-words tm-tuck', fade)}>
+              <Words />
+            </m.div>
           ) : null}
         </AnimatePresence>
-      </LayoutGroup>
+        <AnimatePresence initial={false} mode="popLayout">
+          {ready && kind ? (
+            <m.div
+              key={kind}
+              exit={OUT}
+              className={cn('tm-said tm-tuck', st === 'ended' && move.turned ? 'tm-late' : 'tm-fade')}
+            >
+              <Message kind={kind} />
+            </m.div>
+          ) : null}
+        </AnimatePresence>
+        <AnimatePresence initial={false} mode="popLayout">
+          {ready ? (
+            <m.div
+              key="act"
+              exit={OUT}
+              className={cn('tm-act tm-tuck', st === 'ended' && move.turned ? 'tm-late' : fade)}
+            >
+              <StartAct />
+            </m.div>
+          ) : null}
+        </AnimatePresence>
+        <div ref={clock} className="tm-clock">
+          <m.div
+            ref={dial}
+            layout
+            layoutDependency={shape}
+            transition={glide}
+            data-round={ROUND.has(toFaceId(g.face)) ? '' : undefined}
+            className="tm-dial"
+          >
+            <Dial px={px} />
+          </m.div>
+        </div>
+        <AnimatePresence initial={false} mode="popLayout">
+          {ready ? (
+            <m.div key="day" exit={OUT} className={cn('tm-day tm-tuck', fade)}>
+              <LengthLine compact={low || W - room.end < WIDE_LINE} />
+            </m.div>
+          ) : null}
+        </AnimatePresence>
+        {st === 'ended' && ProReminder ? (
+          <div className="tm-pro tm-tuck">
+            <ProReminder />
+          </div>
+        ) : null}
+        {ready ? <Foot /> : null}
+        <AnimatePresence initial={false} mode="popLayout">
+          {!ready && !NO_LINE.includes(st) ? (
+            <m.div
+              key="line"
+              layout="position"
+              layoutDependency={shape}
+              transition={glide}
+              exit={OUT}
+              className={cn('tm-line tm-tuck', soon)}
+            >
+              <RunLine />
+            </m.div>
+          ) : null}
+        </AnimatePresence>
+        <AnimatePresence initial={false} mode="popLayout">
+          {!ready && kind ? (
+            <m.div key={kind} exit={OUT} className="tm-said tm-tuck tm-fade">
+              <Message kind={kind} />
+            </m.div>
+          ) : null}
+        </AnimatePresence>
+        <AnimatePresence initial={false} mode="popLayout">
+          {ready ? null : (
+            <m.div
+              key={act}
+              role="toolbar"
+              aria-label={g.t('dock.label')}
+              data-rests=""
+              inert={hidden}
+              exit={OUT}
+              className={cn(why ? 'tm-why' : 'tm-run', 'tm-rests tm-tuck', soon)}
+            >
+              {why ? <Why /> : <RunControls />}
+            </m.div>
+          )}
+        </AnimatePresence>
+      </div>
     </main>
   );
 });

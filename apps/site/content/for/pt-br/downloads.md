@@ -15,7 +15,7 @@ browsers: []
 os: []
 faq:
   - q: "Posso minimizar o navegador e deixar o download correndo?"
-    a: "Pode, mas o AwakeTab para de segurar a tela. Minimizar ou esconder a aba libera o bloqueio, e o indicador muda para “Pausado”. Deixe a aba do AwakeTab visível, mesmo que pequena, numa janela ao lado do gerenciador de downloads."
+    a: "Pode, mas o AwakeTab para de segurar a tela. Minimizar ou esconder a aba libera o bloqueio, e o indicador muda para “Toque para retomar”. Deixe a aba do AwakeTab visível, mesmo que pequena, numa janela ao lado do gerenciador de downloads."
   - q: "No Windows, o computador também deixa de entrar em suspensão?"
     a: "Sim, enquanto a tela estiver ligada: Chrome e Edge pedem ao Windows para manter a tela acesa, e com isso ele não suspende por inatividade, segundo a documentação da Microsoft. O mesmo vale para o macOS, segundo a Apple. Para manter o computador acordado com a tela apagada, use uma ferramenta nativa ou o nível Sistema da extensão."
   - q: "Se eu fechar a tampa do notebook, o download continua?"

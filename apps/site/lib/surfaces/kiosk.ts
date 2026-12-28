@@ -1,7 +1,12 @@
 import type { ILicenseRecord, ILicenseState, TFeatureGate, TPlanId } from '@awaketab/core';
 import { type TFaceId, toFaceId } from '@/components/face';
 
-export type TKioskScreen = 'dark' | 'oled';
+// Wall mode lives in the address of /kiosk. This list is the whole contract; a TV may keep its address for years.
+// face=bold · screen=light|dark|oled · days=weekdays|everyday|always · from=08-00 · to=18-00
+// kicker, msg and line=text up to 80 characters · logo=https://… (licensed) · kiosk=1 opens the wall at once
+const WALL_PARAMS = ['face', 'screen', 'days', 'from', 'to', 'kicker', 'msg', 'line', 'logo', 'kiosk'] as const;
+
+export type TKioskScreen = 'light' | 'dark' | 'oled';
 type TKioskDays = 'weekdays' | 'everyday';
 
 export interface IKioskSchedule {
@@ -32,7 +37,7 @@ export const KIOSK_FACES = [
 ] as const satisfies readonly TFaceId[];
 type TKioskFace = (typeof KIOSK_FACES)[number];
 
-export const KIOSK_SCREENS: readonly TKioskScreen[] = ['dark', 'oled'];
+export const KIOSK_SCREENS: readonly TKioskScreen[] = ['light', 'dark', 'oled'];
 
 // Burn-in care: the layout steps through these offsets, one every three minutes.
 const DRIFT: ReadonlyArray<readonly [number, number]> = [
@@ -44,8 +49,8 @@ const DRIFT: ReadonlyArray<readonly [number, number]> = [
 export const DRIFT_MS = 180_000;
 export const HOLD_MS = 3000;
 export const RELOCK_MS = 30_000;
-// The wall-mode board's TV, drawn at 1440 × 810 and scaled to the screen: a 600 px face 70 px from the top.
-export const KIOSK_STAGE = { width: 1440, height: 810, face: 600, faceTop: 70 } as const;
+// A touch at night brings full brightness back for this long.
+export const NIGHT_WAKE_MS = 10_000;
 // Night dimming: from 10 PM to 6 AM the screen runs at 40 %.
 const NIGHT_DIM = { from: 22, to: 6, level: 0.4 } as const;
 
@@ -98,10 +103,14 @@ const kioskFace = (v: string | null): TKioskFace | null => {
   return id && isFace(id) ? id : null;
 };
 
-// The kiosk link: ?face=bold&screen=oled&days=weekdays&from=08-00&to=18-00&kicker=…&msg=…&line=…&logo=https://…
-// `days=always` keeps the screen awake all day; the texts default to the board's reception sign.
-export function parseKioskQuery(search: string, defaults: Pick<IKioskConfig, 'kicker' | 'msg' | 'line'>): IKioskConfig {
+type TWallTexts = Pick<IKioskConfig, 'kicker' | 'msg' | 'line'>;
+
+// The sample texts belong to a first visit only: an address that already sets up a wall shows just the texts in it,
+// so a screen that has always shown a clock alone goes on doing so.
+export function parseKioskQuery(search: string, defaults: TWallTexts): IKioskConfig {
   const q = new URLSearchParams(search);
+  const texts: TWallTexts = WALL_PARAMS.some((k) => q.has(k)) ? { kicker: '', msg: '', line: '' } : defaults;
+  const screen = q.get('screen');
   const face = q.get('face');
   const days = q.get('days');
   const from = parseWall(q.get('from'));
@@ -113,16 +122,16 @@ export function parseKioskQuery(search: string, defaults: Pick<IKioskConfig, 'ki
   }
   return {
     face: kioskFace(face) ?? 'bold',
-    screen: q.get('screen') === 'dark' ? 'dark' : 'oled',
-    kicker: cleanText(q.get('kicker')) || defaults.kicker,
-    msg: cleanText(q.get('msg')) || defaults.msg,
-    line: cleanText(q.get('line')) || defaults.line,
+    screen: KIOSK_SCREENS.find((s) => s === screen) ?? 'oled',
+    kicker: cleanText(q.get('kicker')) || texts.kicker,
+    msg: cleanText(q.get('msg')) || texts.msg,
+    line: cleanText(q.get('line')) || texts.line,
     schedule,
     logo: parseLogo(q.get('logo')),
   };
 }
 
-export function kioskQuery(cfg: IKioskConfig, defaults: Pick<IKioskConfig, 'kicker' | 'msg' | 'line'>): string {
+export function kioskQuery(cfg: IKioskConfig, defaults: TWallTexts): string {
   const q = new URLSearchParams();
   q.set('face', cfg.face);
   q.set('screen', cfg.screen);
@@ -131,9 +140,9 @@ export function kioskQuery(cfg: IKioskConfig, defaults: Pick<IKioskConfig, 'kick
     q.set('from', cfg.schedule.from.replace(':', '-'));
     q.set('to', cfg.schedule.to.replace(':', '-'));
   } else q.set('days', 'always');
-  if (cfg.kicker !== defaults.kicker) q.set('kicker', cfg.kicker);
-  if (cfg.msg !== defaults.msg) q.set('msg', cfg.msg);
-  if (cfg.line !== defaults.line) q.set('line', cfg.line);
+  if (cfg.kicker || defaults.kicker) q.set('kicker', cfg.kicker);
+  if (cfg.msg || defaults.msg) q.set('msg', cfg.msg);
+  if (cfg.line || defaults.line) q.set('line', cfg.line);
   if (cfg.logo) q.set('logo', cfg.logo);
   return q.toString();
 }

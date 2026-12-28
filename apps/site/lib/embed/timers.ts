@@ -7,7 +7,8 @@ export interface ICookTimer {
 }
 
 export const COOK_MAX_TIMERS = 3;
-export const COOK_QUICK_MIN = [5, 10, 15, 30, 60] as const;
+export const COOK_QUICK_MIN = [5, 10, 15, 30] as const;
+export const COOK_NAME_MAX = 24;
 const EMBED_SETTINGS_KEY = 'at.v1.embed.settings';
 
 type TStore = Pick<Storage, 'getItem' | 'setItem'>;
@@ -52,6 +53,10 @@ export function addTimer(list: ICookTimer[], minutes: number, name: string, now:
   if (list.length >= COOK_MAX_TIMERS || minutes < 1) return list;
   const durationMs = minutes * 60_000;
   return [...list, { id, name, durationMs, endsAt: now + durationMs, doneAt: null }];
+}
+
+export function renameTimer(list: ICookTimer[], id: string, name: string): ICookTimer[] {
+  return list.map((t) => (t.id === id ? { ...t, name: name.slice(0, COOK_NAME_MAX) } : t));
 }
 
 // Marks the timers that ran out since the last look; returns the list and the ones that just finished.

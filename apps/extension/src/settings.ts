@@ -35,7 +35,7 @@ const EXT_DEFAULT_SETTINGS: ISettings = {
   sound: { ...DEFAULT_SETTINGS.sound, id: 'none' },
 };
 
-// The popup's four length chips, in their order.
+// The popup's four lengths, in their order.
 export const EXT_PRESETS = ['p15', 'p30', 'p60', 'pinf'] as const;
 export type TExtPreset = (typeof EXT_PRESETS)[number];
 
@@ -47,8 +47,8 @@ export function isExtPreset(value: unknown): value is TExtPreset {
   return typeof value === 'string' && (EXT_PRESETS as readonly string[]).includes(value);
 }
 
-// The end chimes Options offers, by their `settings.sound.id`: silent, the two tones, the bell.
-export const EXT_CHIMES = ['none', 'chime', 'bell'] as const;
+// The end chimes Options offers, in their order, by their `settings.sound.id`: two notes, the bell, silent.
+export const EXT_CHIMES = ['chime', 'bell', 'none'] as const;
 export type TExtChime = (typeof EXT_CHIMES)[number];
 
 export function isExtChime(value: unknown): value is TExtChime {

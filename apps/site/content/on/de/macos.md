@@ -57,7 +57,7 @@ rows:
     - title: "Ein zugeklappter Deckel"
       text: "Ein zugeklappter Deckel versetzt den Mac in den Ruhezustand, außer im Clamshell-Modus mit Netzteil und externem Monitor. Keine Webseite kann das ändern."
     - title: "Ein Fenster im Dock oder ein Tab im Hintergrund"
-      text: "Der Browser gibt den Wake Lock frei, und die Anzeige zeigt „Pausiert“. Holen Sie das Fenster zurück und warten Sie auf „Wach“."
+      text: "Der Browser gibt den Wake Lock frei, und die Anzeige zeigt „Antippen zum Fortsetzen“. Holen Sie das Fenster zurück und warten Sie auf „Wach“."
     - title: "Ein von der IT verwaltetes Profil"
       text: "Dimmt das Display trotz „Wach“, steckt meist eine andere Regel dahinter, etwa ein von der IT verwaltetes Profil oder ein externer Monitor, der sich selbst abschaltet."
 faq:
@@ -66,7 +66,7 @@ faq:
   - q: "Kann ich das MacBook zuklappen, wenn AwakeTab läuft?"
     a: "Nein. Ein zugeklappter Deckel versetzt den Mac in den Ruhezustand, außer im Clamshell-Modus mit Netzteil und externem Monitor. Keine Webseite kann das ändern."
   - q: "Was passiert, wenn ich das Fenster ins Dock lege?"
-    a: "Dann ist der Tab ausgeblendet, und der Browser gibt den Wake Lock frei. Die Anzeige zeigt „Pausiert“, der Timer steht. Holen Sie das Fenster zurück und warten Sie auf „Wach“."
+    a: "Dann ist der Tab ausgeblendet, und der Browser gibt den Wake Lock frei. Die Anzeige zeigt „Antippen zum Fortsetzen“, die Endzeit bleibt gleich. Holen Sie das Fenster zurück und warten Sie auf „Wach“."
   - q: "Welcher Browser ist auf dem Mac die beste Wahl?"
     a: "Safari 16.4+, Chrome 84+ und Firefox 126+ gewähren alle einen nativen Lock, ebenso Edge 84+ und Opera 70+. Ältere Firefox-Versionen nutzen nach einem Klick eine Video-Ersatzlösung mit höherem Stromverbrauch. Die Mini-Uhr gibt es in Chrome und Edge ab 116 sowie in Firefox ab 151."
 honestLimit: "Das Display bleibt an, solange der Tab sichtbar ist, und so lange schläft der Mac auch nicht bei Inaktivität ein. Ein zugeklappter Deckel schickt ihn trotzdem schlafen, außer im Clamshell-Modus mit Netzteil und externem Monitor."

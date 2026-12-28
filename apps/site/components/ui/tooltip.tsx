@@ -4,7 +4,7 @@ import * as React from 'react';
 import { cn } from 'cn';
 import { Tooltip as TooltipPrimitive } from 'radix-ui';
 
-function TooltipProvider({ delayDuration = 0, ...props }: React.ComponentProps<typeof TooltipPrimitive.Provider>) {
+function TooltipProvider({ delayDuration = 500, ...props }: React.ComponentProps<typeof TooltipPrimitive.Provider>) {
   return <TooltipPrimitive.Provider data-slot="tooltip-provider" delayDuration={delayDuration} {...props} />;
 }
 
@@ -28,7 +28,7 @@ function TooltipContent({
         data-slot="tooltip-content"
         sideOffset={sideOffset}
         className={cn(
-          'z-50 inline-flex w-fit origin-(--radix-tooltip-content-transform-origin) items-center gap-2 rounded-[8px] bg-tip px-2.5 py-1.5 text-[13px] font-semibold text-balance text-tip-foreground duration-fast data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0 data-[state=instant-open]:animate-in data-[state=instant-open]:fade-in-0',
+          'z-(--z-tooltip) inline-flex min-h-9 w-fit max-w-80 items-center gap-2.5 rounded-key bg-ink px-3 py-1.5 type-small leading-tight font-medium text-on-ink duration-(--time-quick) data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0 data-[state=instant-open]:animate-in data-[state=instant-open]:fade-in-0',
           className,
         )}
         {...props}

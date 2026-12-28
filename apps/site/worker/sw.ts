@@ -54,6 +54,7 @@ const TEMPLATES: Record<string, string> = {
   session: '/widgets/session.json',
 };
 const PRESETS = new Set(['p60', 'p45', 'p30']);
+const VERBS = new Set(['extend', 'stop', 'resume', 'preset']);
 
 const localeOf = (pathname: string): string => {
   const first = pathname.split('/')[1] ?? '';
@@ -101,8 +102,10 @@ let widgetState: string | null = null;
 
 async function payload(tag: string): Promise<{ template: string; data: string }> {
   const template = await (await fetch(TEMPLATES[tag] ?? '/widgets/awake.json')).text();
-  const data = widgetState ?? (await (await fetch('/widgets/data.json')).text());
-  return { template, data };
+  const state = widgetState ?? (await (await fetch('/widgets/data.json')).text());
+  // The system fetches the pictures itself, so it needs their full address.
+  const art = `${self.location.origin}/serwist/widgets/`;
+  return { template, data: JSON.stringify({ ...(JSON.parse(state) as object), art }) };
 }
 
 async function updateOne(widget: IWidget | undefined) {
@@ -140,7 +143,7 @@ async function runAction(action: string, preset: string | undefined) {
 self.addEventListener('widgetinstall', (e) => e.waitUntil(updateOne(e.widget)));
 self.addEventListener('widgetresume', (e) => e.waitUntil(updateOne(e.widget)));
 self.addEventListener('widgetclick', (e) => {
-  const verb = e.action === 'extend' || e.action === 'stop' || e.action === 'preset' ? e.action : 'open';
+  const verb = e.action && VERBS.has(e.action) ? e.action : 'open';
   const data = e.data && typeof e.data === 'object' ? (e.data as Record<string, unknown>) : {};
   e.waitUntil(runAction(verb, typeof data.preset === 'string' ? data.preset : undefined));
 });

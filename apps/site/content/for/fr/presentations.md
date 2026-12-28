@@ -49,7 +49,7 @@ checklist:
   - "Dans Safari, gardez AwakeTab dans une seconde fenêtre visible, par exemple sur l’écran du portable pendant que les diapositives s’affichent sur le projecteur."
 faq:
   - q: "Mes diapositives sont en plein écran. AwakeTab tient-il encore l’écran ?"
-    a: "Seulement si AwakeTab reste visible quelque part : mini-horloge sous Chrome, Edge ou Firefox 151+, seconde fenêtre sur l’écran du portable, ou moniteur de retour. Si les diapositives recouvrent complètement l’onglet, il est masqué, le navigateur libère le verrou et la pastille passe à « En pause »."
+    a: "Seulement si AwakeTab reste visible quelque part : mini-horloge sous Chrome, Edge ou Firefox 151+, seconde fenêtre sur l’écran du portable, ou moniteur de retour. Si les diapositives recouvrent complètement l’onglet, il est masqué, le navigateur libère le verrou et la pastille passe à « Touchez pour reprendre »."
   - q: "Pourquoi le projecteur s’éteint-il malgré tout ?"
     a: "Dès que le verrou est libéré, le projecteur suit de nouveau le délai d’extinction de l’écran fixé par votre système. Certains écrans ont aussi leur propre extinction automatique, qu’aucun verrou d’éveil ne contrôle."
   - q: "La mini-horloge existe-t-elle dans Safari ou Firefox ?"
