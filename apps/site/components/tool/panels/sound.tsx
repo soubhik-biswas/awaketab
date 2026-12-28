@@ -1,298 +1,260 @@
 'use client';
 
-import { useRef, useState } from 'react';
-import {
-  Activity,
-  AudioLines,
-  AudioWaveform,
-  Bell,
-  CloudLightning,
-  CloudRain,
-  Coffee,
-  Droplets,
-  Fan,
-  Flame,
-  Infinity as Endless,
-  MoonStar,
-  Pause,
-  Piano,
-  Play,
-  Shuffle,
-  Sparkles,
-  TrainFront,
-  Volume1,
-  Volume2,
-  VolumeX,
-  Waves,
-  Wind,
-  type LucideIcon,
-} from 'lucide-react';
-import { RadioGroup, Slider } from 'radix-ui';
+import { useId, useRef, type ReactNode } from 'react';
+import { Check, Play, RotateCw, Shuffle, Square, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { Button } from '@/components/ui/button';
+import { Slider } from '@/components/ui/slider';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { endPreview, playSound, previewAmbient, useSoundState } from '@/lib/tool/sound';
+import { LAYERS, setLayer, setMaster, setMix, SILENCE, useSound, type TLayer, type TMix } from '@/lib/tool/sound-mix';
+import { GROUPS, SCENES, sceneOf, shuffleMix, type TScene } from '@/lib/tool/sound-scenes';
 import { cn } from '@/lib/utils';
-import { previewAmbient } from '@/lib/tool/sound';
-import { setLayer, setMaster, setMix, useSound, type TLayer, type TMix } from '@/lib/tool/sound-mix';
-import { GROUPS, SCENES, sceneOf, shuffleMix } from '@/lib/tool/sound-scenes';
-import { isAwake } from '@/lib/wake';
+import { isAwake, isLive } from '@/lib/wake';
 import { useGlance } from '../context';
-import { SecLabel } from '../kit';
-import { PanelBody } from './shell';
-import { SCENE_ICON } from '../sound-icons';
+import { HelpLine, useMoveFocus } from './mood-kit';
+import { PanelHeading } from './rows';
 
-const LAYER_ICON: Record<TLayer, LucideIcon> = {
-  rain: CloudRain,
-  ocean: Waves,
-  stream: Droplets,
-  wind: Wind,
-  crickets: MoonStar,
-  thunder: CloudLightning,
-  cafe: Coffee,
-  fire: Flame,
-  train: TrainFront,
-  fan: Fan,
-  brown: AudioLines,
-  pink: AudioWaveform,
-  white: Activity,
-  pad: Sparkles,
-  keys: Piano,
-  drone: Endless,
-  bells: Bell,
-};
+const SCENE_ORDER: readonly TScene[] = ['rainy', 'focus', 'fire', 'train', 'ocean', 'keys', 'storm', 'night'];
+// Where a sound starts when it joins the mix.
+const NEW_LEVEL = 40;
 
-const RANGE = 'absolute h-full rounded-full bg-[linear-gradient(90deg,var(--tg-violet),#C1B1FE)]';
-const THUMB = 'tg-btn block size-5 rounded-full bg-white shadow-[0_2px_8px_rgba(0,0,0,.35)]';
-
-interface ILevel {
+function Level({
+  label,
+  name,
+  value,
+  onChange,
+  children,
+}: {
+  label: string;
+  // What the slider is called when its label alone does not say it.
+  name?: string;
   value: number;
-  onChange: (v: number) => void;
-  labelledBy: string;
-  // Under its label the slider keeps its 44 px target below the text; beside one it overlaps the row's padding.
-  stacked?: boolean;
-}
-
-function Level({ value, onChange, labelledBy, stacked = false }: ILevel) {
+  onChange: (value: number) => void;
+  children?: ReactNode;
+}) {
+  const t = useTranslations('tool.daylight.mood');
   return (
-    <Slider.Root
-      value={[value]}
-      onValueChange={([v]) => onChange(v ?? 0)}
-      min={0}
-      max={100}
-      step={5}
+    <div
       className={cn(
-        'relative flex h-11 min-w-0 touch-none items-center select-none',
-        stacked ? '-mt-1 -mb-3 w-full flex-none' : '-my-3 flex-1',
+        'grid min-h-13 items-center',
+        children
+          ? 'grid-cols-[88px_minmax(0,1fr)_44px_44px] min-[1200px]:grid-cols-[124px_minmax(0,1fr)_44px_44px]'
+          : 'grid-cols-[88px_minmax(0,1fr)_44px] min-[1200px]:grid-cols-[124px_minmax(0,1fr)_44px]',
       )}
     >
-      <Slider.Track className="relative h-1.5 grow rounded-full bg-(--tg-s3)">
-        <Slider.Range className={RANGE} />
-      </Slider.Track>
-      <Slider.Thumb className={THUMB} aria-labelledby={labelledBy} aria-valuetext={`${value}%`} />
-    </Slider.Root>
+      <span className="min-w-0 pe-2 type-small leading-tight font-semibold hyphens-auto [overflow-wrap:anywhere]">
+        {label}
+      </span>
+      <Slider
+        value={[value]}
+        onValueChange={([next]) => {
+          if (next !== undefined) onChange(next);
+        }}
+        step={5}
+        aria-label={name ?? label}
+        aria-valuetext={t('percent', { n: value })}
+      />
+      <span aria-hidden="true" className="text-end type-small text-ink-2 tabular-nums">
+        {value}%
+      </span>
+      {children}
+    </div>
   );
 }
 
-// Sound is free: layers of nature, places, noise and generated music that play while the screen is awake.
+// What the status line says. Every state the browser can put the sound in has its own words.
+type TSay = 'off' | 'none' | 'failed' | 'tap' | 'starting' | 'playing' | 'listen' | 'paused' | 'ready';
+
 export function SoundPanel() {
   const g = useGlance();
-  const { t } = g;
+  const { t: tg, st } = g;
+  const t = useTranslations('tool.daylight.mood');
   const { mix, master } = useSound();
-  const [heard, setHeard] = useState(false);
-  const last = useRef<Partial<TMix>>({});
+  const heard = useSoundState();
+  const root = useRef<HTMLDivElement>(null);
+  const moveFocus = useMoveFocus(root);
+  const id = useId();
+
   const on = g.settings.ambientOn;
-  const awake = isAwake(g.st);
-  const playing = on && awake;
+  const awake = isAwake(st);
+  const inMix = LAYERS.filter((k) => mix[k] > 0);
+  const layers = on ? inMix : [];
   const scene = sceneOf(mix);
-  const silent = GROUPS.every(([, keys]) => keys.every((k) => mix[k] === 0));
-  const name = t(`sound.mix.${scene ?? 'custom'}`);
-  const names = (m: TMix) =>
-    GROUPS.flatMap(([, keys]) => keys.filter((k) => m[k] > 0))
-      .map((k) => t(`sound.${k}`))
-      .join(' · ');
 
-  // Away from a session, a change plays for a few seconds so it can be heard.
-  const listen = (m: TMix) => {
-    if (awake) return;
-    previewAmbient(m);
-    setHeard(true);
+  const say = ((): TSay => {
+    if (!on) return 'off';
+    if (!inMix.length) return 'none';
+    if (heard === 'failed' || heard === 'tap' || heard === 'starting') return heard;
+    if (heard === 'playing') return awake || st === 'needsyou' ? 'playing' : 'listen';
+    if (awake) return 'starting';
+    return isLive(st) ? 'paused' : 'ready';
+  })();
+
+  // Away from a session a change plays for a few seconds, so it can be heard.
+  const listen = (next: TMix) => {
+    if (!awake) previewAmbient(next);
   };
-  const choose = (m: TMix) => {
-    setMix(m);
+  const play = (next: TMix) => {
+    setMix(next);
     if (!on) g.a.update({ ambientOn: true });
-    listen(m);
+    listen(next);
   };
-  const level = (k: TLayer, v: number) => {
-    setLayer(k, v);
-    if (on) listen({ ...mix, [k]: v });
+  const level = (layer: TLayer, value: number) => {
+    setLayer(layer, value);
+    listen({ ...mix, [layer]: value });
   };
-  const toggle = (k: TLayer) => {
-    if (mix[k] > 0) last.current[k] = mix[k];
-    level(k, mix[k] > 0 ? 0 : (last.current[k] ?? 50));
+  const toggle = (layer: TLayer) => {
+    if (!on) play({ ...SILENCE, [layer]: NEW_LEVEL });
+    else level(layer, mix[layer] > 0 ? 0 : NEW_LEVEL);
   };
 
-  const VolumeIcon = master === 0 ? VolumeX : master < 50 ? Volume1 : Volume2;
+  const turnOff = (
+    <Button
+      variant="secondary"
+      onClick={() => {
+        g.a.update({ ambientOn: false });
+        endPreview();
+        moveFocus('[data-scenes] button');
+      }}
+    >
+      <Square className="size-5 fill-current" strokeWidth={1.75} aria-hidden="true" />
+      {t('sound.turnOff')}
+    </Button>
+  );
+  const playButton = (label: string, retry: boolean, go: () => void) => {
+    const Icon = retry ? RotateCw : Play;
+    return (
+      <Button variant="secondary" onClick={go}>
+        <Icon className={cn('size-5', !retry && 'fill-current')} strokeWidth={1.75} aria-hidden="true" />
+        {label}
+      </Button>
+    );
+  };
+  const button =
+    say === 'tap'
+      ? playButton(t('sound.play'), false, playSound)
+      : say === 'failed'
+        ? playButton(t('tryAgain'), true, playSound)
+        : say === 'off'
+          ? !scene && inMix.length
+            ? playButton(t('sound.playMine'), false, () => {
+                play(mix);
+              })
+            : null
+          : turnOff;
+
   return (
-    <PanelBody>
-      <div
-        className="flex flex-col gap-3 rounded-[20px] border border-(--tg-border) p-4"
-        style={{ background: 'var(--tg-sound)' }}
-      >
-        <div className="flex items-center gap-3.5">
-          <button
-            type="button"
+    <div ref={root}>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pt-4 pb-2">
+        <div className="min-w-[150px] flex-1">
+          <p className="m-0 type-lead leading-tight [overflow-wrap:anywhere]">
+            {on ? tg(`sound.mix.${scene ?? 'custom'}`) : t('sound.isOff')}
+          </p>
+          <p role="status" className="m-0 mt-0.5 type-small text-ink-2">
+            {t(`sound.say.${say}`)}
+          </p>
+        </div>
+        {button}
+      </div>
+      {on ? <Level label={tg('sound.volume')} value={master} onChange={setMaster} /> : null}
+
+      <PanelHeading
+        side={
+          <Button
+            variant="ghost"
             onClick={() => {
-              g.a.update({ ambientOn: !on });
-              if (!on) listen(mix);
+              play(shuffleMix(mix));
             }}
-            aria-pressed={on}
-            aria-label={on ? t('sound.turnOff') : t('sound.turnOn')}
-            className="tg-btn flex size-[52px] flex-none items-center justify-center rounded-full border-0 bg-(--tg-violet) text-(--tg-on-violet) shadow-[0_10px_24px_color-mix(in_srgb,var(--tg-violet)_33%,transparent)]"
+            className="-me-3"
           >
-            {on ? (
-              <Pause className="size-[22px]" fill="currentColor" strokeWidth={0} aria-hidden="true" />
-            ) : (
-              <Play className="size-[22px] translate-x-px" fill="currentColor" strokeWidth={0} aria-hidden="true" />
-            )}
-          </button>
-          <span className="flex min-w-0 flex-col gap-0.5" aria-live="polite">
-            <strong className="text-[15px] font-semibold">
-              {silent
-                ? t('sound.silent')
-                : playing
-                  ? t('sound.playing', { name })
-                  : on
-                    ? t('sound.ready', { name })
-                    : t('sound.off', { name })}
-            </strong>
-            <span className="text-[13px] leading-[1.45] text-(--tg-t2)">
-              {silent
-                ? t('sound.silentHint')
-                : on && !playing
-                  ? heard
-                    ? t('sound.preview')
-                    : t('sound.waits')
-                  : t('sound.fades')}
-            </span>
-          </span>
-        </div>
-        <div className="flex items-center gap-3 border-t border-(--tg-border) pt-3">
-          <VolumeIcon className="size-5 flex-none text-(--tg-t2)" strokeWidth={2} aria-hidden="true" />
-          <span className="flex-none text-[14px] font-semibold" id="tg-sound-volume">
-            {t('sound.volume')}
-          </span>
-          <Level value={master} onChange={setMaster} labelledBy="tg-sound-volume" />
-          <span className="w-10 flex-none text-right font-mono text-[12px] text-(--tg-t2) tabular-nums">{master}%</span>
-        </div>
-      </div>
-
-      <div className="flex items-end justify-between gap-3">
-        <SecLabel>{t('sound.mixes')}</SecLabel>
-        <button
-          type="button"
-          onClick={() => choose(shuffleMix(mix))}
-          className="tg-btn inline-flex h-11 flex-none items-center gap-2 rounded-full border border-(--tg-border) bg-(--tg-s1) px-3.5 text-[14px] font-semibold text-(--tg-text)"
-        >
-          <Shuffle className="size-4" strokeWidth={2} aria-hidden="true" />
-          {t('sound.shuffle')}
-        </button>
-      </div>
-      <RadioGroup.Root
-        value={scene ?? ''}
-        onValueChange={(v) => {
-          const m = SCENES.find(([n]) => n === v)?.[1];
-          if (m) choose(m);
-        }}
-        aria-label={t('sound.mixes')}
-        className="grid grid-cols-2 gap-2.5"
+            <Shuffle className="size-5" strokeWidth={1.75} aria-hidden="true" />
+            {tg('sound.shuffle')}
+          </Button>
+        }
       >
-        {SCENES.map(([n, m]) => {
-          const Icon = SCENE_ICON[n];
-          const picked = scene === n;
-          return (
-            <RadioGroup.Item
-              key={n}
-              value={n}
-              className={cn(
-                'tg-btn tg-tile flex min-h-16 items-center gap-3 rounded-[18px] bg-(--tg-s1) px-3 py-3 text-left text-(--tg-text)',
-                picked
-                  ? 'border-2 border-(--tg-violet) shadow-[0_0_0_4px_var(--tg-violet-soft)]'
-                  : 'border border-(--tg-border)',
-              )}
-            >
-              <span
-                aria-hidden="true"
-                className={cn(
-                  'flex size-10 flex-none items-center justify-center rounded-[12px]',
-                  picked ? 'bg-(--tg-violet) text-(--tg-on-violet)' : 'bg-(--tg-violet-soft2) text-(--tg-violet)',
-                )}
-              >
-                <Icon className="size-5" strokeWidth={2} />
-              </span>
-              <span className="flex min-w-0 flex-col gap-0.5">
-                <strong className="text-[14px] leading-[1.25] font-semibold">{t(`sound.mix.${n}`)}</strong>
-                <span className="text-[12px] leading-[1.35] text-(--tg-t2)">{names(m)}</span>
-              </span>
-            </RadioGroup.Item>
-          );
-        })}
-      </RadioGroup.Root>
+        <span id={`${id}-scenes`}>{tg('sound.mixes')}</span>
+      </PanelHeading>
+      <ToggleGroup
+        type="single"
+        data-scenes=""
+        value={on && scene ? scene : ''}
+        onValueChange={(next) => {
+          const hit = SCENES.find(([name]) => name === next);
+          if (hit) play(hit[1]);
+        }}
+        aria-labelledby={`${id}-scenes`}
+      >
+        {SCENE_ORDER.map((name) => (
+          <ToggleGroupItem key={name} value={name} className="h-auto max-w-full whitespace-normal">
+            {on && scene === name ? <Check className="size-4" strokeWidth={2.5} aria-hidden="true" /> : null}
+            {tg(`sound.mix.${name}`)}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
 
-      {GROUPS.map(([group, keys]) => {
-        const count = keys.filter((k) => mix[k] > 0).length;
-        return (
-          <section key={group} aria-labelledby={`tg-sound-${group}`} className="flex flex-col gap-2">
-            <div className="flex items-baseline justify-between gap-3">
-              <span id={`tg-sound-${group}`}>
-                <SecLabel>{t(`sound.group.${group}`)}</SecLabel>
-              </span>
-              {count ? (
-                <span className="font-mono text-[12px] text-(--tg-violet)">{t('sound.count', { n: count })}</span>
-              ) : null}
-            </div>
-            <div className="flex flex-col overflow-hidden rounded-[18px] border border-(--tg-border) bg-(--tg-s1)">
-              {keys.map((k) => {
-                const Icon = LAYER_ICON[k];
-                const live = mix[k] > 0;
-                return (
-                  <div
-                    key={k}
-                    className="flex items-center gap-3.5 px-3 py-2.5 [&+&]:border-t [&+&]:border-(--tg-border)"
+      {layers.length ? (
+        <>
+          <PanelHeading side={<span className="type-small text-ink-2">{t('sound.count', { n: layers.length })}</span>}>
+            {t('sound.inMix')}
+          </PanelHeading>
+          <div className="divide-y divide-line">
+            {layers.map((layer) => {
+              const name = tg(`sound.${layer}`);
+              return (
+                <Level
+                  key={layer}
+                  label={name}
+                  name={t('sound.level', { name })}
+                  value={mix[layer]}
+                  onChange={(value) => {
+                    // The slider stops above nothing, so a row never goes away under the thumb.
+                    level(layer, Math.max(5, value));
+                  }}
+                >
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={t('sound.remove', { name })}
+                    onClick={() => {
+                      level(layer, 0);
+                      moveFocus(`[data-layer="${layer}"]`);
+                    }}
                   >
-                    <button
-                      type="button"
-                      onClick={() => toggle(k)}
-                      aria-pressed={live}
-                      aria-label={t(`sound.${k}`)}
-                      className={cn(
-                        'tg-btn flex size-11 flex-none items-center justify-center rounded-[14px] border',
-                        live
-                          ? 'border-[color-mix(in_srgb,var(--tg-violet)_40%,transparent)] bg-(--tg-violet-soft2) text-(--tg-violet)'
-                          : 'border-(--tg-border) bg-(--tg-s2) text-(--tg-t2)',
-                      )}
-                    >
-                      <Icon className="size-5" strokeWidth={2} aria-hidden="true" />
-                    </button>
-                    <span className="flex min-w-0 flex-1 flex-col gap-2">
-                      <span className="flex items-baseline justify-between gap-2">
-                        <strong className="text-[15px] font-semibold" id={`tg-mix-${k}`}>
-                          {t(`sound.${k}`)}
-                        </strong>
-                        <span
-                          className={cn(
-                            'flex-none font-mono text-[12px] tabular-nums',
-                            live ? 'text-(--tg-text)' : 'text-(--tg-t2)',
-                          )}
-                        >
-                          {live ? `${mix[k]}%` : t('sound.mix.off')}
-                        </span>
-                      </span>
-                      <Level value={mix[k]} onChange={(v) => level(k, v)} labelledBy={`tg-mix-${k}`} stacked />
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        );
-      })}
-    </PanelBody>
+                    <X className="size-5" strokeWidth={1.75} aria-hidden="true" />
+                  </Button>
+                </Level>
+              );
+            })}
+          </div>
+        </>
+      ) : null}
+
+      <PanelHeading>{t(layers.length ? 'sound.add' : 'sound.build')}</PanelHeading>
+      {GROUPS.map(([group, keys]) => (
+        <div key={group} className="pt-2 pb-3">
+          <h4 id={`${id}-${group}`} className="m-0 mb-2 type-small font-semibold text-ink-2">
+            {tg(`sound.group.${group}`)}
+          </h4>
+          <ToggleGroup
+            type="multiple"
+            value={keys.filter((k) => layers.includes(k))}
+            onValueChange={(next) => {
+              const layer = keys.find((k) => next.includes(k) !== layers.includes(k));
+              if (layer) toggle(layer);
+            }}
+            aria-labelledby={`${id}-${group}`}
+          >
+            {keys.map((k) => (
+              <ToggleGroupItem key={k} value={k} data-layer={k} className="h-auto max-w-full whitespace-normal">
+                {layers.includes(k) ? <Check className="size-4" strokeWidth={2.5} aria-hidden="true" /> : null}
+                {tg(`sound.${k}`)}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </div>
+      ))}
+      <HelpLine>{t('sound.help')}</HelpLine>
+    </div>
   );
 }

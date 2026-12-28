@@ -1,25 +1,46 @@
 'use client';
 
-import { CircleAlert, KeyRound, LoaderCircle } from 'lucide-react';
+import { Github, Info, KeyRound, TriangleAlert, WifiOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useId, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Say, TEXT_LINK } from '@/components/pro/flow';
+import { Button } from '@/components/ui/button';
 import { signInWith, signInWithPasskey, type TSignInResult } from '@/lib/auth/client';
-import type { IAuthStatus, TSignInMethod } from '@/lib/auth/shared';
-import { rememberMethod } from '@/lib/pro/session';
-import { cn } from '@/lib/utils';
-import { GithubLogo, GoogleLogo } from './brand-logos';
+import { SIGN_IN_METHODS, type IAuthStatus, type TSignInMethod } from '@/lib/auth/shared';
+import { pendingMethod, rememberMethod } from '@/lib/pro/session';
 
-export type TSignInNote = 'cancelled' | 'unset' | 'offline' | 'unavailable';
+export interface ISignInNote {
+  kind: 'cancelled' | 'failed' | 'unset' | 'offline';
+  method: TSignInMethod | null;
+}
 
-const BTN =
-  'inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-full border px-[18px] text-[16px] whitespace-nowrap outline-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring disabled:cursor-wait';
-const FIRST = 'border-foreground bg-foreground font-bold text-background';
-const OTHER = 'border-input bg-card font-semibold text-foreground';
+const CANCELLED = new Set(['cancelled', 'access_denied', 'user_cancelled']);
 
-const NAME: Record<TSignInMethod, string> = { google: 'Google', github: 'GitHub', passkey: 'Passkey' };
+// Google and GitHub come back with ?error=. Only a refusal the person made themselves reads as cancelled.
+export function noteFromQuery(query: URLSearchParams): ISignInNote | null {
+  const errors = query.getAll('error');
+  if (errors.length === 0) return null;
+  return { kind: errors.every((e) => CANCELLED.has(e)) ? 'cancelled' : 'failed', method: pendingMethod() };
+}
 
-// The three ways in, as the sign-in board draws them: Google first, then GitHub, then a passkey. No address is asked
-// for. A provider without keys says so in the note instead of sending the person somewhere that fails.
+function subscribeOnline(cb: () => void) {
+  window.addEventListener('online', cb);
+  window.addEventListener('offline', cb);
+  return () => {
+    window.removeEventListener('online', cb);
+    window.removeEventListener('offline', cb);
+  };
+}
+
+const useOnline = () =>
+  useSyncExternalStore(
+    subscribeOnline,
+    () => navigator.onLine,
+    () => true,
+  );
+
+// The three ways in, equal in weight. A provider without keys says so instead of sending the person somewhere that
+// fails, and being offline rests the buttons until the connection returns.
 export function SignInButtons({
   status,
   callbackURL,
@@ -28,89 +49,122 @@ export function SignInButtons({
 }: {
   status: IAuthStatus;
   callbackURL: string;
-  initialNote?: TSignInNote | null;
+  initialNote?: ISignInNote | null;
   onSigned: () => void;
 }) {
-  const t = useTranslations('account.signin');
-  const [note, setNote] = useState<{ kind: TSignInNote; method: TSignInMethod | null } | null>(
-    initialNote ? { kind: initialNote, method: null } : null,
-  );
+  const t = useTranslations('account.daylight.signin');
+  const online = useOnline();
+  const [note, setNote] = useState<ISignInNote | null>(initialNote);
   const [busy, setBusy] = useState<TSignInMethod | null>(null);
-  // After the browser had no passkey to offer, the same button makes a new one.
-  const [createPasskey, setCreatePasskey] = useState(false);
-  const noteId = useId();
+  // Each press gets a number, so an answer that arrives after Cancel is ignored.
+  const press = useRef(0);
 
-  const settle = (method: TSignInMethod, result: TSignInResult) => {
-    setBusy(null);
+  useEffect(() => {
+    // Back from the provider's page with the browser's Back button: this page is shown as it was left.
+    const onShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      press.current += 1;
+      setBusy(null);
+      setNote({ kind: 'cancelled', method: pendingMethod() });
+    };
+    window.addEventListener('pageshow', onShow);
+    return () => window.removeEventListener('pageshow', onShow);
+  }, []);
+
+  const settle = (id: number, method: TSignInMethod, result: TSignInResult) => {
+    // A finished sign-in counts even after Cancel: the person is signed in.
     if (result === 'signed') {
+      setBusy(null);
       setNote(null);
       onSigned();
-    } else if (result !== 'redirecting') setNote({ kind: result, method });
+      return;
+    }
+    if (id !== press.current || result === 'redirecting') return;
+    setBusy(null);
+    setNote({ kind: result === 'unavailable' ? 'failed' : result, method });
   };
 
-  const go = (method: TSignInMethod) => {
+  const go = (method: TSignInMethod, create = false) => {
     if (busy) return;
     if (!status[method]) {
       setNote({ kind: 'unset', method });
       return;
     }
+    press.current += 1;
+    const id = press.current;
     setNote(null);
     setBusy(method);
     rememberMethod(method);
-    if (method === 'passkey') {
-      const creating = createPasskey;
-      void signInWithPasskey(creating).then((result) => {
-        setCreatePasskey(result === 'cancelled' && !creating);
-        settle(method, result);
-      });
-      return;
-    }
-    void signInWith(method, callbackURL).then((result) => settle(method, result));
+    const answer = method === 'passkey' ? signInWithPasskey(create) : signInWith(method, callbackURL);
+    void answer.then((result) => settle(id, method, result));
   };
 
-  const noteText = !note
-    ? ''
-    : note.kind === 'unset'
-      ? t('note.unset', { provider: NAME[note.method ?? 'google'] })
-      : t(`note.${note.kind}`);
+  const cancel = () => {
+    press.current += 1;
+    window.stop();
+    pendingMethod();
+    setBusy(null);
+    setNote({ kind: 'cancelled', method: busy });
+  };
 
-  const icon = (method: TSignInMethod) =>
-    busy === method ? (
-      <LoaderCircle className="size-[18px] animate-spin motion-reduce:animate-none" aria-hidden="true" />
-    ) : method === 'google' ? (
-      <GoogleLogo className="size-[18px]" />
-    ) : method === 'github' ? (
-      <GithubLogo className="size-[18px]" />
-    ) : (
-      <KeyRound className="size-[18px]" strokeWidth={2} aria-hidden="true" />
-    );
+  const who = (method: TSignInMethod | null) => (method ? t(`the.${method}`) : t('the.any'));
+  const shown = online ? note : { kind: 'offline' as const, method: null };
 
   return (
     <>
-      {note ? (
-        <span
-          id={noteId}
-          role="alert"
-          className="flex items-center gap-2 rounded-[14px] bg-destructive/6 px-[14px] py-3 text-[14px] font-bold text-destructive dark:bg-destructive/10"
+      {shown ? (
+        <Say
+          icon={shown.kind === 'offline' ? WifiOff : shown.kind === 'cancelled' ? Info : TriangleAlert}
+          tone={shown.kind === 'failed' ? 'blocked' : 'info'}
+          title={t(`${shown.kind}.h`, { who: who(shown.method) })}
+          className="mt-6"
         >
-          <CircleAlert className="size-4 flex-none" strokeWidth={2.25} aria-hidden="true" />
-          {noteText}
-        </span>
+          {t(`${shown.kind}.d`)}
+        </Say>
       ) : null}
-      {(['google', 'github', 'passkey'] as const).map((method, i) => (
-        <button
-          key={method}
-          type="button"
-          className={cn(BTN, i === 0 ? FIRST : OTHER)}
-          aria-describedby={note ? noteId : undefined}
-          aria-busy={busy === method || undefined}
-          disabled={busy !== null && busy !== method}
-          onClick={() => go(method)}
-        >
-          {icon(method)}
-          {method === 'passkey' && createPasskey ? t('passkeyCreate') : t(method)}
-        </button>
-      ))}
+      <div className="mt-7 grid max-w-[420px] gap-3">
+        {SIGN_IN_METHODS.map((method) => (
+          <Button
+            key={method}
+            type="button"
+            variant="secondary"
+            size="md"
+            loading={busy === method}
+            disabled={!online || (busy !== null && busy !== method)}
+            onClick={() => go(method)}
+          >
+            {method === 'github' ? <Github aria-hidden="true" /> : null}
+            {method === 'passkey' ? <KeyRound aria-hidden="true" /> : null}
+            {busy === method ? t('waiting', { who: t(`who.${method}`) }) : t(`with.${method}`)}
+          </Button>
+        ))}
+      </div>
+      {busy ? (
+        <div className="mt-5 flex max-w-[420px] items-center justify-between gap-4">
+          <p role="status" className="m-0 type-small">
+            {t(busy === 'passkey' ? 'finish.passkey' : 'finish.away', { who: t(`who.${busy}`) })}
+          </p>
+          <Button type="button" variant="ghost" onClick={cancel}>
+            {t('cancel')}
+          </Button>
+        </div>
+      ) : (
+        <p className="m-0 mt-5 type-small text-ink-2">
+          {t('sameWay')}{' '}
+          {online && status.passkey ? (
+            <>
+              {t('noPasskey')}{' '}
+              <button
+                type="button"
+                className={`${TEXT_LINK} inline cursor-pointer border-0 bg-transparent p-0 font-medium`}
+                onClick={() => go('passkey', true)}
+              >
+                {t('create')}
+              </button>
+            </>
+          ) : null}
+        </p>
+      )}
     </>
   );
 }

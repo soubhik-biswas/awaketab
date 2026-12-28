@@ -1,315 +1,322 @@
 'use client';
 
-import { Plus } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Info, Play, Plus } from 'lucide-react';
+import { Sign } from '@/components/daylight/sign';
 import { Face } from '@/components/face';
-import { Scene } from '@/components/scene/scene';
-import { cn } from '@/lib/utils';
-import { dayDate, dayDiff, dayStart, weekDays, weekLetters, weekStart } from '@/lib/tool/clock';
+import { Button } from '@/components/ui/button';
+import { LOCALE_META } from '@/i18n/locales';
+import { dayDate, dayDiff, weekDays, weekStart } from '@/lib/tool/clock';
 import { glanceFace } from '@/lib/tool/collections';
-import { groupByDay, sampleHistory, type IHistoryItem } from '@/lib/tool/history';
-import { SAMPLE_PRESETS } from '@/lib/tool/presets';
-import { elapsedSec, isLive } from '@/lib/wake';
+import { groupByDay, sampleHistory, weekOf, type IHistoryDay, type IHistoryItem } from '@/lib/tool/history';
+import { SAMPLE_PRESETS, savePreset, type IPreset } from '@/lib/tool/presets';
+import type { TToolLang } from '@/lib/tool/strings';
+import { cn } from '@/lib/utils';
+import { elapsedSec, isAwake, isLive, wake } from '@/lib/wake';
 import { useGlance, useTickValue, type IGlance } from '../context';
-import { GHOST_BTN, Note, SecLabel } from '../kit';
-import { PanelBody } from './shell';
+import { showExtended, showNote } from '../overlays';
+import { LIST, PanelHeading, ROW, ROW_PRESS, RowText, usePanelText } from './rows';
 
-const DAY = 86_400_000;
+const DAYS = [0, 1, 2, 3, 4, 5, 6] as const;
 
-interface IWeek {
-  hours: number[];
-  today: number;
-  totalSec: number;
-  streak: number;
-  longest: boolean;
+function datePart(ms: number, lang: TToolLang, options: Intl.DateTimeFormatOptions): string {
+  const tag = lang === 'en' ? 'en-GB' : LOCALE_META[lang].htmlLang;
+  return new Intl.DateTimeFormat(tag, options).format(new Date(ms));
 }
 
-// The week from local history only: hours awake per day (Monday first), the total and the run of days in a row.
-function week(items: IHistoryItem[], now: number): IWeek {
-  const start = weekStart(now);
-  const hours = [0, 0, 0, 0, 0, 0, 0];
-  let totalSec = 0;
-  const days = new Set<number>();
-  for (const it of items) {
-    days.add(dayStart(it.startedAt));
-    if (it.startedAt < start || it.startedAt >= start + 7 * DAY) continue;
-    const i = Math.floor((dayStart(it.startedAt) - start) / DAY);
-    if (i < 0 || i > 6) continue;
-    hours[i] = (hours[i] ?? 0) + it.awakeSec / 3600;
-    totalSec += it.awakeSec;
-  }
-  const runs: number[] = [];
-  const sorted = [...days].sort((a, b) => a - b);
-  let run = 0;
-  let prev = 0;
-  for (const d of sorted) {
-    run = prev && dayDiff(prev, d) === 1 ? run + 1 : 1;
-    runs.push(run);
-    prev = d;
-  }
-  const last = sorted[sorted.length - 1];
-  const streak = last !== undefined && dayDiff(last, now) <= 1 ? (runs[runs.length - 1] ?? 0) : 0;
-  return {
-    hours,
-    today: Math.floor((dayStart(now) - start) / DAY),
-    totalSec,
-    streak,
-    longest: streak > 1 && streak >= Math.max(...runs),
+function Week({ now, items }: { now: number; items: ReadonlyArray<Pick<IHistoryItem, 'startedAt' | 'awakeSec'>> }) {
+  const g = useGlance();
+  const p = usePanelText();
+  const week = weekOf(items, now);
+  const empty = week.totalSec === 0;
+  const top = Math.max(...week.sec, 1);
+  const names = weekDays(g.lang);
+  const monday = weekStart(now);
+  const say = (day: number, sec: number): string => {
+    if (day > week.today) return p('week.later');
+    if (sec === 0) return p('week.none');
+    return day === week.today ? p('week.soFar', { dur: g.durLong(sec) }) : g.durLong(sec);
   };
-}
-
-const PLOT_H = 68;
-const CHART_H = 86;
-const BAR_W = 26;
-const BARS = [0, 1, 2, 3, 4, 5, 6] as const;
-
-// The top of the scale: four even steps that clear the tallest day, so a full bar stops just short of the top.
-function scaleTop(max: number): number {
-  if (max <= 0) return 4;
-  const rough = max / 4;
-  const digits = Math.floor(Math.log10(rough)) + 1;
-  const unit = 10 ** (digits - 1);
-  const grain = digits === 1 ? 0.1 : 0.05;
-  return Math.ceil(rough / unit / grain - 1e-9) * grain * unit * 4;
-}
-
-// Seven bars, Monday first: an empty day keeps a 4 px stub, today is volt and glows.
-function WeekChart({
-  hours,
-  today,
-  letters,
-  label,
-}: {
-  hours: number[];
-  today: number;
-  letters: string[];
-  label: string;
-}) {
-  const top = scaleTop(Math.max(...hours));
   return (
-    <svg role="img" aria-label={label} width="100%" height={CHART_H} className="block flex-none">
-      {BARS.map((i) => {
-        const h = hours[i] ?? 0;
-        const tall = Math.max(4, (h / top) * PLOT_H);
-        const lit = i === today && h > 0;
-        return (
-          <svg key={i} x={`${(i * 100) / 7}%`} width={`${100 / 7}%`} height={CHART_H} overflow="visible">
-            <rect
-              x="50%"
-              y={PLOT_H - tall}
-              width={BAR_W}
-              height={tall}
-              rx={Math.min(8, tall / 2)}
-              style={{
-                transform: `translateX(${-BAR_W / 2}px)`,
-                fill: h === 0 ? 'var(--tg-s2)' : i === today ? 'var(--tg-volt)' : 'var(--tg-bar)',
-                filter: lit ? 'drop-shadow(0 0 8px color-mix(in srgb, var(--tg-volt) 33%, transparent))' : undefined,
-              }}
-            />
-            <text
-              x="50%"
-              y={CHART_H}
-              textAnchor="middle"
-              className="font-mono text-[12px]"
-              style={{ fill: i === today ? 'var(--tg-text)' : 'var(--tg-t2)' }}
+    <section aria-label={p('week.title')}>
+      {empty ? (
+        <>
+          <h3 className="m-0 type-subhead">{p('week.title')}</h3>
+          <p className="m-0 text-ink-2">{p('week.empty')}</p>
+        </>
+      ) : (
+        <>
+          <h3 className="m-0 type-heading">
+            {p.rich('week.total', {
+              dur: g.dur(week.totalSec),
+              small: (words) => <span className="type-body">{words}</span>,
+            })}
+          </h3>
+          <p className="m-0 text-ink-2">
+            {week.run ? p('week.run', { days: week.days, run: week.run }) : p('week.days', { days: week.days })}
+          </p>
+        </>
+      )}
+      <ul className="m-0 mt-4 grid list-none grid-cols-7 gap-2 p-0">
+        {DAYS.map((day) => {
+          const sec = week.sec[day] ?? 0;
+          const today = day === week.today;
+          const noon = new Date(monday);
+          noon.setDate(noon.getDate() + day);
+          return (
+            <li
+              key={day}
+              className={cn('grid gap-2 text-center type-caption text-ink-2', today && 'font-bold text-ink')}
             >
-              {letters[i]}
-            </text>
-          </svg>
-        );
-      })}
-    </svg>
+              <span aria-hidden="true" className="flex h-22 items-end border-b-2 border-edge">
+                <span
+                  className={cn('block w-full rounded-t-[4px]', today ? 'bg-ink' : 'bg-ink-2')}
+                  style={{ height: sec > 0 ? `max(3px, ${(sec / top) * 100}%)` : 0 }}
+                />
+              </span>
+              <span aria-hidden="true" className="[overflow-wrap:anywhere]">
+                {today ? p('week.today') : datePart(noon.getTime(), g.lang, { weekday: 'short' })}
+              </span>
+              <span className="sr-only">{`${names[day] ?? ''}, ${say(day, sec)}`}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
-function WeekCard({ g, now, items }: { g: IGlance; now: number; items: IHistoryItem[] }) {
-  const w = week(items, now);
-  const hours = w.hours.map((h) => Math.round(h * 100) / 100);
-  const days = weekDays(g.lang);
-  // Read out in full: "Hours awake each day this week: Monday 1 hour 20 minutes, …".
-  const summary = `${g.t('recents.chart')}: ${hours.map((h, i) => `${days[i]} ${g.durLong(Math.round(h * 3600))}`).join(', ')}`;
-  const line =
-    w.streak > 0
-      ? `${g.t('recents.streak', { n: w.streak })}${w.longest ? ` · ${g.t('recents.longest')}` : ''}`
-      : g.t('recents.noStreak');
+function PresetRow({ preset, now, onStart }: { preset: IPreset; now: number; onStart: () => void }) {
+  const g = useGlance();
+  const p = usePanelText();
+  const facts = [
+    preset.totalSec ? g.dur(preset.totalSec) : g.t('set.noEndCap'),
+    g.faceName(preset.face),
+    ...(preset.vibe ? [g.t(`vibe.${preset.vibe}.n`)] : []),
+  ];
   return (
-    <div
-      className="flex flex-col gap-4 rounded-[22px] border border-(--tg-border) p-[18px]"
-      style={{ background: 'var(--tg-week)' }}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <span className="flex flex-col gap-1">
-          <span className="font-mono text-[12px] tracking-[.14em] text-(--tg-t2)">{g.t('recents.week')}</span>
-          <strong className="font-display text-[26px] font-bold tracking-[-0.03em]">
-            {g.t('recents.awake', { dur: g.dur(w.totalSec) })}
-          </strong>
-          <span className="text-[13px] leading-[1.45] text-(--tg-t2)">{line}</span>
+    <li>
+      <button
+        type="button"
+        onClick={onStart}
+        className={cn(ROW, ROW_PRESS, 'min-h-21 gap-3 border-0 bg-transparent pe-3')}
+      >
+        <span aria-hidden="true" className="flex w-21 flex-none justify-center">
+          <Face
+            face={glanceFace(preset.face)}
+            theme={g.faceTheme}
+            state="running"
+            remain={2292}
+            total={3600}
+            nowSec={39828}
+            size={84}
+            bare
+            motion="off"
+          />
         </span>
-        {w.streak > 0 ? (
-          <span
-            className="inline-flex h-9 flex-none items-center gap-1.5 rounded-full px-3 text-[15px] font-bold text-(--tg-amber)"
-            style={{ background: 'var(--tg-streak-soft)' }}
-            aria-label={g.t('recents.streak', { n: w.streak })}
+        <RowText
+          title={preset.label}
+          desc={
+            <>
+              <span className="block">{facts.join(' · ')}</span>
+              <span className="block">
+                {preset.totalSec
+                  ? p('presets.ends', { time: g.until(now + preset.totalSec * 1000) })
+                  : p('presets.noEnd')}
+              </span>
+            </>
+          }
+        />
+        <Play className="size-[18px] flex-none" fill="currentColor" strokeWidth={1.75} aria-hidden="true" />
+      </button>
+    </li>
+  );
+}
+
+function Presets({ now, presets }: { now: number; presets: IPreset[] }) {
+  const g = useGlance();
+  const p = usePanelText();
+  const { settings } = g;
+  const save = () => {
+    const saved = savePreset({
+      label: settings.label.trim() || p('presets.name', { n: g.presets.length + 1 }),
+      totalSec: g.total,
+      face: settings.face,
+      chime: settings.chime !== 'off',
+      vibe: settings.vibe,
+    });
+    showNote(g.t('recents.saved', { name: saved.label }));
+  };
+  const start = (preset: IPreset) => {
+    const before = wake.getSnapshot();
+    const { face, vibe } = settings;
+    g.a.applyPreset(preset);
+    if (!isAwake(before.state)) return;
+    const ends = preset.totalSec
+      ? p('presets.replaced', { name: preset.label, time: g.until(now + preset.totalSec * 1000) })
+      : p('presets.replacedNoEnd', { name: preset.label });
+    showExtended(ends, g.t('toast.undo'), () => {
+      g.a.update({ face, vibe });
+      wake.setLength(before.totalSec);
+      if (before.endsAt !== null) wake.until(before.endsAt, false);
+    });
+  };
+  if (presets.length === 0) {
+    const setup = [
+      g.total ? g.dur(g.total) : g.t('set.noEndCap'),
+      g.faceName(settings.face),
+      g.t(`vibe.${settings.vibe}.n`),
+    ];
+    return (
+      <>
+        <PanelHeading>{g.t('recents.presets')}</PanelHeading>
+        <div className="rounded-control border-[1.5px] border-dashed border-edge p-4">
+          <p className="m-0 font-semibold">{g.t('recents.emptyH')}</p>
+          <p className="m-0 text-ink-2">{p('presets.empty')}</p>
+          <Button
+            variant="secondary"
+            onClick={save}
+            className="mt-3 h-auto min-h-11 max-w-full py-2 leading-tight whitespace-normal"
           >
-            <span aria-hidden="true">🔥</span> {w.streak}
-          </span>
-        ) : null}
-      </div>
-      <WeekChart hours={hours} today={w.today} letters={weekLetters(g.lang)} label={summary} />
-    </div>
+            <Plus className="size-5" strokeWidth={1.75} aria-hidden="true" />
+            {p('presets.saveSetup', { setup: setup.join(' · ') })}
+          </Button>
+        </div>
+      </>
+    );
+  }
+  return (
+    <>
+      <PanelHeading
+        side={
+          <Button variant="ghost" onClick={save}>
+            <Plus className="size-5" strokeWidth={1.75} aria-hidden="true" />
+            {p('presets.save')}
+          </Button>
+        }
+      >
+        {g.t('recents.presets')}
+      </PanelHeading>
+      <ul className={cn('m-0 list-none p-0', LIST)}>
+        {presets.map((preset) => (
+          <PresetRow
+            key={preset.id}
+            preset={preset}
+            now={now}
+            onStart={() => {
+              start(preset);
+            }}
+          />
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function PastRow({ name, when, side }: { name: string; when: string; side: ReactNode }) {
+  return (
+    <li className={ROW}>
+      <RowText title={name} desc={when} />
+      {side}
+    </li>
+  );
+}
+
+function liveWord(g: IGlance): string {
+  if (g.st === 'starting') return g.t('set.starting');
+  if (isAwake(g.st)) return g.t('tab.awake');
+  return g.t(g.st === 'paused' ? 'tab.paused' : 'tab.blocked');
+}
+
+function ThisSession({ startedAt }: { startedAt: number }) {
+  const g = useGlance();
+  const p = usePanelText();
+  return (
+    <PastRow
+      name={g.t('recents.this')}
+      when={p('history.sinceThen', { from: g.time(startedAt) })}
+      side={
+        <span className="inline-flex min-h-7 flex-none items-center gap-[7px] rounded-key bg-well px-2.5 type-small font-semibold [--hole:var(--well)] dark:shadow-[inset_0_0_0_1.5px_var(--line)]">
+          <Sign state={g.st} />
+          {liveWord(g)}
+        </span>
+      }
+    />
+  );
+}
+
+function dayHead(g: IGlance, p: ReturnType<typeof usePanelText>, at: number, now: number): [string, string | null] {
+  const diff = dayDiff(at, now);
+  const full = dayDate(at, g.lang, new Date(at).getFullYear() !== new Date(now).getFullYear());
+  if (diff <= 0) return [p('history.today'), full];
+  if (diff === 1) return [p('history.yesterday'), full];
+  if (diff < 7)
+    return [datePart(at, g.lang, { weekday: 'long' }), datePart(at, g.lang, { day: 'numeric', month: 'long' })];
+  return [full, null];
+}
+
+function History({ now, items }: { now: number; items: IHistoryItem[] }) {
+  const g = useGlance();
+  const p = usePanelText();
+  const live = isLive(g.st) && g.startedAt !== null;
+  const past = groupByDay(items);
+  const first = past[0];
+  const days: IHistoryDay[] =
+    live && !(first && dayDiff(first.at, now) === 0) ? [{ key: 'live', at: now, items: [] }, ...past] : past;
+  if (days.length === 0) {
+    return (
+      <>
+        <PanelHeading>{g.t('recents.history')}</PanelHeading>
+        <p className="m-0 text-ink-2">{p('history.empty')}</p>
+      </>
+    );
+  }
+  return (
+    <>
+      {days.map((day, i) => {
+        const [title, date] = dayHead(g, p, day.at, now);
+        return (
+          <section key={day.key}>
+            <PanelHeading side={date ? <span className="type-small text-ink-2">{date}</span> : null}>
+              {title}
+            </PanelHeading>
+            <ul className={cn('m-0 list-none p-0', LIST)}>
+              {i === 0 && live && g.startedAt !== null ? <ThisSession startedAt={g.startedAt} /> : null}
+              {day.items.map((it) => (
+                <PastRow
+                  key={it.id}
+                  name={it.label || g.t('recents.untitled', { face: g.faceName(it.face) })}
+                  when={p('history.span', { from: g.time(it.startedAt), to: g.time(it.endedAt) })}
+                  side={
+                    <span className="flex-none text-end type-small text-ink-2">{g.dur(Math.max(60, it.awakeSec))}</span>
+                  }
+                />
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+      <p className="m-0 mt-4 flex gap-2 type-small text-ink-2">
+        <Info className="mt-0.5 size-[18px] flex-none" strokeWidth={1.75} aria-hidden="true" />
+        {p('history.note')}
+      </p>
+    </>
   );
 }
 
 export function RecentsPanel() {
   const g = useGlance();
-  const { t, ui, phone } = g;
-  const presets = ui.qa.empty ? [] : ui.qa.samples && g.presets.length === 0 ? SAMPLE_PRESETS : g.presets;
-  // The panel follows the clock by the minute, which is as fine as anything in it reads.
+  const { ui, startedAt } = g;
   const now = useTickValue((tick) => Math.floor(tick.now / 60_000)) * 60_000;
-  const ran = useTickValue((tick) => g.dur(Math.max(60, elapsedSec(tick.snap))));
-  const items = ui.qa.samples && g.history.length === 0 ? sampleHistory(now) : g.history;
-  const live = isLive(g.st);
-  const days = groupByDay(items);
+  const awake = useTickValue((tick) => (isAwake(tick.snap.state) ? Math.floor(elapsedSec(tick.snap) / 60) * 60 : 0));
+  const items = ui.qa.empty ? [] : ui.qa.samples && g.history.length === 0 ? sampleHistory(now) : g.history;
+  const presets = ui.qa.empty ? [] : ui.qa.samples && g.presets.length === 0 ? SAMPLE_PRESETS : g.presets;
+  const counted = startedAt !== null && awake > 0 ? [...items, { startedAt, awakeSec: awake }] : items;
   return (
-    <PanelBody>
-      <WeekCard g={g} now={now} items={items} />
-      <SecLabel>{t('recents.presets')}</SecLabel>
-      {presets.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 rounded-[20px] border-[1.5px] border-dashed border-(--tg-border-hi) bg-(--tg-s1) p-[18px] text-center">
-          <Scene scene="noitems" theme={g.night ? 'dark' : 'light'} width={200} decorative />
-          <strong className="text-[15px] font-semibold">{t('recents.emptyH')}</strong>
-          <span className="text-[13px] leading-[1.45] text-(--tg-t2)">{t('recents.emptyD')}</span>
-          <button type="button" onClick={() => g.a.savePreset()} className={GHOST_BTN}>
-            {t('recents.save')}
-          </button>
-        </div>
-      ) : (
-        <div className={cn('grid gap-2.5', phone ? 'grid-cols-1' : 'grid-cols-2')}>
-          {presets.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => g.a.applyPreset(p)}
-              className="tg-btn tg-tile flex min-w-0 items-center gap-3 rounded-[18px] border border-(--tg-border) bg-(--tg-s1) py-2.5 pr-3 pl-2.5 text-left text-(--tg-text)"
-            >
-              <span className="flex h-14 w-16 flex-none items-center justify-center overflow-hidden rounded-[14px] bg-(--tg-well)">
-                <Face
-                  face={glanceFace(p.face)}
-                  theme={g.faceTheme}
-                  state="running"
-                  remain={2292}
-                  total={3600}
-                  nowSec={39828}
-                  size={64}
-                  bare
-                  motion="off"
-                />
-              </span>
-              <span className="flex min-w-0 flex-col gap-0.5">
-                <strong className="overflow-hidden text-[15px] font-bold text-ellipsis whitespace-nowrap">
-                  {p.label}
-                </strong>
-                <span className="overflow-hidden text-[13px] text-ellipsis whitespace-nowrap text-(--tg-t2)">
-                  {p.totalSec ? g.dur(p.totalSec) : t('set.noEndCap')} · {g.faceName(p.face)}
-                </span>
-              </span>
-            </button>
-          ))}
-          <button
-            type="button"
-            onClick={() => g.a.savePreset()}
-            className={cn(
-              'tg-btn flex h-[52px] items-center justify-center gap-2 rounded-[16px] border-[1.5px] border-dashed border-(--tg-border-hi) bg-transparent text-[15px] font-semibold text-(--tg-text)',
-              !phone && 'col-span-2',
-            )}
-          >
-            <Plus className="size-[18px]" strokeWidth={2} aria-hidden="true" />
-            {t('recents.save')}
-          </button>
-        </div>
-      )}
-      <SecLabel>{t('recents.history')}</SecLabel>
-      {live || days.length ? (
-        <>
-          {live && g.startedAt !== null ? (
-            <HistoryDay g={g} now={now} at={now}>
-              <HistoryRow
-                g={g}
-                name={t('recents.this')}
-                when={t('recents.sinceNow', { time: g.time(g.startedAt) })}
-                badge={g.st === 'running' || g.st === 'fallback' ? t('recents.awakeBadge') : ran}
-                current
-              />
-            </HistoryDay>
-          ) : null}
-          {days.map((d) => (
-            <HistoryDay key={d.key} g={g} now={now} at={d.at}>
-              {d.items.map((it) => (
-                <HistoryRow
-                  key={it.id}
-                  g={g}
-                  name={it.label || t('recents.untitled', { face: g.faceName(it.face) })}
-                  when={`${g.time(it.startedAt)} – ${g.time(it.endedAt)}`}
-                  badge={g.dur(Math.max(60, it.awakeSec))}
-                />
-              ))}
-            </HistoryDay>
-          ))}
-        </>
-      ) : null}
-      <Note>{t('recents.note')}</Note>
-    </PanelBody>
-  );
-}
-
-function HistoryDay({ g, now, at, children }: { g: IGlance; now: number; at: number; children: React.ReactNode }) {
-  const diff = dayDiff(at, now);
-  const date = dayDate(at, g.lang, new Date(at).getFullYear() !== new Date(now).getFullYear());
-  const head = diff === 0 ? g.t('recents.today', { date }) : diff === 1 ? g.t('recents.yesterday', { date }) : date;
-  return (
-    <div className="flex flex-col gap-0.5">
-      <span className="pt-2.5 pb-1 font-mono text-[12px] tracking-[.1em] text-(--tg-t2) uppercase">{head}</span>
-      {children}
-    </div>
-  );
-}
-
-function HistoryRow({
-  g,
-  name,
-  when,
-  badge,
-  current = false,
-}: {
-  g: IGlance;
-  name: string;
-  when: string;
-  badge: string;
-  current?: boolean;
-}) {
-  return (
-    <div className="flex min-h-[60px] items-center gap-3.5 border-b border-(--tg-border) px-1 py-2">
-      <span
-        aria-hidden="true"
-        className={cn(
-          'size-2.5 flex-none rounded-full',
-          current
-            ? 'bg-(--tg-volt) shadow-[0_0_0_4px_color-mix(in_srgb,var(--tg-volt)_13%,transparent)]'
-            : 'border-2 border-(--tg-t3)',
-        )}
-      />
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <strong className="text-[15px] font-semibold">{name}</strong>
-        <span className="text-[13px] text-(--tg-t2)">{when}</span>
-      </span>
-      <span
-        className={cn(
-          'rounded-full px-2.5 py-1 font-mono text-[12px] font-medium whitespace-nowrap',
-          current ? 'bg-(--tg-volt-soft) text-(--tg-volt)' : 'bg-(--tg-s2) text-(--tg-t2)',
-        )}
-      >
-        {current ? <span className="sr-only">{g.t('recents.this')}: </span> : null}
-        {badge}
-      </span>
-    </div>
+    <>
+      <Week now={now} items={counted} />
+      <Presets now={now} presets={presets} />
+      <History now={now} items={items} />
+    </>
   );
 }

@@ -34,7 +34,7 @@ notes:
     text: "Uma página sem HTTPS nem tem Wake Lock: o AwakeTab oferece a alternativa."
 faq:
   - q: "Suporte ao Wake Lock significa que a tela fica ligada com a aba em segundo plano?"
-    a: "Não. Em todos os navegadores da tabela, o bloqueio só vale enquanto a aba está visível. Minimizar, trocar de aba ou de app libera o bloqueio, e o AwakeTab mostra “Pausado” até você voltar."
+    a: "Não. Em todos os navegadores da tabela, o bloqueio só vale enquanto a aba está visível. Minimizar, trocar de aba ou de app libera o bloqueio, e o AwakeTab mostra “Toque para retomar” até você voltar."
   - q: "Meu navegador está abaixo da versão mínima. O que acontece?"
     a: "O AwakeTab mostra “Este navegador não tem wake lock”. Com o seu toque, um pequeno vídeo silencioso mantém a tela ligada. Funciona, mas consome mais bateria do que o Wake Lock nativo, e o indicador passa a dizer “Ligada por vídeo”."
   - q: "Por que o Safari aparece com 16.4 e o app da Tela de Início com 18.4?"

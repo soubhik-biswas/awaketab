@@ -186,7 +186,7 @@ export interface IMeta {
 
 ### 2.6 `at.v1.onboarding`
 
-`{ v: 1, dismissedTips: string[] }` — tip ids such as `pip`, `until`, `shortcuts`. The `analytics` tip records that "Count this visit?" was answered, so the card does not ask again (§2.9c).
+`{ v: 1, dismissedTips: string[] }` — tip ids such as `pip`, `until`, `shortcuts`. The `analytics` tip records that "Count this visit?" was answered, so the card does not ask again (§2.9c). The `video` tip records that the note about the silent video was closed.
 
 ### 2.7 Access layer
 
@@ -232,14 +232,14 @@ Both are read defensively (bad entries are dropped) and live only on this device
 ### 2.9c `at.v1.journey`, the tool's fields in `at.v1.settings` and the `theme` key
 
 ```ts
-interface IJourney { v: 1; firstSeen: number; sessions: number; firstDoneAt: number | null; quietUntil: number } // first visit, sessions of a minute or more, the first Time's up, and until when the Pro nudge stays quiet
+interface IJourney { v: 1; firstSeen: number; sessions: number; firstDoneAt: number | null } // first visit, sessions of a minute or more and the first Time's up
 type TVibe = 'aurora' | 'night' | 'rain' | 'sunset' | 'lava' | 'calm'
 type TVibeMotion = 'still' | 'calm' | 'lively'
 ```
 
-`at.v1.journey` is written by `apps/site/lib/tool/journey.ts`, read defensively and never sent anywhere. It decides two things only: the first-session feedback card (once, at the first Time's up) and the one Pro nudge (10 sessions, 2 presets or a second screen; never on the first day; quiet for 30 days after either answer).
+`at.v1.journey` is written by `apps/site/lib/tool/journey.ts`, read defensively and never sent anywhere. It decides one thing only: the first-session feedback card (once, at the first Time's up). `quietUntil`, written by earlier versions, is ignored.
 
-The tool adds these fields to `at.v1.settings`, all additive and read defensively (`apps/site/lib/tool/settings.ts`): `vibe: TVibe` (default `aurora`), `vibeMotion: TVibeMotion` (default `calm`), `ambientOn: boolean` (default `false`: play the ambient mix while awake), `dimAtNight: boolean` (default `false`: a softer glow from 10 PM to 6 AM) and `keepControls: boolean` (default `false`: Settings → Keep controls visible; the top bar and dock stay on screen while awake instead of resting after 5 s). Added 13 November 2026: `autoMini: boolean` (default `true`, read as `autoMini !== false`: Settings → Mini clock when you leave; where the browser allows it, leaving the tab during a session opens the mini clock and returning closes it) and `miniSize: 'compact' | 'expanded'` (default `expanded`: the mini clock's last size, written by `apps/site/lib/surfaces/pip.ts`). The tool writes the record back whole, keeping every field it does not own.
+The tool adds these fields to `at.v1.settings`, all additive and read defensively (`apps/site/lib/tool/settings.ts`): `vibe: TVibe` (default `calm`), `vibeMotion: TVibeMotion` (default `calm`), `ambientOn: boolean` (default `false`: play the ambient mix while awake), `dimAtNight: boolean` (default `false`: a softer glow from 10 PM to 6 AM) and `keepControls: boolean` (default `false`: Settings → Keep controls visible; the top bar and dock stay on screen while awake instead of resting after 5 s). Added 13 November 2026: `autoMini: boolean` (default `true`, read as `autoMini !== false`: Settings → Mini clock when you leave; where the browser allows it, leaving the tab during a session opens the mini clock and returning closes it) and `miniSize: 'compact' | 'expanded'` (default `expanded`: the mini clock's last size, written by `apps/site/lib/surfaces/pip.ts`). The tool writes the record back whole, keeping every field it does not own.
 
 **Focus sound.** The tool's sound panel keeps its levels inside `at.v1.settings.focusSound` (`apps/site/lib/tool/sound-mix.ts`). `focusSound.mix` holds one level from 0 to 1 per layer that is on; a layer at 0 is not written. The layers are `rain`, `cafe`, `fire` and `brown` (the original four, so older saved mixes still load) plus, added 13 November 2026, `ocean`, `stream`, `wind`, `crickets`, `thunder`, `train`, `fan`, `pink`, `white`, `pad`, `keys`, `drone` and `bells`. `focusSound.master` (0 to 1, default 0.8, added the same day) is the master volume. Unknown layer names and out-of-range values are dropped on read; levels are stored in steps of 0.05. An empty mix, when sound was never switched on (`ambientOn` not `true`), reads as the Deep focus scene. All sound is synthesised in the browser; nothing is downloaded. A scene (Deep focus, Rainy café and so on) is only a preset of these levels and is not stored by name.
 
@@ -248,6 +248,19 @@ The tool adds these fields to `at.v1.settings`, all additive and read defensivel
 `telemetry` in `at.v1.settings` is the person's answer to "Count this visit?". Analytics is opt-in: events are sent only while the stored value is exactly `true`. It is written only by that answer: the "Count this visit?" card, or Settings → Count my visits, which is on only when the stored value is `true`. Saving any other setting never writes a value for it, so a person who has not answered is still asked and is not counted. Either way of answering also records the `analytics` tip in `at.v1.onboarding`, so the card does not ask again.
 
 `theme` (no `at.` prefix) is the theme library's own key: `system`, `light`, `dark` or `oled`. It exists so the page paints in the right theme before any script of ours runs. The tool's Settings writes it and `at.v1.settings.theme` together; the footer switch writes `theme` only.
+
+### 2.9d `at.v1.moods`, `at.v1.favourites`, `at.v1.checklists`, `at.v1.reminder` and sessionStorage `at.v1.checkout` (Daylight, 28 December 2026)
+
+```ts
+interface IMoods { v: 1; own: Array<{ id: string; name: string | null; face: TFace; vibe: TVibe; sound: TMix | null }>; last: string | null } // at.v1.moods — moods the person saved (≤ 20), and the mood chosen last
+interface IFavourites { v: 1; faces: TFace[] } // at.v1.favourites — starred clock faces
+interface IChecklists { v: 1; ticks: Record<string, number[]> } // at.v1.checklists — ticked items of an article's checklist, by page
+interface IReminder { v: 1; shownFor: number | null; off: boolean } // at.v1.reminder — the one Pro reminder on the finished screen; written only while Pro is on
+```
+
+All are read defensively, live only on this device and are never sent anywhere. `at.v1.checkout` is set in sessionStorage just before the page leaves for the payment provider and is read once on return, so coming back without paying can say so.
+
+The tool also adds `oneKeys: boolean` (default `true`: single-key shortcuts) to `at.v1.settings`, and the default `vibe` is now `calm`.
 
 ### 2.10 `at.v1.embed.settings` (embed widget)
 

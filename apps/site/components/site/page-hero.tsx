@@ -1,56 +1,54 @@
-import { Fragment } from 'react';
 import { Play } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { WindowLight } from '@/components/daylight/window-light';
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList } from '@/components/ui/breadcrumb';
 import { Button } from '@/components/ui/button';
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb';
-import type { TSceneKey } from '@/lib/content';
 import { cn } from '@/lib/utils';
-import { Scene } from '@/components/scene/scene';
-import { Accented } from './accent';
-import { Arrive } from './arrive';
-import * as s from './styles';
+import { START, WRAP } from './article/frame';
+import './article.css';
 
-export interface ICrumb {
-  href?: string;
-  label: string;
-}
-
-function Crumbs({ items, label }: { items: readonly ICrumb[]; label: string }) {
+// The way back: one link to the page above this one.
+export function Crumb({ href, label, name }: { href: string; label: string; name: string }) {
   return (
-    <Breadcrumb aria-label={label}>
-      <BreadcrumbList className="gap-2 text-[14px] text-muted-foreground-strong sm:gap-2">
-        {items.map((c, i) => (
-          <Fragment key={i}>
-            {i > 0 && (
-              <BreadcrumbSeparator className="text-muted-foreground-strong">
-                <span>/</span>
-              </BreadcrumbSeparator>
-            )}
-            <BreadcrumbItem className="gap-2">
-              {i === items.length - 1 ? (
-                <BreadcrumbPage className="text-foreground">{c.label}</BreadcrumbPage>
-              ) : c.href ? (
-                <BreadcrumbLink
-                  href={c.href}
-                  className="text-muted-foreground-strong underline-offset-2 hover:underline"
-                >
-                  {c.label}
-                </BreadcrumbLink>
-              ) : (
-                <span>{c.label}</span>
-              )}
-            </BreadcrumbItem>
-          </Fragment>
-        ))}
+    <Breadcrumb aria-label={name}>
+      <BreadcrumbList className="m-0 mb-1.5 list-none p-0 type-small text-ink">
+        <BreadcrumbItem>
+          <BreadcrumbLink href={href} className="at-link inline-flex min-h-11 items-center">
+            {label}
+          </BreadcrumbLink>
+        </BreadcrumbItem>
       </BreadcrumbList>
     </Breadcrumb>
+  );
+}
+
+// The top of a page: the wall with still window light, or a flat surface. `--site-head` is the height of a header
+// that floats over it, so the light runs behind the header too.
+export function Opening({
+  light,
+  flat,
+  children,
+  className,
+}: {
+  light?: { p: number; slat?: number; glow?: number };
+  flat?: 'wall' | 'sheet';
+  children: ReactNode;
+  className?: string;
+}) {
+  const slat = light?.slat ?? 1;
+  return (
+    <div className="at-opening" data-flat={flat}>
+      {light && (
+        <WindowLight
+          p={light.p}
+          slat={slat}
+          glow={light.glow ?? 0.85}
+          // On a phone the words fill the width, and half-open slats would run through them.
+          className={slat < 0.9 ? 'max-md:hidden' : undefined}
+        />
+      )}
+      <div className={cn('relative z-1', WRAP, className)}>{children}</div>
+    </div>
   );
 }
 
@@ -62,89 +60,20 @@ export interface IHeroAction {
 export function HeroButtons({ primary, secondary }: { primary?: IHeroAction; secondary?: IHeroAction }) {
   if (!primary && !secondary) return null;
   return (
-    <div className="flex w-full flex-wrap gap-2.5 min-[700px]:w-auto">
+    <div className="flex w-full flex-wrap gap-3">
       {primary && (
-        <Button asChild size="cta" className={s.btnXl}>
+        <Button asChild size="lg" className={START}>
           <a href={primary.href}>
-            <Play className="size-5" aria-hidden="true" />
-            {primary.label}
+            <Play className="size-4.5" fill="currentColor" aria-hidden="true" />
+            <span>{primary.label}</span>
           </a>
         </Button>
       )}
       {secondary && (
-        <Button asChild variant="outline" size="cta" className={s.btnOutXl}>
+        <Button asChild variant="secondary" size="lg" className={START}>
           <a href={secondary.href}>{secondary.label}</a>
         </Button>
       )}
     </div>
-  );
-}
-
-// The hero of every content and system page: a row from tablet landscape up, stacked below that.
-export function PageHero({
-  crumbs,
-  crumbLabel = 'Breadcrumb',
-  eyebrow,
-  kicker,
-  h1,
-  h1Class,
-  accent,
-  lead,
-  meta,
-  actions,
-  scene,
-  sceneLabel,
-  face,
-  children,
-}: {
-  crumbs?: readonly ICrumb[];
-  crumbLabel?: string;
-  eyebrow?: string;
-  kicker?: ReactNode;
-  h1: ReactNode;
-  h1Class?: string;
-  accent?: string;
-  lead?: ReactNode;
-  meta?: ReactNode;
-  actions?: ReactNode;
-  scene?: TSceneKey;
-  sceneLabel?: string;
-  face?: ReactNode;
-  children?: ReactNode;
-}) {
-  return (
-    <section
-      className={cn(
-        'flex flex-col items-center gap-5 min-[700px]:items-start min-[700px]:gap-9 min-[1100px]:flex-row min-[1100px]:items-center min-[1100px]:gap-14',
-        s.pad,
-      )}
-    >
-      <div className="flex min-w-0 flex-1 flex-col items-start gap-[14px] self-stretch min-[700px]:gap-5 min-[1100px]:self-auto">
-        {crumbs && crumbs.length > 0 && <Crumbs items={crumbs} label={crumbLabel} />}
-        {kicker ?? (eyebrow && <span className={s.eyebrow}>{eyebrow}</span>)}
-        <h1 className={cn(s.h1, scene && s.h1Art, h1Class)}>
-          {typeof h1 === 'string' ? <Accented text={h1} {...(accent ? { accent } : {})} /> : h1}
-        </h1>
-        {lead && <p className={cn(s.lead, 'site-prose')}>{lead}</p>}
-        {meta && <div className={cn('flex flex-wrap items-center gap-x-4 gap-y-1', s.meta)}>{meta}</div>}
-        {actions}
-        {children}
-      </div>
-      {face && (
-        <Arrive className="flex flex-none justify-center rounded-[36px] border border-border bg-card p-3 shadow-[0_24px_60px_var(--site-lift)] min-[700px]:self-center min-[1100px]:self-auto">
-          {face}
-        </Arrive>
-      )}
-      {scene && (
-        <Arrive className="flex-none min-[700px]:self-center min-[1100px]:self-auto">
-          <Scene
-            scene={scene}
-            width={600}
-            {...(sceneLabel ? { label: sceneLabel } : { decorative: true })}
-            className="site-float h-auto w-[350px] max-w-full min-[700px]:w-[600px] min-[1100px]:w-[440px] min-[1300px]:w-[520px]"
-          />
-        </Arrive>
-      )}
-    </section>
   );
 }

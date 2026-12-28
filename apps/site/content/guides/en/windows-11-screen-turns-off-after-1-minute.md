@@ -49,7 +49,7 @@ faq:
     a: "Run the same powercfg command with 60 as the number of seconds, then run the /setactive command again. That puts back the Windows default. Use /setdcvalueindex as well if you also changed the value for battery power."
   - q: "Why is the timeout fine on the charger but 1 minute on battery?"
     a: "Windows keeps two separate screen timeouts, one for battery and one for plugged in. Changing one leaves the other alone. Energy saver may also shorten timeouts or dim the screen on battery, so check Settings > System > Power & battery > Energy saver too."
-  - q: "My pill said \"Paused\" and the screen went off. Why?"
+  - q: "My pill said \"Tap to resume\" and the screen went off. Why?"
     a: "Chrome and Edge take the wake lock back when the tab is hidden: another tab in front, the window minimised, or a full-screen app on top. The normal timeout then applies again. Keep the tab visible, or use AwakeTab for Chrome, which works with the tab hidden."
   - q: "Is a 1-minute timeout a sign that something is wrong with my PC?"
     a: "No. It is a setting, a policy or the lock screen doing what it was told. Nothing on this page needs a driver update or a repair. Work through the four causes in order."

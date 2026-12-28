@@ -35,7 +35,7 @@ steps:
     shot: "AwakeTab in Chrome on a Chromebook with the pill reading Awake"
   - title: "Keep the tab showing"
     path: "No minimising while it runs"
-    text: "To work at the same time, drag another window to the edge of the display to snap the two side by side. Switch tabs or minimise, and the pill changes to \"Paused\"."
+    text: "To work at the same time, drag another window to the edge of the display to snap the two side by side. Switch tabs or minimise, and the pill changes to \"Tap to resume\"."
     shot: "two snapped windows with AwakeTab on one side"
   - title: "Optional: change the ChromeOS setting"
     path: "Clock › Settings › System preferences › Power"

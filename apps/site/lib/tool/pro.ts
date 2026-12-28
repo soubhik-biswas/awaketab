@@ -1,28 +1,34 @@
 import { useSyncExternalStore } from 'react';
 import { DEFAULT_SOUND, getSound, setLayer, subscribeSound } from '@/lib/tool/sound-mix';
 import { isRecord } from '@/lib/tool/store';
-import type { TDeviceKind, TDeviceStatus, TIdentity } from '@/components/product/device-presence';
+import type { TDeviceKind } from '@/lib/pro/device';
 
 export type TMixKey = 'rain' | 'cafe' | 'fire' | 'brown';
-type TProPlan = 'monthly' | 'yearly' | 'lifetime';
 
 export interface IProDevice {
   id: string;
   name: string;
   kind: TDeviceKind;
-  identity: TIdentity;
-  status: TDeviceStatus;
-  detail: string;
+  // When that screen last checked its Pro. The server knows nothing newer: not whether it is awake now.
+  lastSeen: number;
   current: boolean;
 }
 
-// The signed-in account as the tool shows it: how the person signed in, and the plan only while Pro is on.
+// The signed-in account as the tool shows it: how the person signed in.
 export interface IProAccount {
   name: string;
   method: 'google' | 'github' | 'passkey';
-  plan: TProPlan;
-  renewsOn: string;
 }
+
+// What this screen's signed licence says. It holds no start date, trial or cancellation, so none is shown.
+export interface IProLicense {
+  plan: 'monthly' | 'yearly' | 'lifetime';
+  periodEnd: number | null;
+  until: number;
+  lapse: 'grace' | 'lapsed' | null;
+}
+
+export type TDeviceList = 'loading' | 'ready' | 'offline' | 'none';
 
 export interface IStudioSettings {
   lamp: '' | `#${string}`;
@@ -34,9 +40,11 @@ export type TSoundMix = Record<TMixKey, number>;
 export interface IProSnapshot {
   isPro: boolean;
   account: IProAccount | null;
+  license: IProLicense | null;
   // A sign-in this device remembered has ended on the server, so signing in again is the next step.
   expired: boolean;
   devices: IProDevice[];
+  list: TDeviceList;
   maxDevices: number;
   studio: IStudioSettings;
   mix: TSoundMix;
@@ -49,7 +57,9 @@ export interface IProSource {
   setStudio(patch: Partial<IStudioSettings>): void;
   saveStudio(): Promise<void>;
   setMix(key: TMixKey, value: number): void;
-  addDevice(): Promise<void>;
+  // False when the server did not confirm it; then nothing changed.
+  removeDevice(id: string): Promise<boolean>;
+  reloadDevices(): void;
   signOut(): Promise<void>;
   deleteAccount(): Promise<void>;
   exportData(): Promise<Blob>;
@@ -92,8 +102,10 @@ function createPlaceholder(): IProSource {
     snap ??= {
       isPro: false,
       account: null,
+      license: null,
       expired: false,
       devices: [],
+      list: 'loading',
       maxDevices: 5,
       studio: typeof window === 'undefined' ? DEFAULT_STUDIO : readStudio(),
       mix: getSound().mix,
@@ -122,7 +134,8 @@ function createPlaceholder(): IProSource {
     setMix(key, value) {
       setLayer(key, value);
     },
-    addDevice: () => Promise.resolve(),
+    removeDevice: () => Promise.resolve(false),
+    reloadDevices: () => undefined,
     signOut: () => Promise.resolve(),
     deleteAccount: () => Promise.resolve(),
     exportData() {
@@ -151,7 +164,8 @@ export const pro = {
   saveStudio: () => writeJson(STUDIO_KEY, { v: 1, ...source.getSnapshot().studio }),
   // Every layer of the mix, the newer ones too, is kept by the sound store; the snapshot below mirrors it.
   setMix: (key: TMixKey, value: number) => setLayer(key, value),
-  addDevice: () => source.addDevice(),
+  removeDevice: (id: string) => source.removeDevice(id),
+  reloadDevices: () => source.reloadDevices(),
   signOut: () => source.signOut(),
   deleteAccount: () => source.deleteAccount(),
   exportData: () => source.exportData(),
@@ -161,8 +175,10 @@ export const pro = {
 const SERVER: IProSnapshot = {
   isPro: false,
   account: null,
+  license: null,
   expired: false,
   devices: [],
+  list: 'loading',
   maxDevices: 5,
   studio: DEFAULT_STUDIO,
   mix: DEFAULT_SOUND.mix,

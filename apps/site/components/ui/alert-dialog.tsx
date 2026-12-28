@@ -23,7 +23,7 @@ function AlertDialogOverlay({ className, ...props }: React.ComponentProps<typeof
     <AlertDialogPrimitive.Overlay
       data-slot="alert-dialog-overlay"
       className={cn(
-        'fixed inset-0 z-50 bg-scrim duration-base data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-fade',
+        'fixed inset-0 z-(--z-dialog) bg-scrim duration-(--time-panel) data-[state=closed]:animate-out data-[state=closed]:duration-(--time-quick) data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0',
         className,
       )}
       {...props}
@@ -45,7 +45,7 @@ function AlertDialogContent({
         data-slot="alert-dialog-content"
         data-size={size}
         className={cn(
-          'group/alert-dialog-content fixed left-[50%] z-50 flex w-[calc(100%-2rem)] translate-x-[-50%] flex-col text-foreground shadow-e3 outline-none data-[size=default]:top-[12vh] data-[size=default]:max-h-[80vh] data-[size=default]:max-w-[520px] data-[size=default]:gap-3.5 data-[size=default]:overflow-y-auto data-[size=default]:rounded-xl data-[size=default]:bg-sheet data-[size=default]:p-6 data-[size=sm]:top-[50%] data-[size=sm]:max-w-[340px] data-[size=sm]:translate-y-[-50%] data-[size=sm]:gap-3 data-[size=sm]:rounded-lg data-[size=sm]:bg-raised data-[size=sm]:p-5 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-fast data-[state=open]:animate-fade',
+          'group/alert-dialog-content fixed top-1/2 left-1/2 z-(--z-dialog) flex max-h-[calc(100dvh-40px)] w-[460px] max-w-[calc(100%-40px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 overflow-y-auto rounded-panel bg-sheet p-7 text-ink shadow-e3 outline-none [--hole:var(--sheet)] duration-(--time-panel) ease-out data-[state=closed]:animate-out data-[state=closed]:duration-(--time-quick) data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-2 max-[600px]:p-5 data-[size=sm]:w-[380px]',
           className,
         )}
         {...props}
@@ -55,18 +55,16 @@ function AlertDialogContent({
 }
 
 function AlertDialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
-  return (
-    <div
-      data-slot="alert-dialog-header"
-      className={cn('flex flex-col gap-2 text-left has-data-[slot=alert-dialog-media]:items-start', className)}
-      {...props}
-    />
-  );
+  return <div data-slot="alert-dialog-header" className={cn('flex flex-col gap-2 text-start', className)} {...props} />;
 }
 
 function AlertDialogFooter({ className, ...props }: React.ComponentProps<'div'>) {
   return (
-    <div data-slot="alert-dialog-footer" className={cn('flex flex-wrap justify-end gap-2', className)} {...props} />
+    <div
+      data-slot="alert-dialog-footer"
+      className={cn('mt-2 flex flex-wrap gap-2 *:flex-auto', className)}
+      {...props}
+    />
   );
 }
 
@@ -74,10 +72,7 @@ function AlertDialogTitle({ className, ...props }: React.ComponentProps<typeof A
   return (
     <AlertDialogPrimitive.Title
       data-slot="alert-dialog-title"
-      className={cn(
-        'text-[22px] leading-[1.2] font-extrabold tracking-[-0.02em] group-data-[size=sm]/alert-dialog-content:font-bold group-data-[size=sm]/alert-dialog-content:tracking-normal',
-        className,
-      )}
+      className={cn('type-lead leading-tight font-semibold text-balance', className)}
       {...props}
     />
   );
@@ -90,7 +85,7 @@ function AlertDialogDescription({
   return (
     <AlertDialogPrimitive.Description
       data-slot="alert-dialog-description"
-      className={cn('text-[14px] leading-[1.55] text-muted-foreground-strong', className)}
+      className={cn('type-body text-ink', className)}
       {...props}
     />
   );
@@ -100,10 +95,7 @@ function AlertDialogMedia({ className, ...props }: React.ComponentProps<'div'>) 
   return (
     <div
       data-slot="alert-dialog-media"
-      className={cn(
-        "inline-flex size-11 items-center justify-center rounded-md bg-destructive-soft text-destructive *:[svg:not([class*='size-'])]:size-[22px]",
-        className,
-      )}
+      className={cn("inline-flex text-blocked *:[svg:not([class*='size-'])]:size-6", className)}
       {...props}
     />
   );
@@ -112,7 +104,7 @@ function AlertDialogMedia({ className, ...props }: React.ComponentProps<'div'>) 
 function AlertDialogAction({
   className,
   variant = 'default',
-  size = 'default',
+  size = 'md',
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Action> &
   Pick<React.ComponentProps<typeof Button>, 'variant' | 'size'>) {
@@ -125,8 +117,8 @@ function AlertDialogAction({
 
 function AlertDialogCancel({
   className,
-  variant = 'outline',
-  size = 'default',
+  variant = 'secondary',
+  size = 'md',
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Cancel> &
   Pick<React.ComponentProps<typeof Button>, 'variant' | 'size'>) {

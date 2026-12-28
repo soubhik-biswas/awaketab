@@ -1,6 +1,6 @@
 # Launch kit
 
-The launch images from the marketing board, used as exported, with their copy from `docs/plan/glance/LISTING_COPY.md`, adapted for the first release: the web tool only, everything free. No email address anywhere. The Chrome Web Store kit is in `apps/extension/store/glance/` with its listing in `apps/extension/store/listing.md`; the share images are in `apps/site/public/og/`.
+The launch images, drawn from the site's own components on the development page `/dev/assets?frame=<name>`, with their copy from `docs/plan/glance/LISTING_COPY.md`, adapted for the first release: the web tool only, everything free. No email address anywhere. The Chrome Web Store kit is in `apps/extension/store/glance/` with its listing in `apps/extension/store/listing.md`; the share images are in `apps/site/public/og/`.
 
 | File | Size | Where it goes |
 |---|---|---|

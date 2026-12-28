@@ -37,7 +37,7 @@ steps:
     shot: "AwakeTab in Chrome on a Mac with the pill reading Awake"
   - title: "Keep the tab visible"
     path: "No minimising while it runs"
-    text: "The window can sit behind another app while part of it stays on screen. Minimise it or switch tabs and the pill changes to \"Paused\"."
+    text: "The window can sit behind another app while part of it stays on screen. Minimise it or switch tabs and the pill changes to \"Tap to resume\"."
     shot: "a small AwakeTab window beside another app"
   - title: "Check it in Terminal"
     path: "Terminal › pmset -g assertions"

@@ -49,7 +49,7 @@ const TOTALS = [
 ] as const;
 
 const KIND = { digital: 'Digital', analog: 'Analog', ambient: 'Ambient' } as const;
-// Face studio's accent swatches; empty keeps the lamp.
+// Face studio's accent swatches; empty keeps the face's own colour.
 const LAMPS = ['', '#3DF58E', '#FFC53D', '#7CBBFF', '#9F7BFF'] as const;
 // The sizes the no-overflow rule is checked at, from the dock thumbnail to fullscreen.
 const SIZES = [44, 64, 96, 160, 200, 300, 360, 640] as const;
@@ -144,11 +144,11 @@ export function FacesBoard() {
           </Select>
         </div>
         <div className="flex w-72 flex-col gap-3">
-          <Label htmlFor="dev-remain">
+          <Label>
             Left {Math.floor(remain / 60)}:{String(remain % 60).padStart(2, '0')} ({remain} s)
           </Label>
           <Slider
-            id="dev-remain"
+            aria-label="Seconds left"
             min={0}
             max={total}
             step={1}
@@ -160,7 +160,7 @@ export function FacesBoard() {
           <span className="text-sm font-medium">Motion</span>
           <ToggleGroup
             type="single"
-            variant="outline"
+            variant="chip"
             value={motion}
             onValueChange={(v) => v && setMotion(v as TFaceMotion)}
             aria-label="Motion"
@@ -173,7 +173,7 @@ export function FacesBoard() {
           <span className="text-sm font-medium">Clock</span>
           <ToggleGroup
             type="single"
-            variant="outline"
+            variant="chip"
             value={String(fmt)}
             onValueChange={(v) => v && setFmt(v === '24' ? 24 : 12)}
             aria-label="Clock format"
@@ -186,14 +186,14 @@ export function FacesBoard() {
           <span className="text-sm font-medium">Accent</span>
           <ToggleGroup
             type="single"
-            variant="outline"
+            variant="chip"
             value={lamp || 'lamp'}
             onValueChange={(v) => v && setLamp(v === 'lamp' ? '' : v)}
             aria-label="Face studio accent"
           >
             {LAMPS.map((c) => (
-              <ToggleGroupItem key={c || 'lamp'} value={c || 'lamp'} aria-label={c || 'Lamp'}>
-                {c ? <span className="size-4 rounded-full" style={{ background: c }} /> : 'Lamp'}
+              <ToggleGroupItem key={c || 'lamp'} value={c || 'lamp'} aria-label={c || 'Default'}>
+                {c ? <span className="size-4 rounded-full" style={{ background: c }} /> : 'Default'}
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
@@ -229,9 +229,7 @@ export function FacesBoard() {
             <span style={{ ...mono, fontSize: 16, letterSpacing: '.14em', color: '#3DF58E' }}>
               THE 75 FACES · DARK, LIGHT AND OLED
             </span>
-            <h1 className="m-0 font-display text-[76px] leading-none font-bold tracking-[-0.04em]">
-              One family of clocks.
-            </h1>
+            <h1 className="m-0 text-[76px] leading-none font-semibold tracking-[-0.035em]">One family of clocks.</h1>
           </div>
           <p className="m-0 max-w-[1100px] text-[20px] leading-[1.55] text-[#A6AFC2]">
             Every face is one component that follows light, dark and OLED, scales from a 44 px dock thumbnail to
@@ -319,7 +317,7 @@ export function FacesBoard() {
             <h2 className="m-0 text-[28px] font-bold">Gallery tiles</h2>
             <ToggleGroup
               type="single"
-              variant="outline"
+              variant="chip"
               value={collection}
               onValueChange={(v) => v && setCollection(v as TFaceCollection)}
               aria-label="Collection"

@@ -53,9 +53,9 @@ The loader replaces its own tag with the iframe (a tag in `<head>` is moved to `
 
 ## 2. Widget UI (`/embed/cook`)
 
-The status pill, big digits and Start / Stop (Retry after a refusal). In `cook` mode a tap on the timer pauses it, and the full size adds up to three kitchen timers. There is no credit inside the frame: the loader puts it in the host page (§1). Themes follow `data-theme`; `auto` follows the reader's colour scheme inside the iframe, live.
+The status, big digits and Start / Stop (Retry after a refusal). In `cook` mode a tap on the timer pauses it, and the full size adds up to three kitchen timers. There is no credit inside the frame: the loader puts it in the host page (§1). Themes follow `data-theme`; `auto` follows the reader's colour scheme inside the iframe, live.
 
-**Pill.** 30 px tall, 13 px text, a dot that is solid while something is happening and hollow at rest, in the state's colour. It says what the tool's own pill says for the same state (`tool.glance.pill.*`):
+**Status.** The sign and words of the tool for the same state (`tool.glance.pill.*`):
 
 | Lock state | Pill |
 |---|---|
@@ -67,9 +67,9 @@ The status pill, big digits and Start / Stop (Retry after a refusal). In `cook` 
 | `denied` | "Not awake · {reason}": the browser said no · needs a secure page · not allowed here |
 | `unsupported` | "No wake lock in this browser" |
 
-**Sizes.** `compact` 320 × 104: the pill over the digits, Start / Stop 96 × 44 beside them, radius 18, padding 16. Words that do not fit beside the button, or a frame under 300 px, put the pill on its own row (`fitPill()` in `embed-app.tsx` measures them), and the frame grows to fit. `full` 100 % × 240: the mark, the title "Keep screen awake" and the pill; digits at 28, 48 or 64 px by frame width, with one line under them ("Tap Start to keep the screen awake." · "Asking your browser…" · "Tap the timer to pause" · "until 9:40 PM" · "Since 9:04 PM"); Start / Stop 112 × 52, 128 wide from 600 px and 56 tall in cook mode; a footer line ("Works while this page is visible", or the date in clock mode); radius 28. In cook mode the kitchen timers sit in a 264 px column, or under the main control in a frame under 600 px (420 tall). The iframe never grows on its own: the widget posts its height (§3) and the loader applies it, never below the reserved box.
+**Sizes.** One flat card with a 12 px corner and no window light, so it sits quietly on any page. `compact` 320 × 104: the status over the digits, with Start or Stop beside them; under 240 px the button moves to its own row. `full` 100 % × 240: the status, the digits and one line under them ("Works while this page is visible", "until 9:40 PM", or the date in clock mode), with Pause and Start or Stop; from 600 px the buttons stand beside the digits. In cook mode the kitchen timers sit in a column at the side, or under the main control in a narrow frame. The iframe never grows on its own: the widget posts its height (§3) and the loader applies it, never below the reserved box.
 
-**Modes.** `cook`: Start / Stop; a tap on the timer pauses and resumes it while the lock stays held; in the full size up to three kitchen timers, with quick-add chips for 5, 10, 15, 30 and 60 minutes, a remove button per row, a bell and a spoken line when one finishes. `standard`: time left, or time awake with no end. `clock`: the time of day. `minimal`: the pill, one line and Start only. A timed session that ends plays the two-tone chime.
+**Modes.** `cook`: Start / Stop; a tap on the timer pauses and resumes it while the lock stays held; in the full size up to three kitchen timers, with quick-add chips for 5, 10, 15, 30 and 60 minutes, a remove button per row, a bell and a spoken line when one finishes. `standard`: time left, or time awake with no end. `clock`: the time of day. `minimal`: the status, one line and Start only. A timed session that ends plays the two-tone chime.
 
 **Refusals.** When the frame's permissions policy does not allow `screen-wake-lock`, the notice "Ask the site owner to allow screen wake lock for this widget." with "How to fix" (`https://awaketab.com/embed#allow`) shows at load, as a band along the bottom edge; the widget asks the loader for the extra height. Any other refusal shows the browser's reason where one is known, and the button reads Retry. A browser with no wake lock offers the video fallback, which needs a tap.
 

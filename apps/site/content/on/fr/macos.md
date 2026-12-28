@@ -64,7 +64,7 @@ matrix:
 rows:
   blockers:
     - title: "Onglet masqué"
-      text: "La pastille passe à « En pause » et le minuteur s’arrête jusqu’à ce que vous reveniez sur la page."
+      text: "La pastille passe à « Touchez pour reprendre » jusqu’à ce que vous reveniez sur la page. L’heure de fin ne change pas."
     - title: "Refus du navigateur"
       text: "Si la pastille affiche « Pas allumé », la cause (par exemple un clic manquant dans Safari) est indiquée juste en dessous."
     - title: "Capot fermé"
@@ -75,7 +75,7 @@ faq:
   - q: "Puis-je rabattre l’écran de mon MacBook pendant qu’AwakeTab tourne ?"
     a: "Non. Fermer le capot met le Mac en veille, sauf en mode clamshell (secteur et écran externe), et aucune page web ni extension ne peut l’en empêcher. Il faut un réglage du système ou un utilitaire natif."
   - q: "Que se passe-t-il si je masque Safari avec ⌘H ou réduis la fenêtre ?"
-    a: "L’onglet devient invisible et le navigateur libère le verrou. La pastille passe à « En pause » et le minuteur s’arrête jusqu’à ce que vous reveniez sur la page."
+    a: "L’onglet devient invisible et le navigateur libère le verrou. La pastille passe à « Touchez pour reprendre » jusqu’à ce que vous reveniez sur la page. L’heure de fin ne change pas."
   - q: "Mon statut Slack ou Teams restera-t-il actif ?"
     a: "Non. Ces applications suivent l’activité du clavier et du trackpad, pas l’état de l’écran. AwakeTab ne simule aucune saisie, donc votre statut évolue comme d’habitude."
 honestLimit: "L’écran reste allumé tant que l’onglet est visible, et le Mac ne se met alors pas en veille pour inactivité ; fermer le capot le met quand même en veille, sauf en mode clamshell avec secteur et écran externe."

@@ -297,7 +297,8 @@ export function faceModel(p: IFaceProps, opts: IFaceOptions = {}) {
   const t = FACE_PALETTE[theme];
   const TONE = night ? NIGHT_TONES : DAY_TONES;
   const FILL = night ? NIGHT_TONES : DAY_FILLS;
-  const lampValue = isHexColour(p.lamp) ? p.lamp : t.lamp;
+  // Green is only for a confirmed lock, so a clock that is still asking stays grey.
+  const lampValue = st === 'starting' ? t.idle : isHexColour(p.lamp) ? p.lamp : t.lamp;
   const accentValue = stateColour(t, st, lampValue);
   const awake = st === 'running' || st === 'fallback';
   const still = p.motion === 'off' || opts.reduced === true;

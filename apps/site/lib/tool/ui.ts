@@ -3,6 +3,7 @@ import type { TFilter } from '@/lib/tool/collections';
 
 export type TPanel =
   | 'none'
+  | 'moods'
   | 'faces'
   | 'palette'
   | 'recents'
@@ -20,13 +21,15 @@ export type TPanel =
   | 'proDone'
   | 'plan';
 
-export type TDrawerPanel = Exclude<TPanel, 'none' | 'faces' | 'palette'>;
+export type TDrawerPanel = Exclude<TPanel, 'none' | 'palette'>;
 type TBanner = 'none' | 'offline' | 'conflict' | 'update';
 export type TDevice = 'desktop' | 'tabletL' | 'tabletP' | 'phone';
 export type TRating = 'love' | 'good' | 'bad';
 export type TBlockReason = 'battery' | 'unknown' | 'insecure' | 'policy';
 
 const DRAWER_PANELS: readonly TDrawerPanel[] = [
+  'moods',
+  'faces',
   'recents',
   'settings',
   'help',
@@ -53,7 +56,6 @@ export interface IQaOverrides {
   offsetMs?: number;
   controls?: 'shown' | 'hidden';
   first?: boolean;
-  nudge?: boolean;
   reason?: TBlockReason;
   pro?: boolean;
 }
@@ -64,6 +66,10 @@ export interface IToolUi {
   rating: TRating | null;
   first: boolean;
   update: boolean;
+  // An end typed as a time of day. It stands while the clock moves, until a length is chosen or the time passes.
+  untilAt: number | null;
+  // Messages closed during this visit.
+  closed: readonly string[];
   qa: IQaOverrides;
 }
 
@@ -73,6 +79,8 @@ const INITIAL: IToolUi = {
   rating: null,
   first: false,
   update: false,
+  untilAt: null,
+  closed: [],
   qa: {},
 };
 

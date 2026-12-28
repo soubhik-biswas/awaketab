@@ -80,7 +80,7 @@ Usually, as long as the browser allows it and the tab stays visible. A work poli
 
 ### Does it still work if I switch tabs or minimise the window?
 
-No. The browser releases the lock when the page is hidden, and switching tabs, minimising the window or changing apps all hide it. AwakeTab pauses, the tab title reads "Paused", and it asks again as soon as the tab is visible. If the browser wants a tap first, the pill reads "Tap to resume · tab was hidden".
+No. The browser releases the lock when the page is hidden, and switching tabs, minimising the window or changing apps all hide it. The tab title reads "Not awake", the end time stays where it was, and AwakeTab asks again as soon as the tab is visible. If the browser wants a tap first, the pill reads "Tap to resume · tab was hidden".
 
 For a display behind other windows, use the [AwakeTab extension for Chrome and Edge](/extension), which keeps working in any tab, or the mini clock. The mini clock is a small always-on-top window in desktop Chrome and Edge 116 and later and in desktop Firefox 151 and later; while a session runs, open the palette with `Ctrl K` (`⌘ K` on a Mac) and choose **Open the mini clock**. Whether it keeps the screen on while its tab is hidden has not been checked on a device yet.
 

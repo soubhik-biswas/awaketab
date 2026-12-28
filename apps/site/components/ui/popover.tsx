@@ -25,7 +25,7 @@ function PopoverContent({
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          'z-50 flex w-72 origin-(--radix-popover-content-transform-origin) flex-col gap-2 rounded-md border bg-pop p-3.5 text-foreground shadow-e2 outline-hidden duration-fast data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0',
+          'z-(--z-dialog) flex w-80 max-w-[calc(100vw-24px)] origin-(--radix-popover-content-transform-origin) flex-col gap-2 rounded-panel bg-sheet p-5 text-ink shadow-e2 [--hole:var(--sheet)] outline-hidden duration-(--time-quick) data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0',
           className,
         )}
         {...props}
@@ -43,17 +43,11 @@ function PopoverHeader({ className, ...props }: React.ComponentProps<'div'>) {
 }
 
 function PopoverTitle({ className, ...props }: React.ComponentProps<'h2'>) {
-  return <div data-slot="popover-title" className={cn('text-[15px] leading-[1.4] font-bold', className)} {...props} />;
+  return <div data-slot="popover-title" className={cn('type-subhead', className)} {...props} />;
 }
 
 function PopoverDescription({ className, ...props }: React.ComponentProps<'p'>) {
-  return (
-    <p
-      data-slot="popover-description"
-      className={cn('font-mono text-[12px] font-medium text-muted-foreground-strong', className)}
-      {...props}
-    />
-  );
+  return <p data-slot="popover-description" className={cn('m-0 type-small text-ink-2', className)} {...props} />;
 }
 
 export { Popover, PopoverTrigger, PopoverContent, PopoverAnchor, PopoverHeader, PopoverTitle, PopoverDescription };

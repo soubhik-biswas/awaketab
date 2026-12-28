@@ -2,8 +2,7 @@ import { localePath, type TLocale } from '@/i18n/locales';
 
 export const SITE = 'https://awaketab.com';
 
-// Where "Open the timer" goes: the home page is the tool. The anchor marks a page's own tool card.
-export const TOOL_ANCHOR = 'tool';
+// Where "Open the timer" goes: the home page is the tool.
 export const toolHref = (locale: TLocale = 'en'): string => localePath(locale, '/');
 
 // Feedback is the only support channel (no email anywhere): these open the tool with a panel already showing.

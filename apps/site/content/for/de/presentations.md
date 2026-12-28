@@ -48,7 +48,7 @@ checklist:
   - "Reicht die Dauer? Nach Ablauf der gewählten Zeit endet die Sitzung; im Dock hängen Sie etwa „+30 Min.“ an. Einen unbegrenzten Lock gibt es nur mit „Ohne Ende“."
 faq:
   - q: "Bleibt der Bildschirm an, wenn PowerPoint oder Keynote in den Vollbildmodus wechselt?"
-    a: "Nur, wenn AwakeTab weiterhin irgendwo sichtbar ist: in der Mini-Uhr, in einem zweiten Fenster auf einem anderen Monitor oder in der Referentenansicht. Verdeckt die Präsentation den Tab vollständig, gibt der Browser den Wake Lock frei und die Anzeige zeigt „Pausiert“."
+    a: "Nur, wenn AwakeTab weiterhin irgendwo sichtbar ist: in der Mini-Uhr, in einem zweiten Fenster auf einem anderen Monitor oder in der Referentenansicht. Verdeckt die Präsentation den Tab vollständig, gibt der Browser den Wake Lock frei und die Anzeige zeigt „Antippen zum Fortsetzen“."
   - q: "Was genau ist die Mini-Uhr?"
     a: "Ein kleines Fenster mit der Statusanzeige, das über anderen Fenstern liegt. Es gibt es am Desktop in Chrome und Edge ab 116 sowie in Firefox ab 151, nicht in Safari und nicht unter Android; in Safari öffnet sich stattdessen ein kleines normales Fenster. Blockiert der Browser Pop-ups, erlauben Sie sie für awaketab.com."
   - q: "Warum schaltet der Beamer trotzdem ab?"
@@ -89,7 +89,7 @@ In allen drei Fällen gilt:
 
 Laut Matrix vom 9. September 2026 reicht für den nativen Lock Safari ab 16.4, Firefox ab 126, Samsung Internet ab 14 sowie Chrome oder Edge ab 84. Die Mini-Uhr gibt es am Desktop in Chrome und Edge ab 116 sowie in Firefox ab 151, nicht in Safari und nicht unter Android. Ältere Firefox-Versionen greifen nach einem Klick auf eine Video-Ersatzlösung zurück, die mehr Akku braucht.
 
-Präsentieren Sie vom iPad oder einem Android-Tablet, gilt dieselbe Regel: Der Lock hält nur, solange AwakeTab vorne ist. Schiebt sich die Folien-App in den Vordergrund, springt die Anzeige auf „Pausiert“, und das Tablet folgt wieder seiner eigenen Sperrzeit.
+Präsentieren Sie vom iPad oder einem Android-Tablet, gilt dieselbe Regel: Der Lock hält nur, solange AwakeTab vorne ist. Schiebt sich die Folien-App in den Vordergrund, springt die Anzeige auf „Antippen zum Fortsetzen“, und das Tablet folgt wieder seiner eigenen Sperrzeit.
 
 ## Grenzen, die Sie kennen sollten
 

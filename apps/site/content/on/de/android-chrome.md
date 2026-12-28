@@ -60,7 +60,7 @@ rows:
       text: "Heikler sind die eigenen Energiesparlisten mancher Hersteller. Bei Samsung heißen sie zum Beispiel „Apps im Standby“ und „Apps im Tiefschlaf“, bei anderen Marken gibt es ähnliche Menüs. Landet Chrome dort, kann das System den Tab beenden, sobald Sie die App verlassen. Beim Zurückkehren lädt die Seite dann neu, und Sie müssen die Sitzung erneut starten."
 faq:
   - q: "Bleibt das Display an, wenn ich kurz zu Maps oder YouTube springe?"
-    a: "Nein. Verlassen Sie Chrome oder wechseln Sie den Tab, gibt der Browser den Wake Lock frei, und die Anzeige zeigt „Pausiert“. Kommen Sie zurück, fordert AwakeTab ihn neu an. Legen Sie das Handy erst weg, wenn wieder „Wach“ zu sehen ist."
+    a: "Nein. Verlassen Sie Chrome oder wechseln Sie den Tab, gibt der Browser den Wake Lock frei, und die Anzeige zeigt „Antippen zum Fortsetzen“. Kommen Sie zurück, fordert AwakeTab ihn neu an. Legen Sie das Handy erst weg, wenn wieder „Wach“ zu sehen ist."
   - q: "Warum zeigt AwakeTab „Nicht wach“?"
     a: "Chrome hat den Lock abgelehnt, und die Zeile darunter nennt den Grund. Am Energiesparmodus liegt es nicht, den prüft Chrome gar nicht. Meist war der Tab beim Start nicht sichtbar, oder AwakeTab läuft eingebettet in einer Seite ohne Berechtigung für screen-wake-lock. Öffnen Sie awaketab.com direkt, lassen Sie den Tab vorne und tippen Sie auf „Wach halten“."
   - q: "Mein Samsung schließt den Tab, nachdem ich weggewechselt habe. Woran liegt das?"

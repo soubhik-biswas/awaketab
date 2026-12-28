@@ -70,7 +70,7 @@ faq:
   - q: "¿Por qué el iPhone se bloquea a los 30 segundos aunque AwakeTab está activo?"
     a: "El Modo de bajo consumo fija el Bloqueo automático en 30 segundos y pone en gris la opción Nunca. Safari no rechaza el Wake Lock por ese modo, pero aún no registramos una prueba en un dispositivo que confirme si la pantalla sigue encendida con él. Si se bloquea igual, desactívalo en Ajustes → Batería."
   - q: "¿Sigue encendida si cambio a otra app o bloqueo el iPhone?"
-    a: "No. Al salir de Safari o cambiar de pestaña, iOS libera el bloqueo y el indicador pasa a “En pausa”. Si presionas el botón lateral, el iPhone se bloquea como siempre. Vuelve a Safari para que AwakeTab lo pida de nuevo."
+    a: "No. Al salir de Safari o cambiar de pestaña, iOS libera el bloqueo y el indicador pasa a “Toca para reanudar”. Si presionas el botón lateral, el iPhone se bloquea como siempre. Vuelve a Safari para que AwakeTab lo pida de nuevo."
   - q: "¿Puedo usarlo como app desde la pantalla de inicio?"
     a: "Sí, pero el Wake Lock en apps web de la pantalla de inicio necesita iOS 18.4 o posterior. Con una versión anterior, usa AwakeTab directamente en Safari."
 honestLimit: "Solo en Safari 16.4 o posterior; el Modo de bajo consumo fuerza un Bloqueo automático de 30 segundos; cambiar de app libera el bloqueo."
@@ -103,7 +103,7 @@ Con el Modo de bajo consumo encendido, iOS fija el Bloqueo automático en 30 seg
 
 ## Qué pasa al salir de Safari
 
-iOS solo permite el Wake Lock a la pestaña que tienes enfrente. Si abres WhatsApp, cambias a otra pestaña o bajas al inicio, el navegador suelta el bloqueo en ese momento. AwakeTab no lo esconde: el indicador cambia a “En pausa” y el conteo se congela. Al volver a Safari, la sesión se reanuda y el bloqueo se solicita de nuevo. Si presionas el botón lateral, el iPhone se bloquea igual que siempre.
+iOS solo permite el Wake Lock a la pestaña que tienes enfrente. Si abres WhatsApp, cambias a otra pestaña o bajas al inicio, el navegador suelta el bloqueo en ese momento. AwakeTab no lo esconde: el indicador cambia a “Toca para reanudar” y la hora de fin no cambia. Al volver a Safari, la sesión se reanuda y el bloqueo se solicita de nuevo. Si presionas el botón lateral, el iPhone se bloquea igual que siempre.
 
 ## Otros límites en iPhone
 

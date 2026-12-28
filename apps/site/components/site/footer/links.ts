@@ -36,7 +36,6 @@ export interface IFootLink {
   href: string;
   // English-only pages, so a translated footer marks where its links lead.
   english?: boolean;
-  fresh?: boolean;
   external?: boolean;
 }
 
@@ -63,8 +62,8 @@ export function footGroups(locale: TLocale): readonly IFootGroup[] {
       id: 'product',
       links: [
         { id: 'timer', href: toolHref(locale) },
-        { id: 'faces', href: panelHref('faces', locale), fresh: true },
-        { id: 'vibes', href: panelHref('vibes', locale), fresh: true },
+        { id: 'faces', href: panelHref('faces', locale) },
+        { id: 'vibes', href: panelHref('vibes', locale) },
         page('extension', ROUTES.extension),
         page('embed', ROUTES.embed),
         page('kiosk', ROUTES.kiosk),

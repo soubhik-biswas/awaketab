@@ -1,21 +1,18 @@
-import * as s from './styles';
-
 const adsEnabled = (): boolean => process.env.NEXT_PUBLIC_ADS_ENABLED === '1';
 
-// One slot per content page, below the tool, never beside a button and never animated; drawn only when ads are on.
-export function AdSlot({ label, note }: { label: string; note: string }) {
+// One slot per article, after the text and never beside a button. Its size is fixed, so nothing moves when it fills
+// or stays empty; it is drawn only when ads are on.
+export function AdSlot({ label, empty }: { label: string; empty: string }) {
   if (!adsEnabled()) return null;
   return (
-    <div className={s.pad}>
+    <aside aria-label={label} className="mt-16 border-t border-line pt-6">
+      <p className="m-0 mb-2 type-caption text-ink-2">{label}</p>
       <div
-        role="complementary"
-        aria-label={label}
         data-ad-slot=""
-        className="flex min-h-[90px] max-w-[770px] flex-col gap-1.5 rounded-2xl border border-dashed border-input bg-secondary p-5"
+        className="flex h-[250px] w-[300px] max-w-full items-center justify-center border border-dashed border-edge type-small text-ink-2"
       >
-        <span className={s.eyebrow}>{label}</span>
-        <span className={s.body}>{note}</span>
+        {empty}
       </div>
-    </div>
+    </aside>
   );
 }

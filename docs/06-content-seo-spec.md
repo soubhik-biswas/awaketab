@@ -263,7 +263,7 @@ Each article has 3–5 questions that answer real follow-ups, 40–600 character
 
 ## 9. Share images
 
-1200 × 630. Five fixed files in `apps/site/public/og`: og-01 the default (home, tool and system pages), og-02 legal and about, og-04 Pro and sign-in, og-08 the changelog (og-03 is unused). Three templates drawn per page by `/og`: the porcelain use-case card for `/for`, the graphite guide card for devices, comparisons, guides, docs, help, hubs and product pages, and the clock card for shared links. Every image has `og:image:alt`; text stays inside the central 1100 × 560.
+1200 × 630. Fixed files in `apps/site/public/og`, drawn by `apps/site/app/dev/assets/`: og-01 the default (home, tool and system pages), og-02 legal and about, og-04 Pro and sign-in, og-08 the changelog (og-03 is unused). Three templates drawn per page by `/og`: the porcelain use-case card for `/for`, the graphite guide card for devices, comparisons, guides, docs, help, hubs and product pages, and the clock card for shared links. Every image has `og:image:alt`; text stays inside the central 1100 × 560.
 
 ---
 

@@ -26,7 +26,7 @@ function SheetOverlay({ className, ...props }: React.ComponentProps<typeof Sheet
     <SheetPrimitive.Overlay
       data-slot="sheet-overlay"
       className={cn(
-        'fixed inset-0 z-50 bg-scrim duration-base data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-fade',
+        'fixed inset-0 z-(--z-panel) bg-scrim duration-(--time-panel) data-[state=closed]:animate-out data-[state=closed]:duration-(--time-quick) data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0',
         className,
       )}
       {...props}
@@ -53,12 +53,15 @@ function SheetContent({
         data-slot="sheet-content"
         data-side={side}
         className={cn(
-          'group/sheet fixed z-50 flex flex-col gap-3 bg-sheet text-foreground shadow-e3 outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-fast data-[state=open]:animate-rise',
-          side === 'right' && 'inset-y-0 right-0 h-full w-[380px] max-w-full gap-3.5 border-l px-[22px] py-5',
-          side === 'left' && 'inset-y-0 left-0 h-full w-[380px] max-w-full gap-3.5 border-r px-[22px] py-5',
-          side === 'top' && 'inset-x-0 top-0 h-auto rounded-b-xl px-4 pt-6 pb-2.5 md:px-7',
+          'group/sheet fixed z-(--z-panel) flex flex-col gap-3 overflow-y-auto bg-sheet text-ink shadow-e3 outline-none [--hole:var(--sheet)] duration-(--time-panel) ease-out data-[state=closed]:animate-out data-[state=closed]:duration-(--time-quick) data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0',
+          (side === 'right' || side === 'left') &&
+            'inset-y-6 w-[440px] max-w-[calc(100%-40px)] rounded-panel px-6 pt-3 pb-6',
+          side === 'right' && 'end-6 data-[state=closed]:slide-out-to-right-6 data-[state=open]:slide-in-from-right-6',
+          side === 'left' && 'start-6 data-[state=closed]:slide-out-to-left-6 data-[state=open]:slide-in-from-left-6',
+          side === 'top' &&
+            'inset-x-0 top-0 max-h-[85dvh] rounded-b-sheet px-5 pt-3 pb-6 data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top',
           side === 'bottom' &&
-            'inset-x-0 bottom-0 h-auto max-h-[92dvh] rounded-t-xl px-4 pt-2.5 pb-6 md:inset-x-[60px] md:px-7',
+            'inset-x-0 bottom-0 max-h-[85dvh] rounded-t-sheet px-5 pt-3 pb-[max(24px,env(safe-area-inset-bottom))] data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom',
           className,
         )}
         {...props}
@@ -67,16 +70,16 @@ function SheetContent({
           <span
             data-slot="sheet-grabber"
             aria-hidden="true"
-            className="h-[5px] w-10 shrink-0 self-center rounded-full bg-input"
+            className="h-[5px] w-11 shrink-0 self-center rounded-full bg-edge"
           />
         ) : null}
         {children}
         {showCloseButton && (
           <SheetPrimitive.Close
             aria-label={closeLabel}
-            className="absolute top-5 right-3.5 inline-flex size-11 cursor-pointer items-center justify-center rounded-sm text-muted-foreground-strong transition-colors duration-glide ease-glide outline-none group-data-[side=bottom]/sheet:top-[27px] group-data-[side=bottom]/sheet:right-2 hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring md:group-data-[side=bottom]/sheet:right-5"
+            className="absolute end-3 top-3 inline-flex size-11 cursor-pointer items-center justify-center rounded-control border-0 bg-transparent text-ink [transition:background-color_var(--time-quick)_var(--ease-out)] hover:bg-ink/9 active:bg-ink/16 group-data-[side=bottom]/sheet:top-6"
           >
-            <XIcon className="size-5" />
+            <XIcon className="size-5" strokeWidth={1.75} aria-hidden="true" />
           </SheetPrimitive.Close>
         )}
       </SheetPrimitive.Content>
@@ -88,7 +91,7 @@ function SheetHeader({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="sheet-header"
-      className={cn('flex min-h-11 shrink-0 flex-col justify-center gap-1 pr-12', className)}
+      className={cn('flex min-h-11 shrink-0 flex-col justify-center gap-1 pe-12', className)}
       {...props}
     />
   );
@@ -102,7 +105,7 @@ function SheetTitle({ className, ...props }: React.ComponentProps<typeof SheetPr
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"
-      className={cn('text-[22px] leading-[1.2] font-extrabold tracking-[-0.02em] text-foreground', className)}
+      className={cn('type-lead leading-tight font-semibold text-ink', className)}
       {...props}
     />
   );
@@ -112,7 +115,7 @@ function SheetDescription({ className, ...props }: React.ComponentProps<typeof S
   return (
     <SheetPrimitive.Description
       data-slot="sheet-description"
-      className={cn('text-[14px] leading-[1.5] text-muted-foreground-strong', className)}
+      className={cn('type-small text-ink-2', className)}
       {...props}
     />
   );

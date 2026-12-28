@@ -45,17 +45,9 @@ export function dayDate(ms: number, lang: TToolLang = 'en', year = false): strin
 
 const MONDAY = new Date(2026, 9, 26).getTime();
 
-const weekNames = (lang: TToolLang, weekday: 'narrow' | 'long'): string[] =>
-  Array.from({ length: 7 }, (_, i) => part(MONDAY + i * 86_400_000, lang, { weekday }));
-
-// The one-letter day names under the weekly chart, Monday first.
-export function weekLetters(lang: TToolLang): string[] {
-  return weekNames(lang, 'narrow');
-}
-
-// The same days in full, for the chart's spoken summary.
+// The days of the week in full, Monday first.
 export function weekDays(lang: TToolLang): string[] {
-  return weekNames(lang, 'long');
+  return Array.from({ length: 7 }, (_, i) => part(MONDAY + i * 86_400_000, lang, { weekday: 'long' }));
 }
 
 const DAY_MS = 86_400_000;

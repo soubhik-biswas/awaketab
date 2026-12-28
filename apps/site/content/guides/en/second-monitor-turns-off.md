@@ -98,6 +98,6 @@ On a work computer these may be greyed out because IT sets them. In that case, l
 
 ## Where to put the AwakeTab tab
 
-Put it where nothing covers it. A tab in a minimised window counts as hidden, and one fully covered by another window can too; the pill then shows "Paused". A window that is visible but not focused is fine.
+Put it where nothing covers it. A tab in a minimised window counts as hidden, and one fully covered by another window can too; the pill then shows "Tap to resume". A window that is visible but not focused is fine.
 
 For a wall screen running all day, see [keeping a dashboard screen on](/for/dashboards). If you present from a laptop onto the second screen, see [presenting with AwakeTab](/for/presentations). Browser setup for each system is on [the Windows 11 page](/on/windows-11) and [the Mac page](/on/macos).

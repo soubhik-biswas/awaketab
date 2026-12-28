@@ -20,14 +20,14 @@ export default async function DevAssetsPage({
   if (isFrameId(frame)) return <AssetFrame id={frame} />;
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-8">
-      <h1 className="font-display text-2xl font-bold">Marketing images</h1>
-      <ul className="flex flex-col gap-2 font-mono text-sm">
+      <h1 className="m-0 type-title">Marketing images</h1>
+      <ul className="m-0 flex list-none flex-col gap-2 p-0 type-small">
         {FRAME_IDS.map((id) => (
           <li key={id}>
             <Link className="underline underline-offset-4" href={`/dev/assets?frame=${id}`}>
               {id}
             </Link>{' '}
-            <span className="text-muted-foreground">
+            <span className="text-ink-2">
               {FRAMES[id].w} × {FRAMES[id].h} · {FRAMES[id].tone}
             </span>
           </li>

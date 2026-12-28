@@ -1,117 +1,61 @@
 'use client';
 
-import { useState } from 'react';
-import { Check, Laptop, Monitor, Smartphone, Sparkle, Tablet, Tv, type LucideIcon } from 'lucide-react';
-import { RadioGroup } from 'radix-ui';
-import { Scene } from '@/components/scene/scene';
-import { cn } from '@/lib/utils';
-import { portalUrl, priceLabel, yearlySaving } from '@/lib/pro/plans';
-import { isLatin } from '@/lib/tool/strings';
-import { pro, type IProDevice } from '@/lib/tool/pro';
-import { isAwake } from '@/lib/wake';
-import { useGlance, useTickValue } from '../context';
-import { Group, Note, RowText, SecLabel, StepNo, Tag } from '../kit';
+import { useEffect, useState, type ReactNode } from 'react';
+import { ExternalLink, Play, Plus, Square } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { Sign } from '@/components/daylight/sign';
+import { TEXT_LINK } from '@/components/pro/flow';
+import { House } from '@/components/pro/house';
+import { LapseNote } from '@/components/pro/lapse';
+import { ScreenList, type IHere } from '@/components/pro/screen-list';
+import { Button } from '@/components/ui/button';
+import { planDate, portalUrl, priceLabel, TRIAL_DAYS } from '@/lib/pro/plans';
+import { setReminderOff } from '@/lib/pro/reminder';
+import type { IProLicense } from '@/lib/tool/pro';
+import { isAwake, type TWakeState } from '@/lib/wake';
+import { useGlance, useTickValue, type IGlance, type ITick } from '../context';
 import { PanelBody, PanelFoot } from './shell';
 
-type TPlan = 'yearly' | 'monthly';
-
-function Accent({ children }: { children: string }) {
-  const g = useGlance();
-  return (
-    <span
-      className={cn(
-        'inline-block bg-clip-text whitespace-nowrap text-transparent',
-        isLatin(g.lang) && 'pr-[.06em] font-accent text-[1.08em] font-normal tracking-[-0.01em] italic',
-      )}
-      style={{
-        backgroundImage: 'linear-gradient(100deg, var(--tg-volt) 0%, var(--tg-mint) 45%, var(--tg-violet) 100%)',
-      }}
-    >
-      {children}
-    </span>
-  );
-}
-
-function Kicker() {
-  const g = useGlance();
-  return (
-    <span className="inline-flex items-center gap-1.5 font-mono text-[12px] tracking-[.14em] text-(--tg-violet)">
-      <Sparkle className="size-3.5" fill="currentColor" strokeWidth={0} aria-hidden="true" />
-      {g.t('pro.kicker')}
-    </span>
-  );
-}
+const ADDS = ['setup', 'start', 'history', 'help'] as const;
+const STOPS = ['sync', 'start', 'history'] as const;
+const STAYS = ['look', 'data'] as const;
 
 const go = (url: string) => () => window.location.assign(url);
+// Polar opens beside the timer, so a running session is never left.
+const openPolar = () => void window.open(portalUrl(), '_blank', 'noopener');
+const focusOnMount = (el: HTMLElement | null) => {
+  el?.focus();
+};
 
-// Pro is optional and only syncs many screens. The prices stay placeholders here; checkout happens on the Pro page.
+// About Pro, from Settings: what it adds, what it costs and where to read the rest.
 export function ProPanel() {
   const g = useGlance();
-  const { t } = g;
-  const [plan, setPlan] = useState<TPlan>('yearly');
-  const heroH = g.phone ? 26 : 30;
+  const t = useTranslations('proflow.daylight.about');
+  const price = priceLabel('yearly');
+  // Someone who has read this needs no reminder about it.
+  useEffect(() => setReminderOff(true), []);
   return (
     <>
       <PanelBody>
-        <div
-          className="flex flex-col gap-2 rounded-[22px] border border-(--tg-border) p-[18px]"
-          style={{ background: 'var(--tg-pro-hero)' }}
-        >
-          <Kicker />
-          <strong className="font-display leading-[1.05] font-bold tracking-[-0.03em]" style={{ fontSize: heroH }}>
-            {t('pro.h1a')} <Accent>{t('pro.h1b')}</Accent>
-          </strong>
-          <span className="text-[13px] leading-[1.45] text-(--tg-t2)">{t('pro.d')}</span>
-        </div>
-        <RadioGroup.Root
-          value={plan}
-          onValueChange={(v) => setPlan(v as TPlan)}
-          aria-label={t('pro.plan')}
-          className="grid grid-cols-2 gap-2.5"
-        >
-          {(['yearly', 'monthly'] as const).map((p) => {
-            const on = plan === p;
-            return (
-              <RadioGroup.Item
-                key={p}
-                value={p}
-                className={cn(
-                  'tg-btn flex flex-col gap-1.5 rounded-[18px] bg-(--tg-s1) p-4 text-left text-(--tg-text)',
-                  on
-                    ? 'border-2 border-(--tg-violet) shadow-[0_0_0_4px_var(--tg-violet-soft2)]'
-                    : 'border border-(--tg-border)',
-                )}
-              >
-                <span className="flex items-center justify-between gap-2">
-                  <strong className="text-[15px] font-semibold">{t(`pro.${p}`)}</strong>
-                  {p === 'yearly' ? <Tag>{t('pro.save', { n: yearlySaving() })}</Tag> : null}
-                </span>
-                <span className="font-display text-[22px] font-bold tracking-[-0.02em]">
-                  {t(`pro.${p}Price`, { price: priceLabel(p) })}
-                </span>
-                <span className="text-[13px] leading-[1.45] text-(--tg-t2)">{t(`pro.${p}D`)}</span>
-              </RadioGroup.Item>
-            );
-          })}
-        </RadioGroup.Root>
-        <Group>
-          {[1, 2, 3, 4, 5].map((i) => (
-            <div
-              key={i}
-              className="flex min-h-[52px] items-center gap-3 px-4 py-2 [&+&]:border-t [&+&]:border-(--tg-border)"
-            >
-              <span className="flex size-[26px] flex-none items-center justify-center rounded-full bg-(--tg-violet-soft) text-(--tg-violet)">
-                <Check className="size-4" strokeWidth={2.5} aria-hidden="true" />
-              </span>
-              <span className="text-[15px] font-semibold">{t(`pro.f${i}`)}</span>
+        <p className="m-0 type-body">{t('lead')}</p>
+        <dl className="m-0 border-b border-line">
+          {ADDS.map((key) => (
+            <div key={key} className="border-t border-line py-3">
+              <dt className="font-semibold">{t(`${key}.h`)}</dt>
+              <dd className="m-0 mt-0.5 type-small text-ink-2">{t(`${key}.d`)}</dd>
             </div>
           ))}
-        </Group>
-        <Note>{t('pro.note', { price: priceLabel('yearly') })}</Note>
+        </dl>
+        <p className="m-0 type-small">
+          <b className="font-bold">{t('price', { price })}</b> {t('terms', { days: TRIAL_DAYS })}
+        </p>
+        <a href="/pro" className={`${TEXT_LINK} inline-flex min-h-11 items-center self-start type-small font-medium`}>
+          {t('more')}
+        </a>
       </PanelBody>
       <PanelFoot
-        primary={{ label: t('pro.trial'), go: go(`/pro/checkout?plan=${plan}#account`) }}
-        secondary={{ label: t('pro.later'), go: () => g.a.close() }}
+        primary={{ label: t('try', { days: TRIAL_DAYS }), go: go('/pro/checkout?plan=yearly') }}
+        secondary={{ label: t('later'), go: () => g.a.close() }}
       />
     </>
   );
@@ -119,244 +63,246 @@ export function ProPanel() {
 
 export function ProDonePanel() {
   const g = useGlance();
-  const { t } = g;
+  const t = useTranslations('proflow.daylight.welcome');
   return (
     <>
       <PanelBody>
-        <div className="flex flex-col items-center gap-2.5 py-2 text-center">
-          <Scene scene="success" theme={g.night ? 'dark' : 'light'} width={240} decorative />
-          <strong
-            className="font-display leading-[1.05] font-bold tracking-[-0.03em]"
-            style={{ fontSize: g.phone ? 26 : 30 }}
-          >
-            {t('proDone.h1a')} <Accent>{t('proDone.h1b')}</Accent>
-          </strong>
-          <span className="text-[13px] leading-[1.45] text-(--tg-t2)">{t('proDone.d')}</span>
+        <div className="mx-auto w-full max-w-[260px]">
+          <House lit="first" tall />
         </div>
-        <Group>
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="flex gap-3.5 px-4 py-3.5 [&+&]:border-t [&+&]:border-(--tg-border)">
-              <StepNo>{i}</StepNo>
-              <RowText title={t(`proDone.s${i}`)} desc={t(`proDone.s${i}d`)} />
-            </div>
-          ))}
-        </Group>
+        <h3 className="m-0 mt-2 type-heading">{t('h')}</h3>
+        <p className="m-0">{t('d')}</p>
       </PanelBody>
       <PanelFoot
-        primary={{ label: t('proDone.back'), go: () => g.a.close() }}
-        secondary={{ label: t('proDone.manage'), go: () => g.a.open('plan') }}
+        primary={{ label: t('back'), go: () => g.a.close() }}
+        secondary={{ label: t('screens'), go: () => g.a.open('devices') }}
       />
     </>
   );
 }
 
-function PlanRow({
-  title,
-  desc,
-  value,
-  danger = false,
-  onClick,
-}: {
-  title: string;
-  desc: string;
-  value?: string;
-  danger?: boolean;
-  onClick?: () => void;
-}) {
+function Row({ title, desc, children }: { title: string; desc: string; children: ReactNode }) {
   return (
-    <div className="flex min-h-[60px] items-center gap-3.5 px-4 py-2.5 [&+&]:border-t [&+&]:border-(--tg-border)">
-      <RowText title={<span className={danger ? 'text-(--tg-red)' : undefined}>{title}</span>} desc={desc} />
-      {value ? (
-        <button
-          type="button"
-          onClick={onClick}
-          className={cn(
-            'tg-btn h-11 rounded-[12px] border-0 bg-transparent px-2 text-[14px] font-semibold whitespace-nowrap',
-            danger ? 'text-(--tg-red)' : 'text-(--tg-violet)',
-          )}
-        >
-          {value}
-        </button>
-      ) : null}
+    <div className="flex min-h-[60px] flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line py-2">
+      <div className="min-w-0 flex-[1_1_150px] leading-[1.4]">
+        <b className="block font-semibold">{title}</b>
+        <span className="type-small text-ink-2">{desc}</span>
+      </div>
+      {children}
     </div>
+  );
+}
+
+function PolarButton({ label }: { label: string }) {
+  const t = useTranslations('proflow.daylight');
+  return (
+    <Button asChild variant="secondary">
+      <a href={portalUrl()} target="_blank" rel="noopener">
+        <ExternalLink aria-hidden="true" />
+        {label}
+        <span className="sr-only">{t('newTab')}</span>
+      </a>
+    </Button>
+  );
+}
+
+function NoPro() {
+  const g = useGlance();
+  const t = useTranslations('proflow.daylight.none');
+  return (
+    <>
+      <PanelBody>
+        <div className="rounded-panel border-[1.5px] border-dashed border-edge p-5">
+          <h3 className="m-0 type-subhead">{t('h')}</h3>
+          <p className="m-0 mt-1.5">{t('d')}</p>
+        </div>
+      </PanelBody>
+      <PanelFoot
+        primary={{ label: t('about'), go: () => g.a.open('pro') }}
+        secondary={{ label: t('key'), go: go('/pro/activate') }}
+      />
+    </>
+  );
+}
+
+function Plan({ license, back, onCancel }: { license: IProLicense; back: boolean; onCancel: () => void }) {
+  const g = useGlance();
+  const t = useTranslations('proflow.daylight.plan');
+  const { plan, periodEnd, lapse } = license;
+  const end = planDate(lapse || periodEnd === null ? license.until : periodEnd, g.lang);
+  const { devices, list, maxDevices } = g.pro;
+  return (
+    <PanelBody>
+      {lapse ? (
+        <LapseNote license={license} />
+      ) : (
+        <div className="mb-2">
+          <h3 className="m-0 type-heading">{t('on')}</h3>
+          <p className="m-0 mt-1.5">
+            {plan === 'lifetime'
+              ? t('lifetime')
+              : `${t(`now.${plan}`, { price: priceLabel(plan) })} ${t('until', { date: end })}`}
+          </p>
+        </div>
+      )}
+      <div className="border-t border-line">
+        {lapse ? null : (
+          <Row title={t('card')} desc={t('byPolar')}>
+            <PolarButton label={t('update')} />
+          </Row>
+        )}
+        <Row
+          title={t('screens')}
+          desc={list === 'ready' ? t('used', { n: devices.length, max: maxDevices }) : t('upTo', { max: maxDevices })}
+        >
+          <Button type="button" variant="secondary" onClick={() => g.a.open('devices')}>
+            {t('see')}
+          </Button>
+        </Row>
+        <Row title={t('receipts')} desc={t('receiptsD')}>
+          <PolarButton label={t('seeReceipts')} />
+        </Row>
+        {plan === 'lifetime' || lapse === 'lapsed' ? null : (
+          <Row title={t('cancel')} desc={t('stays', { date: end })}>
+            <Button ref={back ? focusOnMount : null} type="button" variant="secondary" onClick={onCancel}>
+              {t('cancel')}
+            </Button>
+          </Row>
+        )}
+      </div>
+    </PanelBody>
+  );
+}
+
+function List({ title, items }: { title: string; items: readonly string[] }) {
+  return (
+    <>
+      <h4 className="m-0 mt-3 type-body font-bold">{title}</h4>
+      <ul className="m-0 list-disc ps-5 leading-[1.45] [&>li]:py-[3px]">
+        {items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+// Cancelling itself happens at Polar. This view says what it changes first, and never that it is done.
+function Cancel({ license, onKeep }: { license: IProLicense; onKeep: () => void }) {
+  const g = useGlance();
+  const t = useTranslations('proflow.daylight.cancel');
+  const end = license.lapse || license.periodEnd === null ? license.until : license.periodEnd;
+  return (
+    <>
+      <PanelBody>
+        <h3 ref={focusOnMount} tabIndex={-1} className="m-0 type-heading text-balance outline-none">
+          {t('h', { date: planDate(end, g.lang) })}
+        </h3>
+        <p className="m-0">{t('d')}</p>
+        <List title={t('stops')} items={STOPS.map((key) => t(`stop.${key}`))} />
+        <List title={t('stays')} items={STAYS.map((key) => t(`stay.${key}`))} />
+      </PanelBody>
+      <PanelFoot
+        primary={{ label: t('keep'), go: onKeep }}
+        secondary={{ label: t('go'), icon: ExternalLink, danger: true, go: openPolar }}
+      />
+    </>
   );
 }
 
 export function PlanPanel() {
   const g = useGlance();
-  const { t } = g;
-  const acct = g.pro.account;
-  const via = t(`settings.via.${acct?.method ?? 'google'}`);
-  const date = g.pro.account?.renewsOn || '—';
-  const plan = acct?.plan ?? 'yearly';
-  const price = plan === 'monthly' ? priceLabel('monthly') : priceLabel('yearly');
-  const portal = () => window.location.assign(pro.billingUrl());
+  const [view, setView] = useState<'plan' | 'cancel' | 'back'>('plan');
+  const { license } = g.pro;
+  if (!license) return <NoPro />;
+  if (view === 'cancel') return <Cancel license={license} onKeep={() => setView('back')} />;
+  return <Plan license={license} back={view === 'back'} onCancel={() => setView('cancel')} />;
+}
+
+// The exact status words of the timer.
+function statusWords(g: IGlance, tick: ITick): string {
+  const { t, st, indef } = g;
+  const time = g.until(tick.endsAt);
+  switch (st) {
+    case 'idle':
+    case 'starting':
+    case 'needsyou':
+    case 'unsupported':
+      return t(`pill.${st}`);
+    case 'running':
+      return indef ? t('pill.awakeOpen') : t('pill.awake', { time });
+    case 'fallback':
+      return indef ? t('pill.fallbackOpen') : t('pill.fallback', { time });
+    case 'paused':
+      return indef ? t('pill.pausedOpen') : t('pill.paused', { dur: g.dur(tick.remain) });
+    case 'blocked':
+      return t('pill.blocked', { reason: t(`reason.${g.reason}`) });
+    case 'ended':
+      return t('pill.ended', { time: g.time(g.endedAt ?? tick.now) });
+  }
+}
+
+const LIGHT: Record<TWakeState, { slat: number; glow: number } | null> = {
+  idle: { slat: 0.2, glow: 0.6 },
+  starting: { slat: 0.42, glow: 0.85 },
+  running: { slat: 1, glow: 0.93 },
+  fallback: { slat: 1, glow: 0.93 },
+  paused: { slat: 0.5, glow: 0.8 },
+  needsyou: { slat: 1, glow: 0.4 },
+  blocked: null,
+  unsupported: null,
+  ended: { slat: 0.2, glow: 0.6 },
+};
+
+function HereAction() {
+  const g = useGlance();
+  const t = useTranslations('proflow.daylight.screens');
+  // While the browser is asked or has said no, the timer beside the panel has the next step.
+  if (g.st === 'starting' || g.st === 'blocked') return null;
+  const [Icon, label, press] = isAwake(g.st)
+    ? ([Square, t('stop'), g.a.stop] as const)
+    : g.st === 'paused' || g.st === 'needsyou'
+      ? ([Play, t('resume'), g.a.resume] as const)
+      : ([Play, t('start'), g.a.start] as const);
   return (
-    <>
-      <PanelBody>
-        <div className="flex items-center gap-3.5 rounded-[18px] border border-(--tg-border) bg-(--tg-s1) px-4 py-3.5">
-          <span className="flex size-11 flex-none items-center justify-center rounded-full bg-[linear-gradient(135deg,var(--tg-volt),var(--tg-violet))] text-[18px] font-bold text-(--tg-on-violet)">
-            {(acct?.name || via).charAt(0).toUpperCase()}
-          </span>
-          <RowText title={t('settings.signedIn', { via })} desc={t(`plan.renews.${plan}`, { date })} />
-          <Tag>{t('plan.active')}</Tag>
-        </div>
-        <SecLabel>{t('plan.plan')}</SecLabel>
-        <Group>
-          <PlanRow
-            title={t(`plan.${plan}`)}
-            desc={t(`plan.${plan}D`, { date, price })}
-            value={t('plan.change')}
-            onClick={portal}
-          />
-          <PlanRow title={t('plan.payment')} desc={t('plan.paymentD')} value={t('plan.update')} onClick={portal} />
-          <PlanRow
-            title={t('plan.screens')}
-            desc={t('plan.screensD', { n: g.pro.devices.length, max: g.pro.maxDevices })}
-            value={t('plan.manage')}
-            onClick={() => g.a.open('devices')}
-          />
-          <PlanRow
-            title={t('plan.cancel')}
-            desc={t('plan.cancelD', { date })}
-            value={t('plan.cancelBtn')}
-            danger
-            onClick={portal}
-          />
-        </Group>
-        <SecLabel>{t('plan.receipts')}</SecLabel>
-        {g.ui.qa.samples ? (
-          <Group>
-            <PlanRow title={date} desc={t('plan.r1')} value={t('plan.download')} onClick={portal} />
-            <PlanRow title={date} desc={t('plan.r2')} value={t('plan.download')} onClick={portal} />
-          </Group>
-        ) : (
-          // Receipts live with the payment provider, so the list is its portal rather than a copy kept here.
-          <Group>
-            <PlanRow
-              title={t('plan.allReceipts')}
-              desc={t('plan.allReceiptsD')}
-              value={t('plan.open')}
-              onClick={() => window.location.assign(portalUrl())}
-            />
-          </Group>
-        )}
-        <Note>{t('plan.note')}</Note>
-      </PanelBody>
-      <PanelFoot
-        primary={{ label: t('plan.done'), go: () => g.a.close() }}
-        secondary={{ label: t('plan.receipt'), go: portal }}
-      />
-    </>
+    <Button type="button" variant="secondary" onClick={() => press()}>
+      <Icon className="fill-current" aria-hidden="true" />
+      {label}
+    </Button>
   );
 }
 
-const KIND_ICON: Record<IProDevice['kind'], LucideIcon> = {
-  laptop: Laptop,
-  desktop: Monitor,
-  tablet: Tablet,
-  phone: Smartphone,
-};
-
-interface IScreenRow {
-  name: string;
-  icon: LucideIcon;
-  status: string;
-  awake: boolean;
-  btn: 'stop' | 'start' | null;
-}
-
-const SAMPLE: IScreenRow[] = [
-  { name: 'This laptop', icon: Laptop, status: 'Awake · until 12:01 PM', awake: true, btn: 'stop' },
-  { name: 'Kitchen iPad', icon: Tablet, status: 'Awake · 22 min left', awake: true, btn: 'stop' },
-  { name: 'Living-room TV', icon: Tv, status: 'Asleep · last used yesterday', awake: false, btn: 'start' },
-];
-
-// Your screens: this device is live and can start or stop here; the others show when they were added, because
-// there is no presence service to reach them yet.
+// Your screens: this one with its real state and its button. The others show when they last checked in, because the
+// server cannot say whether they are awake.
 export function DevicesPanel() {
   const g = useGlance();
-  const { t } = g;
-  const here = isAwake(g.st);
-  const until = useTickValue((tick) => g.time(tick.endsAt));
-  const rows: IScreenRow[] = g.ui.qa.samples
-    ? SAMPLE
-    : g.pro.devices.map((d) => ({
-        name: d.name,
-        icon: KIND_ICON[d.kind],
-        status: d.current ? (here ? t('pill.awake', { time: until }) : t('devices.asleep')) : d.detail,
-        awake: d.current && here,
-        btn: d.current ? (here ? 'stop' : 'start') : null,
-      }));
-  const awake = rows.filter((r) => r.awake).length;
+  const t = useTranslations('proflow.daylight.screens');
+  const [adding, setAdding] = useState(false);
+  const words = useTickValue((tick) => statusWords(g, tick));
+  // The small window moves in fiftieths, so the list is not drawn again every second.
+  const p = useTickValue((tick) => Math.round((tick.passed / Math.max(1, tick.span)) * 50) / 50);
+  const light = LIGHT[g.st];
+  const { devices, list, maxDevices } = g.pro;
+  if (list === 'none') return <NoPro />;
+  const here: IHere = {
+    status: (
+      <span className="flex items-start gap-1.5 [--hole:var(--sheet)]">
+        <Sign state={g.st} className="mt-0.5" />
+        {words}
+      </span>
+    ),
+    light: light ? { p, ...light } : null,
+    action: <HereAction />,
+  };
+  const canAdd = list === 'ready' && devices.length > 1 && devices.length < maxDevices && !adding;
   return (
     <>
       <PanelBody>
-        <div
-          className="flex flex-col gap-2 rounded-[22px] border border-(--tg-border) p-[18px]"
-          style={{ background: 'var(--tg-week)' }}
-        >
-          <span className="font-mono text-[12px] tracking-[.14em] text-(--tg-t2)">
-            {t('devices.kicker', { n: rows.length, max: g.pro.maxDevices })}
-          </span>
-          <strong className="font-display text-[26px] font-bold tracking-[-0.03em]">
-            {rows.length ? t('devices.awake', { n: awake }) : t('devices.none')}
-          </strong>
-          <span className="text-[13px] leading-[1.45] text-(--tg-t2)">
-            {rows.length ? t('devices.d') : t('devices.noneD')}
-          </span>
+        <div>
+          <ScreenList here={here} adding={adding} />
         </div>
-        {rows.map((r) => {
-          const Icon = r.icon;
-          return (
-            <div
-              key={r.name}
-              className="flex items-center gap-3.5 rounded-[18px] border border-(--tg-border) bg-(--tg-s1) px-3.5 py-3"
-            >
-              <span className="flex size-11 flex-none items-center justify-center rounded-[14px] bg-(--tg-s2) text-(--tg-text)">
-                <Icon className="size-5" strokeWidth={2} aria-hidden="true" />
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
-                <strong className="text-[15px] font-semibold">{r.name}</strong>
-                <span
-                  className={cn(
-                    'inline-flex items-center gap-2 text-[13px]',
-                    r.awake ? 'text-(--tg-volt)' : 'text-(--tg-t2)',
-                  )}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={cn('size-2 rounded-full', r.awake ? 'bg-(--tg-volt)' : 'border-2 border-(--tg-t3)')}
-                  />
-                  {r.status}
-                </span>
-              </span>
-              {r.btn ? (
-                <button
-                  type="button"
-                  onClick={() => (r.btn === 'stop' ? g.a.stop() : g.a.start())}
-                  className={cn(
-                    'tg-btn inline-flex h-11 flex-none items-center rounded-[12px] px-3.5 text-[14px] font-bold',
-                    r.btn === 'start'
-                      ? 'border border-transparent bg-(--tg-violet) text-(--tg-on-violet)'
-                      : 'border border-(--tg-border) bg-(--tg-s2) text-(--tg-text)',
-                  )}
-                >
-                  {t(`devices.${r.btn}`)}
-                </button>
-              ) : null}
-            </div>
-          );
-        })}
-        <Note>{t('devices.note')}</Note>
       </PanelBody>
-      <PanelFoot
-        primary={{
-          label: g.pro.isPro || g.ui.qa.samples ? t('devices.add') : t('settings.seePro'),
-          go: g.pro.isPro || g.ui.qa.samples ? () => void pro.addDevice() : () => g.a.open('pro'),
-        }}
-        secondary={{ label: t('devices.done'), go: () => g.a.close() }}
-      />
+      {canAdd ? <PanelFoot primary={{ label: t('add.go'), icon: Plus, go: () => setAdding(true) }} /> : null}
     </>
   );
 }

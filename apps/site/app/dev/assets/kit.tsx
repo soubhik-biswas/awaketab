@@ -2,53 +2,12 @@
 
 import type { ComponentProps, CSSProperties, ReactNode } from 'react';
 import { Mark } from '@/components/brand/mark';
+import { WindowLight } from '@/components/daylight/window-light';
 import { Face } from '@/components/face';
 import { VibeScene } from '@/components/tool/vibe-scene';
 import type { TVibe } from '@/lib/tool/settings';
 
 export type TTone = 'dark' | 'light';
-type TVars = CSSProperties & Record<`--${string}`, string>;
-
-const TOKENS = {
-  dark: {
-    bg: '#05060a',
-    ink: '#f2f4fa',
-    lamp: '#3df58e',
-    mute: '#a6afc2',
-    grad: '#54f3a3, #7f8cce 60%, #8379d4',
-    grid: 'rgba(255,255,255,.022)',
-    glowA: '#0e2d1f',
-    glowB: '#241c4b',
-  },
-  light: {
-    bg: '#f4f4f9',
-    ink: '#0b1020',
-    lamp: '#117a3b',
-    mute: '#4b5165',
-    grad: '#10824c, #5f67ce 60%, #6f5be3',
-    grid: 'rgba(11,16,32,.045)',
-    glowA: '#dbebe6',
-    glowB: '#e2dcf8',
-  },
-} as const;
-
-export const VIOLET = '#6633f5';
-export const VIOLET_FILL = 'linear-gradient(180deg, #a98cff, #8f6dff)';
-export const VIOLET_INK = '#120b2e';
-
-// The CSS variables every text helper reads, set once on the frame root.
-export const toneVars = (tone: TTone): TVars => {
-  const t = TOKENS[tone];
-  return {
-    '--a-bg': t.bg,
-    '--a-ink': t.ink,
-    '--a-lamp': t.lamp,
-    '--a-mute': t.mute,
-    '--a-grad': t.grad,
-    background: t.bg,
-    color: t.ink,
-  };
-};
 
 // The session every face shows: 38:12 left at 11:03:48 AM, ending at 11:42 AM; a ready face shows the full hour.
 const RUN = { state: 'running', remain: 2292, total: 3600, nowSec: 39_828, motion: 'off' } as const;
@@ -71,35 +30,15 @@ export function FaceAt({
   );
 }
 
-export function Backdrop({ tone, hairline = tone === 'dark' }: { tone: TTone; hairline?: boolean }) {
-  const t = TOKENS[tone];
+// The wall with window light on it. `p` is where the light begins, as a share of the width; `plain` leaves the
+// upright bars out, so none runs through a centred headline.
+export function Backdrop({ p, plain = false }: { p: number; plain?: boolean }) {
   return (
-    <div aria-hidden="true" style={{ position: 'absolute', inset: 0 }}>
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          background: [
-            `linear-gradient(90deg, ${t.grid} 1px, transparent 1px) 0 0 / 56px 56px`,
-            `linear-gradient(180deg, ${t.grid} 1px, transparent 1px) 0 0 / 56px 56px`,
-            `radial-gradient(ellipse 40% 50% at 0% 0%, ${t.glowA}, transparent)`,
-            `radial-gradient(ellipse 32% 34% at 100% 100%, ${t.glowB}, transparent)`,
-            t.bg,
-          ].join(', '),
-        }}
+    <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(100deg,var(--wall),var(--wall-hi))]">
+      <WindowLight
+        p={p}
+        className={plain ? '[--light-bar:0px] [--light-pane:4000px]' : '[--light-bar:26px] [--light-pane:230px]'}
       />
-      {hairline ? (
-        <div
-          style={{
-            position: 'absolute',
-            left: 0,
-            top: 0,
-            right: 0,
-            height: 1,
-            background: 'linear-gradient(90deg, #175535, #248752 25%, #2b7f78 40%, #55608e 60%, #4b3c79 75%, #1c172e)',
-          }}
-        />
-      ) : null}
     </div>
   );
 }
@@ -133,72 +72,26 @@ export function Text({ x = 0, y, center = false, className, style, children }: I
   );
 }
 
-export function Eyebrow({
-  size,
-  track = '.18em',
-  ...p
-}: Omit<ITextProps, 'className'> & { size: number; track?: string }) {
-  return (
-    <Text
-      {...p}
-      className="font-mono uppercase"
-      style={{
-        fontSize: size,
-        fontWeight: 500,
-        letterSpacing: track,
-        color: 'var(--a-lamp)',
-        ...(p.center ? { paddingLeft: track } : {}),
-        ...p.style,
-      }}
-    />
-  );
+export function Eyebrow({ size, ...p }: Omit<ITextProps, 'className'> & { size: number }) {
+  return <Text {...p} className="text-ink-2" style={{ fontSize: size, fontWeight: 500, ...p.style }} />;
 }
 
 export function Headline({ size, ...p }: Omit<ITextProps, 'className'> & { size: number }) {
   return (
     <Text
       {...p}
-      className="font-display"
-      style={{ fontSize: size, fontWeight: 800, letterSpacing: '-0.04em', color: 'var(--a-ink)', ...p.style }}
+      className="text-ink"
+      style={{ fontSize: size, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1.05, ...p.style }}
     />
-  );
-}
-
-export function Accent({ children }: { children: ReactNode }) {
-  return (
-    <span
-      className="font-accent italic"
-      style={{
-        display: 'inline-block',
-        fontWeight: 400,
-        fontSize: '1.08em',
-        letterSpacing: '-0.01em',
-        paddingRight: '.06em',
-        backgroundImage: 'linear-gradient(90deg, var(--a-grad))',
-        WebkitBackgroundClip: 'text',
-        backgroundClip: 'text',
-        color: 'transparent',
-      }}
-    >
-      {children}
-    </span>
-  );
-}
-
-export function Domain({ size }: { size: number }) {
-  return (
-    <span className="font-mono" style={{ fontSize: size }}>
-      awaketab.com
-    </span>
   );
 }
 
 function Footer({ x, y, children }: { x: number; y: number; children: ReactNode }) {
   return (
-    <Text x={x} y={y} className="font-sans" style={{ fontSize: 19, color: 'var(--a-mute)' }}>
+    <Text x={x} y={y} className="text-ink-2" style={{ fontSize: 21, fontWeight: 500 }}>
       {children}
-      <span style={{ margin: '0 12px' }}>•</span>
-      <Domain size={16} />
+      <span style={{ margin: '0 10px' }}>·</span>
+      <span className="text-ink">awaketab.com</span>
     </Text>
   );
 }
@@ -247,9 +140,9 @@ export function OgText({
 }) {
   return (
     <>
-      <Backdrop tone={tone} />
+      <Backdrop p={0.5} />
       <Logo tone={tone} x={76} y={80} size={32} />
-      <Eyebrow x={72} y={180} size={15}>
+      <Eyebrow x={74} y={180} size={21}>
         {eyebrow}
       </Eyebrow>
       <Headline x={72} y={242} size={68}>
@@ -267,14 +160,12 @@ export function OgText({
 
 // The centred header of the Product Hunt and Chrome Web Store templates.
 export function CentredHeader({
-  tone,
   eyebrow,
   eyebrowY,
   headline,
   headlineY,
   size = 52,
 }: {
-  tone: TTone;
   eyebrow: string;
   eyebrowY: number;
   headline: ReactNode;
@@ -283,8 +174,8 @@ export function CentredHeader({
 }) {
   return (
     <>
-      <Backdrop tone={tone} />
-      <Eyebrow center y={eyebrowY} size={14} track=".25em">
+      <Backdrop p={0.08} plain />
+      <Eyebrow center y={eyebrowY} size={19}>
         {eyebrow}
       </Eyebrow>
       <Headline center y={headlineY} size={size}>
@@ -306,67 +197,20 @@ interface IBrowserProps {
 
 // The browser window the tool screenshots sit in; the content area keeps the tool's 1440 × 900 shape.
 export function BrowserFrame({ x, y, w, tone, url = 'awaketab.com', urlW = 114, children }: IBrowserProps) {
-  const dark = tone === 'dark';
   const cw = w - 2;
   const ch = Math.round(cw / 1.6);
-  const line = dark ? 'rgba(255,255,255,.09)' : '#d4d4db';
   return (
     <div
-      style={{
-        position: 'absolute',
-        left: x,
-        top: y,
-        width: w,
-        height: ch + 42,
-        boxSizing: 'border-box',
-        borderRadius: 22,
-        border: `1px solid ${line}`,
-        background: dark ? '#12141c' : '#ffffff',
-        boxShadow: dark
-          ? '0 40px 90px -24px rgba(0,0,0,.75), 0 12px 30px -12px rgba(0,0,0,.5)'
-          : '0 40px 90px -30px rgba(40,44,90,.3), 0 10px 28px -14px rgba(40,44,90,.18)',
-        overflow: 'hidden',
-      }}
+      className={`${tone} overflow-hidden rounded-panel border border-line bg-sheet text-ink shadow-e3`}
+      style={{ position: 'absolute', left: x, top: y, width: w, height: ch + 42, boxSizing: 'border-box' }}
     >
-      <div
-        style={{
-          position: 'relative',
-          height: 40,
-          boxSizing: 'border-box',
-          borderBottom: `1px solid ${line}`,
-        }}
-      >
+      <div className="relative h-10 border-b border-line">
         {[22, 40, 58].map((cx) => (
-          <span
-            key={cx}
-            style={{
-              position: 'absolute',
-              left: cx - 5,
-              top: 14,
-              width: 10,
-              height: 10,
-              borderRadius: '50%',
-              background: dark ? 'rgba(255,255,255,.2)' : '#d4d4db',
-            }}
-          />
+          <span key={cx} className="absolute top-3.5 size-2.5 rounded-full bg-line" style={{ left: cx - 5 }} />
         ))}
         <span
-          className="font-mono"
-          style={{
-            position: 'absolute',
-            left: '50%',
-            top: 7,
-            width: urlW,
-            height: 24,
-            transform: 'translateX(-50%)',
-            borderRadius: 12,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: 13,
-            background: dark ? 'rgba(255,255,255,.06)' : '#f0f0f5',
-            color: dark ? '#a6afc2' : '#4b5165',
-          }}
+          className="absolute top-2 left-1/2 flex h-6 -translate-x-1/2 items-center justify-center rounded-key bg-well text-[13px] text-ink-2"
+          style={{ width: urlW }}
         >
           {url}
         </span>
@@ -377,7 +221,7 @@ export function BrowserFrame({ x, y, w, tone, url = 'awaketab.com', urlW = 114, 
           width: cw,
           height: ch,
           overflow: 'hidden',
-          borderRadius: '0 0 21px 21px',
+          borderRadius: '0 0 17px 17px',
         }}
       >
         {children}
@@ -415,54 +259,46 @@ interface IVibeTileProps {
   y: number;
   w: number;
   h: number;
-  r: number;
   fs: number;
   inset: number;
-  border?: string;
   children?: ReactNode;
 }
 
-export function VibeTile({ vibe, label, x, y, w, h, r, fs, inset, border, children }: IVibeTileProps) {
+export function VibeTile({ vibe, label, x, y, w, h, fs, inset, children }: IVibeTileProps) {
   return (
     <div
-      style={{
-        position: 'absolute',
-        left: x,
-        top: y,
-        width: w,
-        height: h,
-        borderRadius: r,
-        overflow: 'hidden',
-        isolation: 'isolate',
-        boxShadow: '0 24px 48px -20px rgba(0,0,0,.7)',
-      }}
+      className="absolute isolate overflow-hidden rounded-panel border border-edge bg-wall text-ink shadow-e2"
+      style={{ left: x, top: y, width: w, height: h }}
     >
-      <VibeScene vibe={vibe} night motion="still" still />
+      <VibeScene vibe={vibe} />
       {children}
       <span
-        className="font-sans"
-        style={{
-          position: 'absolute',
-          left: inset,
-          bottom: inset,
-          fontSize: fs,
-          fontWeight: 700,
-          lineHeight: 1,
-          color: '#ffffff',
-        }}
+        className="absolute inset-x-0 bottom-0 bg-sheet font-semibold"
+        style={{ padding: `${String(inset * 0.7)}px ${String(inset)}px`, fontSize: fs, lineHeight: 1.2 }}
       >
         {label}
       </span>
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          inset: 0,
-          borderRadius: r,
-          border: `1px solid ${border ?? 'rgba(255,255,255,.1)'}`,
-          pointerEvents: 'none',
-        }}
-      />
     </div>
   );
+}
+
+// The main button as a picture.
+export function MainButton({ x, y, w, h, size, children }: IButtonProps) {
+  return (
+    <div
+      className="absolute flex items-center justify-center gap-2.5 rounded-control bg-action font-semibold text-on-action shadow-e2"
+      style={{ left: x, top: y, width: w, height: h, fontSize: size }}
+    >
+      {children}
+    </div>
+  );
+}
+
+interface IButtonProps {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  size: number;
+  children: ReactNode;
 }

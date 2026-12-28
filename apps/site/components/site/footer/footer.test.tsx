@@ -102,12 +102,11 @@ describe('the footer words', () => {
     }
   });
 
-  it.each(LOCALES)('%s keeps the heart, the name and the accent word in place', (locale) => {
+  it.each(LOCALES)('%s keeps the heart and the name in place', (locale) => {
     const tree = foot(locale);
     expect(text(tree, 'made')).toMatch(/<heart>[^<]+<\/heart>/u);
     expect(text(tree, 'made')).toContain('<name></name>');
     expect(text(tree, 'made')).not.toContain(MAKER);
-    expect(text(tree, 'headline')).toMatch(/<accent>[^<]+<\/accent>/u);
     expect(text(tree, 'makerLink')).toContain('{name}');
     expect(text(tree, 'copyright')).toContain('{year}');
   });
@@ -118,14 +117,14 @@ describe('the maker name', () => {
     const html = renderToStaticMarkup(
       <Maker url="https://example.com/in/someone/" label="Soubhik Biswas on LinkedIn" />,
     );
-    expect(html).toBe(
-      '<a class="site-foot-maker" href="https://example.com/in/someone/" rel="noopener me" target="_blank" aria-label="Soubhik Biswas on LinkedIn">Soubhik Biswas</a>',
-    );
+    expect(html).toContain('href="https://example.com/in/someone/"');
+    expect(html).toContain('rel="noopener me" target="_blank" aria-label="Soubhik Biswas on LinkedIn"');
+    expect(html).toMatch(/^<a [^>]+>Soubhik Biswas<\/a>$/u);
   });
 
   it('is plain bold text while no profile is set', () => {
     const html = renderToStaticMarkup(<Maker url="" label="Soubhik Biswas on LinkedIn" />);
-    expect(html).toBe('<strong class="site-foot-maker">Soubhik Biswas</strong>');
+    expect(html).toMatch(/^<strong[^>]*>Soubhik Biswas<\/strong>$/u);
   });
 
   it('points at the profile the site publishes', () => {

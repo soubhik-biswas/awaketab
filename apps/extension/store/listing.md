@@ -55,7 +55,7 @@ Keeps the computer's display awake for a length of time the user chooses, and sh
 | `alarms` | Ends the session at the chosen time and updates the time left on the icon badge, even when the popup is closed. |
 | `storage` | Saves settings, presets, the chosen face and session history on this device. |
 | `offscreen` | Plays the optional end-of-session chime, which needs an audio context. |
-| `activeTab` | Used only when the user clicks 'Add this site' in Options, to read the current site's address. |
+| `activeTab` | Used only after the user clicks the AwakeTab icon on a site, so that Options can offer to add that site's address. |
 | `optional host permissions` | Requested one site at a time, only for sites the user adds to 'Always keep these sites awake', so the extension can tell when that site is open. Page content is never read. |
 
 **Remote code:** No. All code ships inside the package.
@@ -72,11 +72,11 @@ Keeps the computer's display awake for a length of time the user chooses, and sh
 
 ## Images
 
-The store kit from the marketing board, used as exported. Do not regenerate or edit these files; if the product UI changes, re-export them from the board.
+Drawn by the site's own components on the development page `/dev/assets?frame=<name>` (`apps/site/app/dev/assets/`), so they show the real product. Do not edit the files by hand; when the product changes, draw them again from that page.
 
 | File (`store/glance/chrome-web-store/`) | Size | Field |
 |---|---|---|
-| `cws-01.png` … `cws-05.png` | 1280 × 800 | Screenshots, in that order (dark, light, dark, dark, light) |
+| `cws-01.png` … `cws-05.png` | 1280 × 800 | Screenshots, in that order (light, dark, light, light, light) |
 | `promo-small-440x280.png` | 440 × 280 | Small promo tile (required) |
 | `promo-marquee-1400x560.png` | 1400 × 560 | Marquee promo tile |
 | `icon-128.png` | 128 × 128, transparent | Store icon (96 px artwork, 16 px padding) |

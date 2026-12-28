@@ -26,6 +26,8 @@ export interface IToolSettings {
   keepControls: boolean;
   // Open the mini clock when the person leaves the tab during a session, where the browser allows it.
   autoMini: boolean;
+  // Single-key shortcuts (Space, F, V…); speech control and some screen readers need them off.
+  oneKeys: boolean;
 }
 
 export const SETTINGS_KEY = 'at.v1.settings';
@@ -42,11 +44,12 @@ const TOOL_DEFAULTS: IToolSettings = {
   chime: 'two',
   dim: false,
   theme: 'auto',
-  vibe: 'aurora',
+  vibe: 'calm',
   motion: 'calm',
   ambientOn: false,
   keepControls: false,
   autoMini: true,
+  oneKeys: true,
 };
 
 const PRESET_SEC: Record<Exclude<TPresetId, 'custom' | 'until'>, number> = {
@@ -72,6 +75,7 @@ type TStored = ISettings & {
   ambientOn?: boolean;
   keepControls?: boolean;
   autoMini?: boolean;
+  oneKeys?: boolean;
 };
 
 function fromStored(raw: unknown): { stored: TStored | null; tool: IToolSettings } {
@@ -101,11 +105,12 @@ function fromStored(raw: unknown): { stored: TStored | null; tool: IToolSettings
       chime: sound.id === 'none' ? 'off' : sound.id === 'bell' ? 'bell' : 'two',
       dim: s.dimAtNight === true,
       theme,
-      vibe: VIBES.find((v) => v === String(loose.vibe)) ?? 'aurora',
+      vibe: VIBES.find((v) => v === String(loose.vibe)) ?? 'calm',
       motion: MOTIONS.find((v) => v === String(loose.vibeMotion)) ?? 'calm',
       ambientOn: loose.ambientOn === true,
       keepControls: loose.keepControls === true,
       autoMini: loose.autoMini !== false,
+      oneKeys: loose.oneKeys !== false,
     },
   };
 }
@@ -153,6 +158,7 @@ function toStored(tool: IToolSettings): Omit<TStored, 'telemetry'> & { telemetry
     ambientOn: tool.ambientOn,
     keepControls: tool.keepControls,
     autoMini: tool.autoMini,
+    oneKeys: tool.oneKeys,
     ...(typeof asked === 'boolean' ? { telemetry: asked } : {}),
   };
 }
@@ -171,15 +177,42 @@ export function readTelemetry(): boolean {
   return readRaw()?.telemetry === true;
 }
 
+function dismissedTips(): { onboarding: Record<string, unknown>; tips: unknown[] } {
+  const raw = JSON.parse(localStorage.getItem(ONBOARDING_KEY) ?? 'null') as unknown;
+  const onboarding = isRecord(raw) ? raw : {};
+  return { onboarding, tips: Array.isArray(onboarding.dismissedTips) ? onboarding.dismissedTips : [] };
+}
+
+function dismissTip(tip: string) {
+  const { onboarding, tips } = dismissedTips();
+  if (tips.includes(tip)) return;
+  localStorage.setItem(ONBOARDING_KEY, JSON.stringify({ ...onboarding, v: 1, dismissedTips: [...tips, tip] }));
+}
+
+const VIDEO_TIP = 'video';
+
+// Staying awake through a silent video is explained once on each device.
+export function videoTipSeen(): boolean {
+  try {
+    return dismissedTips().tips.includes(VIDEO_TIP);
+  } catch {
+    return false;
+  }
+}
+
+export function closeVideoTip() {
+  try {
+    dismissTip(VIDEO_TIP);
+  } catch {
+    // Blocked storage: it is closed for this visit only.
+  }
+}
+
 // The Settings switch gives the same answer as the analytics card, so the card stops asking once it is used.
 export function setTelemetry(on: boolean) {
   try {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...(readRaw() ?? { v: 1 }), telemetry: on }));
-    const raw = JSON.parse(localStorage.getItem(ONBOARDING_KEY) ?? 'null') as unknown;
-    const onboarding = isRecord(raw) ? raw : {};
-    const tips: unknown[] = Array.isArray(onboarding.dismissedTips) ? onboarding.dismissedTips : [];
-    if (!tips.includes(ANALYTICS_TIP)) tips.push(ANALYTICS_TIP);
-    localStorage.setItem(ONBOARDING_KEY, JSON.stringify({ ...onboarding, v: 1, dismissedTips: tips }));
+    dismissTip(ANALYTICS_TIP);
   } catch {
     // Blocked storage: the answer lasts for this visit only.
   }

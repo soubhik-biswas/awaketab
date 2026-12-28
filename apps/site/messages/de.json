@@ -20,21 +20,14 @@
         "h1": "AwakeTab auf Ihrem Gerät nutzen"
       },
       "vs": {
-        "h1": "Bildschirm-Wach-Tools vergleichen",
-        "pick": "Pick it when",
-        "instead": "{name} instead when",
-        "more": "Read the comparison"
+        "h1": "Bildschirm-Wach-Tools vergleichen"
       },
       "guides": {
-        "h1": "Wake-Lock-Fehlerbehebung",
-        "more": "Read the fix"
+        "h1": "Wake-Lock-Fehlerbehebung"
       },
       "learn": {
         "h1": "Über Screen Wake Locks lernen"
-      },
-      "start": "Start",
-      "readGuide": "Read the guide",
-      "native": "Native wake lock"
+      }
     },
     "about": {
       "h1": "Über AwakeTab"
@@ -61,6 +54,17 @@
       "title": "AwakeTab — Dieser Bildschirm bleibt wach",
       "description": "Ein Klick, und der Bildschirm bleibt an. Eine ruhige Uhr zeigt die Restzeit. 75 Ziffernblätter, sechs Hintergründe – gratis, ohne Installation, ohne Konto.",
       "ogAlt": "AwakeTab-Uhr mit noch 38:12"
+    },
+    "daylight": {
+      "offline": {
+        "line": "Keine Internetverbindung",
+        "retry": "Seite noch einmal versuchen",
+        "retrying": "Wird geprüft…"
+      },
+      "notFound": {
+        "code": "Fehler 404",
+        "looking": "Haben Sie eine dieser Seiten gesucht?"
+      }
     }
   },
   "tool": {
@@ -708,7 +712,6 @@
       "set": {
         "h1a": "Dieser Bildschirm bleibt",
         "h1b": "wach.",
-        "howLong": "Wie lange",
         "cta": "Wach halten · {len}",
         "noEnd": "ohne Ende",
         "noEndCap": "Ohne Ende",
@@ -731,13 +734,7 @@
         "ends": "Endet um {time}"
       },
       "first": {
-        "kicker": "ERSTE SITZUNG FERTIG · {dur}",
         "h": "Wie war’s?"
-      },
-      "rate": {
-        "love": "Super",
-        "good": "Hat geklappt",
-        "bad": "Etwas ging schief"
       },
       "dock": {
         "label": "Sitzungssteuerung",
@@ -746,7 +743,6 @@
         "addAria": "{dur} hinzufügen",
         "pause": "Pause",
         "resume": "Fortsetzen",
-        "again": "Neu starten",
         "fix": "Lösung ansehen",
         "video": "Video nutzen",
         "stop": "Stopp",
@@ -756,57 +752,16 @@
         "exitFull": "Vollbild verlassen"
       },
       "hint": {
-        "move": "Zeiger bewegen für die Steuerung",
-        "tap": "Irgendwo tippen für die Steuerung",
         "show": "Steuerung zeigen"
       },
       "banner": {
-        "blocked": {
-          "battery": {
-            "t": "Energiesparen blockiert den Wake Lock.",
-            "d": "Der Bildschirm kann trotzdem dunkel werden.",
-            "btn": "Lösung ansehen"
-          },
-          "unknown": {
-            "t": "Der Browser hat den Wake Lock abgelehnt.",
-            "d": "Der Bildschirm kann trotzdem dunkel werden.",
-            "btn": "Lösung ansehen"
-          },
-          "insecure": {
-            "t": "Wake Locks brauchen eine sichere Seite.",
-            "d": "Der Bildschirm kann trotzdem dunkel werden.",
-            "btn": "Lösung ansehen"
-          },
-          "policy": {
-            "t": "Diese Seite erlaubt keinen Wake Lock.",
-            "d": "Der Bildschirm kann trotzdem dunkel werden.",
-            "btn": "Lösung ansehen"
-          }
-        },
-        "unsupported": {
-          "t": "Dieser Browser hat keinen Wake Lock.",
-          "d": "Ein stummes, unsichtbares Video hält den Bildschirm stattdessen an.",
-          "btn": "Video nutzen"
-        },
-        "fallback": {
-          "t": "Wach per stummem Video.",
-          "d": "Funktioniert hier; lass diesen Tab sichtbar.",
-          "btn": ""
-        },
-        "needsyou": {
-          "t": "Der Tab war verdeckt, der Browser hat losgelassen.",
-          "d": "Ein Tippen, und der Bildschirm bleibt wieder an.",
-          "btn": "Fortsetzen"
-        },
         "conflict": {
           "t": "Ein anderer Tab hält den Bildschirm schon wach.",
           "d": "Einer reicht.",
           "btn": "Übernehmen"
         },
         "offline": {
-          "t": "Du bist offline.",
-          "d": "Der Timer läuft weiter; die Synchronisierung wartet.",
-          "btn": ""
+          "t": "Du bist offline."
         },
         "update": {
           "t": "Eine neue Version ist bereit.",
@@ -837,16 +792,9 @@
         "ended": "Zeit um. Der Bildschirm darf jetzt schlafen.",
         "face": "Ziffernblatt: {face}."
       },
-      "tagNew": "Neu",
       "tagHot": "Beliebt",
       "tagPick": "Empfohlen",
       "tagNight": "Nacht",
-      "nudge": {
-        "h": "Du hast es dir zu eigen gemacht.",
-        "d": "{sessions, plural, one {# Sitzung} other {# Sitzungen}} und {presets, plural, one {# Vorlage} other {# Vorlagen}} – läuft es bei dir auf mehr als einem Bildschirm? Pro hält sie alle synchron.",
-        "try": "Pro gratis testen",
-        "later": "Jetzt nicht"
-      },
       "panel": {
         "close": "Schließen",
         "recents": {
@@ -858,7 +806,7 @@
           "d": "Auf diesem Gerät gespeichert"
         },
         "help": {
-          "t": "Hilfe & Lösungen",
+          "t": "Hilfe und Lösungen",
           "d": "Erscheint nur, wenn etwas nicht stimmt"
         },
         "studio": {
@@ -866,7 +814,7 @@
           "d": "Gratis · mach jedes Ziffernblatt zu deinem"
         },
         "feedback": {
-          "t": "Feedback",
+          "t": "Feedback senden",
           "d": "Deine ersten Sitzungen bestimmen, was wir als Nächstes bauen"
         },
         "vibes": {
@@ -907,14 +855,7 @@
         }
       },
       "faces": {
-        "title": "Ziffernblätter",
-        "sub": "Tippe auf eins – es gilt sofort hinter diesem Fenster. Alle {n} sind gratis.",
         "search": "{n} Ziffernblätter durchsuchen",
-        "close": "Ziffernblätter schließen",
-        "collections": "Sammlungen",
-        "label": "Ziffernblatt",
-        "featuredTag": "Empfohlen · {tag}",
-        "none": "Kein Ziffernblatt namens „{q}“.",
         "filter": {
           "featured": "Empfohlen",
           "motion": "Zahlen",
@@ -925,29 +866,14 @@
         }
       },
       "recents": {
-        "week": "DIESE WOCHE",
-        "awake": "{dur} wach",
-        "streak": "{n} Tage am Stück",
-        "longest": "deine längste Serie bisher",
-        "noStreak": "Deine Sitzungen erscheinen hier",
-        "hours": "Stunden wach",
-        "chart": "Stunden wach an jedem Tag dieser Woche",
         "presets": "Vorlagen",
         "emptyH": "Noch keine Vorlagen",
-        "emptyD": "Starte eine Sitzung, die dir gefällt, und speichere sie hier. Ein Tippen holt sie zurück – Dauer, Ziffernblatt und Stimmung.",
-        "save": "Aktuelles als Vorlage speichern",
         "saved": "Als Vorlage gespeichert: {name}",
         "history": "Verlauf",
         "this": "Diese Sitzung",
-        "sinceNow": "{time} – jetzt",
-        "awakeBadge": "Wach",
-        "untitled": "Sitzung mit {face}",
-        "today": "Heute · {date}",
-        "yesterday": "Gestern · {date}",
-        "note": "Der Verlauf bleibt auf diesem Gerät. Du kannst ihn jederzeit in den Einstellungen löschen."
+        "untitled": "Sitzung mit {face}"
       },
       "settings": {
-        "appearance": "Darstellung",
         "theme": "Design",
         "themes": {
           "auto": "System",
@@ -955,16 +881,10 @@
           "dark": "Dunkel",
           "oled": "OLED"
         },
-        "clock": "Uhr",
         "h12": "12-Stunden-Uhr",
-        "h12D": "Zeigt 11:42 AM statt 11:42",
-        "secs": "Sekunden zeigen",
-        "secsD": "Im Tab-Titel",
         "dim": "Nachts dimmen",
-        "dimD": "Sanfteres Leuchten ab 22:00",
         "keep": "Steuerung immer zeigen",
         "keepD": "Leiste oben und Dock bleiben im Wachzustand sichtbar",
-        "sound": "Klang",
         "chime": "Klang am Ende",
         "chimeD": "Spielt einmal, wenn die Zeit um ist",
         "chimes": {
@@ -972,20 +892,14 @@
           "bell": "Glocke",
           "off": "Aus"
         },
-        "mixer": "Klangmischer",
-        "mixerD": "Natur, Orte, Rauschen und Live-Musik",
         "studio": "Ziffernblatt-Studio",
         "studioD": "Deine eigene Akzentfarbe und dein Leuchten",
-        "more": "Mehr",
         "ambient": "Umgebungsklang",
-        "ambientD": "Natur, Orte, Rauschen und Live-Musik",
         "language": "Sprache",
-        "languageD": "Ändert Text und Zeitformat",
         "share": "Dieses Setup teilen",
         "shareD": "Ein Link, der startklar öffnet",
         "clear": "Verlauf löschen",
         "clearD": "Vorlagen und Einstellungen bleiben",
-        "privacy": "Datenschutz",
         "count": "Meine Besuche zählen",
         "countD": "Ohne Cookies und anonym. AwakeTab funktioniert so oder so gleich.",
         "account": "Konto",
@@ -1010,57 +924,15 @@
         "seePro": "Pro ansehen"
       },
       "help": {
-        "checked": "Geprüft um {time}.",
         "video": "Video-Ersatz nutzen",
         "again": "Erneut prüfen",
-        "battery": {
-          "h": "Der Browser hat abgelehnt",
-          "d": "Energiesparen scheint an zu sein (der Akku ist schwach und nicht am Strom), und dieser Browser ignoriert dann Wach-Anfragen.",
-          "s1": "Strom anschließen oder Energiesparen ausschalten",
-          "s1d": "Der Wake Lock kommt von selbst zurück – wir prüfen weiter.",
-          "s2": "Oder den Video-Ersatz nutzen",
-          "s2d": "Ein stummes, unsichtbares Video hält die meisten Bildschirme an.",
-          "s3": "Wird es trotzdem dunkel?",
-          "s3d": "Die Desktop-App kann auch den Ruhezustand des Systems verhindern."
-        },
-        "unknown": {
-          "h": "Der Browser hat abgelehnt",
-          "d": "Dieser Browser hat die Wach-Anfrage ohne Grund abgelehnt. Meist steckt eine Energie- oder Akku-Einstellung dahinter.",
-          "s1": "Strom anschließen oder Energiesparen ausschalten",
-          "s1d": "Dann auf Erneut prüfen tippen – das dauert eine Sekunde.",
-          "s2": "Oder den Video-Ersatz nutzen",
-          "s2d": "Ein stummes, unsichtbares Video hält die meisten Bildschirme an.",
-          "s3": "Wird es trotzdem dunkel?",
-          "s3d": "Die Desktop-App kann auch den Ruhezustand des Systems verhindern."
-        },
-        "insecure": {
-          "h": "Diese Seite ist nicht sicher",
-          "d": "Browser erlauben Wake Locks nur auf sicheren (https-)Seiten.",
-          "s1": "awaketab.com mit https öffnen",
-          "s1d": "Prüfe, ob die Adresse mit https:// beginnt.",
-          "s2": "Oder den Video-Ersatz nutzen",
-          "s2d": "Ein stummes, unsichtbares Video hält die meisten Bildschirme an."
-        },
-        "policy": {
-          "h": "Auf dieser Seite nicht erlaubt",
-          "d": "Die Seite, die AwakeTab einbettet, erlaubt keine Wake Locks.",
-          "s1": "AwakeTab in einem eigenen Tab öffnen",
-          "s1d": "awaketab.com funktioniert genauso, mit erlaubtem Wake Lock.",
-          "s2": "Oder den Video-Ersatz nutzen",
-          "s2d": "Ein stummes, unsichtbares Video hält die meisten Bildschirme an."
-        },
         "ok": {
-          "h": "Alles in Ordnung",
-          "awake": "Der Browser hält den Wake Lock, dieser Bildschirm bleibt also an.",
-          "rest": "Gerade läuft keine Sitzung. Lehnt der Browser den Wake Lock einmal ab, stehen Grund und Lösung hier."
+          "h": "Alles in Ordnung"
         }
       },
       "studio": {
         "accent": "Akzentfarbe",
-        "glow": "Raumleuchten",
-        "note": "Statusfarben ändern sich nie – Pause bleibt bernsteinfarben, Blockiert bleibt rot –, damit die Uhr immer die Wahrheit sagt.",
         "save": "Als mein Ziffernblatt speichern",
-        "reset": "Auf Standard zurücksetzen",
         "swatch0": "Volt",
         "swatch1": "Limette",
         "swatch2": "Bernstein",
@@ -1070,54 +942,35 @@
         "swatch6": "Glut"
       },
       "vibes": {
-        "label": "Hintergrundstimmung",
         "motion": "Bewegung",
         "still": "Still",
         "calm": "Ruhig",
-        "lively": "Lebhaft",
-        "note": "Stimmungen pausieren beim Energiesparen und bei reduzierter Bewegung. Die Uhr bleibt immer gut lesbar."
+        "lively": "Lebhaft"
       },
       "vibe": {
         "aurora": {
-          "n": "Polarlicht",
-          "d": "Sanftes Nordlicht, treibend"
+          "n": "Polarlicht"
         },
         "night": {
-          "n": "Nachthimmel",
-          "d": "Sterne, ein Mond, ab und zu eine Sternschnuppe"
+          "n": "Nachthimmel"
         },
         "rain": {
-          "n": "Regen am Fenster",
-          "d": "Ein ruhiges, verregnetes Fenster"
+          "n": "Regen am Fenster"
         },
         "sunset": {
-          "n": "Sonnenuntergang",
-          "d": "Warmes Licht für den Abend"
+          "n": "Sonnenuntergang"
         },
         "lava": {
-          "n": "Lavalampe",
-          "d": "Kräftige Farben, langsam schmelzend"
+          "n": "Lavalampe"
         },
         "calm": {
-          "n": "Ruhe",
-          "d": "Nur die Uhr bewegt sich"
+          "n": "Ruhe"
         }
       },
       "sound": {
-        "playing": "Spielt: {name}",
-        "ready": "Bereit: {name}",
-        "off": "Aus · {name}",
-        "silent": "Alle Ebenen sind aus",
-        "silentHint": "Wähle eine Szene oder schalte eine Ebene ein",
-        "fades": "Blendet zu Beginn der Sitzung ein und beim Pausieren oder am Ende aus",
-        "waits": "Spielt, solange der Bildschirm wach ist",
-        "preview": "Das war eine fünfsekündige Vorschau; der Klang spielt, solange der Bildschirm wach ist",
-        "turnOn": "Umgebungsklang spielen, solange wach",
-        "turnOff": "Umgebungsklang ausschalten",
         "volume": "Lautstärke",
         "shuffle": "Zufällig",
         "mixes": "Szenen",
-        "count": "{n} an",
         "group": {
           "nature": "Natur",
           "places": "Orte",
@@ -1155,44 +1008,26 @@
         }
       },
       "feedback": {
-        "how": "Wie war’s?",
-        "note": "Sollen wir noch etwas wissen? (optional)",
-        "placeholder": "Was geklappt hat, was nicht, was du dir wünschst",
-        "topics": "Themen",
         "topic": {
           "faces": "Ziffernblätter",
           "ease": "Bedienung",
           "battery": "Akku",
           "other": "Etwas anderes"
         },
-        "privacy": "Wird anonym mit Browser- und Gerätetyp gesendet. Deine Antworten bestimmen, was wir als Nächstes bauen.",
         "send": "Feedback senden",
         "sending": "Wird gesendet…",
-        "retry": "Erneut versuchen",
-        "later": "Vielleicht später",
-        "failed": "Das wurde nicht gesendet – prüfe deine Verbindung und versuch es noch einmal. Nichts ist verloren.",
-        "thanks": "Danke – wir lesen jede Nachricht."
+        "retry": "Erneut versuchen"
       },
       "share": {
-        "card": "Öffnet startklar – ein Tippen, und es läuft.",
         "link": "Link",
-        "copy": "Kopieren",
-        "copied": "Kopiert",
-        "include": "Mitschicken",
         "look": "Ziffernblatt und Stimmung",
         "lookD": "Öffnet im gleichen Look",
         "length": "Dauer",
-        "lengthD": "Startet den gleichen Timer",
         "start": "Sofort starten",
-        "startOn": "An – startet, sobald der Link geöffnet wird",
-        "startOff": "Aus – die Person tippt auf Wach halten",
-        "note": "Links enthalten nie deinen Namen, Verlauf, Gerätenamen oder Standort.",
-        "copyLink": "Link kopieren",
-        "via": "Teilen über…"
+        "copyLink": "Link kopieren"
       },
       "clear": {
         "h": "{n, plural, one {# Sitzung} other {# Sitzungen}} löschen?",
-        "d": "Verlauf und Wochenserie auf diesem Gerät werden gelöscht. Vorlagen, Ziffernblätter und Einstellungen bleiben. Das lässt sich nicht rückgängig machen.",
         "type": "Zum Bestätigen CLEAR eingeben",
         "note": "Die Schaltfläche wird frei, wenn alle fünf Buchstaben stimmen.",
         "go": "{n, plural, one {# Sitzung} other {# Sitzungen}} löschen",
@@ -1207,107 +1042,420 @@
         "hi": "Hindi",
         "es": "Spanisch",
         "fr": "Französisch",
-        "pt-br": "Portugiesisch (Brasilien)",
-        "note": "Uhrzeiten folgen der Sprache: 11:42 AM auf Englisch, 11:42 auf Deutsch, 午前11:42 auf Japanisch."
-      },
-      "pro": {
-        "kicker": "AWAKETAB PRO",
-        "h1a": "Ein Setup.",
-        "h1b": "Jeder Bildschirm.",
-        "d": "Alles, was du heute nutzt, bleibt gratis. Pro ergänzt Sync für alle, die mehr als einen Bildschirm nutzen.",
-        "plan": "Abo",
-        "yearly": "Jährlich",
-        "yearlyPrice": "{price} / Jahr",
-        "yearlyD": "Bester Preis · 14 Tage gratis",
-        "monthly": "Monatlich",
-        "monthlyPrice": "{price} / Monat",
-        "monthlyD": "Jederzeit kündbar",
-        "save": "{n} % SPAREN",
-        "f1": "Ein Setup auf bis zu 5 Bildschirmen synchron",
-        "f2": "Jeden Bildschirm von einem aus starten oder stoppen",
-        "f3": "Verlauf über alle Geräte, mit Export",
-        "f4": "Bevorzugte Hilfe von einem Menschen",
-        "f5": "Neue Ziffernblätter und Stimmungen früher",
-        "note": "14 Tage gratis, danach {price} im Jahr. Jederzeit kündbar unter Einstellungen → Abo verwalten. Sicherer Bezahlvorgang über Polar.",
-        "trial": "14 Tage gratis testen",
-        "later": "Vielleicht später"
-      },
-      "proDone": {
-        "h1a": "Pro ist an.",
-        "h1b": "Danke.",
-        "d": "Deine 14-tägige Testphase hat begonnen. Sync ist bereit – öffne AwakeTab auf einem anderen Bildschirm und melde dich genauso an.",
-        "s1": "AwakeTab auf dem anderen Bildschirm öffnen",
-        "s1d": "Küchen-Tablet, Fernseher, ein zweiter Laptop.",
-        "s2": "Genauso anmelden",
-        "s2d": "Google, GitHub oder ein Passkey – kein Passwort.",
-        "s3": "Dein Setup kommt mit",
-        "s3d": "Ziffernblätter, Stimmungen und Vorlagen sind in einer Sekunde da.",
-        "back": "Zurück zu meiner Uhr",
-        "manage": "Abo verwalten"
-      },
-      "plan": {
-        "renews": {
-          "yearly": "Pro · jährlich · verlängert sich am {date}",
-          "monthly": "Pro · monatlich · verlängert sich am {date}",
-          "lifetime": "Pro · einmal bezahlt"
-        },
-        "active": "Aktiv",
-        "plan": "Abo",
-        "yearly": "Pro · jährlich",
-        "yearlyD": "{price} / Jahr · nächste Zahlung am {date}",
-        "change": "Ändern",
-        "payment": "Zahlungsmethode",
-        "paymentD": "Abgewickelt über Polar",
-        "update": "Aktualisieren",
-        "screens": "Bildschirme",
-        "screensD": "{n} von {max} in Gebrauch",
-        "manage": "Verwalten",
-        "cancel": "Pro kündigen",
-        "cancelD": "Bleibt bis {date} aktiv",
-        "cancelBtn": "Kündigen",
-        "receipts": "Belege",
-        "r1": "Pro · jährlich · $12",
-        "r2": "Testphase gestartet · $0",
-        "download": "Herunterladen",
-        "note": "Jederzeit kündbar – Pro bleibt bis zum Ende des bezahlten Zeitraums aktiv. Deine Bildschirme behalten jede Gratis-Funktion.",
-        "done": "Fertig",
-        "receipt": "Beleg holen",
-        "monthly": "Pro · monatlich",
-        "monthlyD": "{price} / Monat · nächste Zahlung am {date}",
-        "lifetime": "Pro · einmal bezahlt",
-        "lifetimeD": "Keine Verlängerungen",
-        "allReceipts": "Alle Belege",
-        "allReceiptsD": "Für jede Zahlung bei Polar hinterlegt",
-        "open": "Öffnen"
-      },
-      "devices": {
-        "kicker": "DEINE BILDSCHIRME · {n} VON {max}",
-        "awake": "{n} gerade wach",
-        "d": "Starte oder stoppe diesen Bildschirm hier; bei den anderen siehst du, wann sie dazukamen.",
-        "none": "Noch keine Bildschirme",
-        "noneD": "Sync beginnt mit Pro. Alles andere funktioniert auf diesem Bildschirm auch ohne.",
-        "asleep": "Schläft",
-        "start": "Starten",
-        "stop": "Stoppen",
-        "note": "Pro · Sync. Wer einen Bildschirm entfernt, meldet ihn sofort ab.",
-        "add": "Bildschirm hinzufügen",
-        "done": "Fertig"
+        "pt-br": "Portugiesisch (Brasilien)"
       },
       "pal": {
-        "placeholder": "Befehl eingeben oder suchen",
         "session": "Sitzung",
         "goto": "Gehe zu",
-        "extend": "15 Minuten verlängern",
         "start": "Wach halten",
-        "extension": "Browser-Erweiterung holen",
-        "pip": "Mini-Uhr öffnen",
-        "none": "Nichts passt zu „{q}“.",
         "move": "bewegen",
-        "run": "ausführen",
-        "count": "{n, plural, one {# Befehl} other {# Befehle}}"
+        "run": "ausführen"
       }
     },
-    "skipTimer": "Zum Timer springen"
+    "skipTimer": "Zum Timer springen",
+    "daylight": {
+      "line": {
+        "endTime": "Endzeit",
+        "lengths": "Häufige Dauern",
+        "now": "Jetzt",
+        "orType": "oder eintippen",
+        "placeholder": "{time} oder 1 Std. 25 Min.",
+        "type": "Endzeit oder Dauer eintippen",
+        "typeNow": "Endzeit oder Dauer eintippen, jetzt {value}",
+        "sheetTitle": "Wann soll es enden?",
+        "field": "Endzeit oder Dauer",
+        "use": "Diese Dauer nehmen",
+        "until": "bis {time}",
+        "untilStop": "bis du stoppst",
+        "stays": "Bleibt wach, bis du stoppst.",
+        "started": "Gestartet um {start}, endet um {end}",
+        "startedOpen": "Gestartet um {start}, ohne Ende",
+        "short": {
+          "0": "15 Min",
+          "1": "30 Min",
+          "2": "1 Std",
+          "3": "2 Std"
+        },
+        "error": {
+          "unread": "Das können wir nicht lesen. Versuche {time} oder 1 Std. 25 Min.",
+          "time": "Das ist keine Uhrzeit. Versuche {time}.",
+          "short": "Die kürzeste Sitzung dauert 1 Minute.",
+          "long": "Die längste Sitzung dauert 7 Tage."
+        }
+      },
+      "mood": {
+        "title": "Look",
+        "back": "Zurück",
+        "tab": {
+          "moods": "Looks",
+          "faces": "Ziffernblatt",
+          "vibes": "Stimmung",
+          "sound": "Klang"
+        },
+        "lead": "Ein Tipp stellt Ziffernblatt, Licht und Klang ein.",
+        "noSound": "Kein Klang",
+        "change": "Einen Teil ändern",
+        "changed": "geändert",
+        "changes": "{n, plural, one {mit einer Änderung} other {mit zwei Änderungen}}",
+        "name": {
+          "rain": "Regen am Fenster",
+          "late": "Späte Sonne",
+          "quiet": "Stille Nacht",
+          "clear": "Klar und still",
+          "deep": "Konzentriert arbeiten",
+          "train": "Letzter Zug",
+          "lake": "See im Norden",
+          "fire": "Am Feuer"
+        },
+        "saveName": "Name dieses Looks",
+        "save": "Speichern",
+        "cancel": "Abbrechen",
+        "saved": "{name} ist gespeichert",
+        "saveAs": "Als Look speichern",
+        "putBack": "Zurück zu {name}",
+        "putBackAll": "Look zurückholen",
+        "others": "Andere Looks",
+        "own": "Deine Looks",
+        "delete": "{name} löschen",
+        "deleted": "{name} ist gelöscht",
+        "undo": "Rückgängig",
+        "nowOn": "Jetzt auf deinem Timer:",
+        "loved": "Favorit",
+        "tryAgain": "Erneut versuchen",
+        "percent": "{n} Prozent",
+        "faces": {
+          "all": "Alle Ziffernblätter",
+          "favourites": "Favoriten",
+          "isFavourite": "Favorit",
+          "add": "Zu Favoriten",
+          "addThis": "{name} zu Favoriten hinzufügen",
+          "compare": "Vergleichen",
+          "compareWith": "{name} vergleichen mit",
+          "using": "Jetzt auf deinem Timer",
+          "use": "{name} verwenden",
+          "failed": "Die Ziffernblätter wurden nicht geladen.",
+          "howAbout": "Wie wäre es mit",
+          "another": "Noch eins",
+          "backTo": "Zurück zu {name}",
+          "surprise": "Überrasch mich",
+          "found": "{n, plural, one {# Ziffernblatt} other {# Ziffernblätter}} für „{q}“",
+          "group": "Gruppe",
+          "count": "{name}, {n, plural, one {# Ziffernblatt} other {# Ziffernblätter}}",
+          "none": "Kein Ziffernblatt namens „{q}“.",
+          "noneHelp": "Die Suche liest Namen und Beschreibungen. Versuch „Mond“, „Uhr“ oder „Klapp“.",
+          "showAll": "Alle {n} zeigen",
+          "hands": "Ziffernblätter mit Zeigern",
+          "results": "Ergebnisse",
+          "empty": "Noch keine Favoriten.",
+          "emptyHelp": "Wähle ein Ziffernblatt, das dir gefällt, und tippe auf das Herz neben seinem Namen. Hier wartet es dann auf dich."
+        },
+        "vibe": {
+          "lead": "Das Licht an deiner Wand. Es zeigt weiterhin die verbleibende Zeit.",
+          "aurora": "Nordlicht, von Violett bis Rosé",
+          "night": "Mondlicht und ein paar Sterne",
+          "rain": "Wasser läuft am Fenster herunter",
+          "sunset": "Tiefes, warmes Abendlicht",
+          "lava": "Langsame Formen in warmen Farben",
+          "calm": "Einfaches Tageslicht, nichts weiter",
+          "help": "Es steht still im Energiesparmodus oder wenn dein Gerät weniger Bewegung wünscht.",
+          "held": "Steht still, weil dieses Gerät Akku spart. Danach geht es von selbst zurück auf {motion}."
+        },
+        "studio": {
+          "lead": "Deine eigene Farbe und dein Licht, auf jedem Ziffernblatt. Die Uhr neben diesem Bereich zeigt es sofort.",
+          "glow": "Leuchten",
+          "softer": "Sanfter",
+          "stronger": "Stärker",
+          "help": "Statuswörter und Zeichen behalten ihre eigenen Farben, damit die Uhr immer die Wahrheit sagt.",
+          "reset": "Zurücksetzen",
+          "saved": "Auf diesem Gerät gespeichert"
+        },
+        "sound": {
+          "isOff": "Der Klang ist aus",
+          "turnOff": "Ausschalten",
+          "play": "Abspielen",
+          "playMine": "Deine Mischung abspielen",
+          "say": {
+            "off": "Wähle eine Szene und sie beginnt zu spielen.",
+            "none": "In dieser Mischung ist kein Klang. Wähle eine Szene oder füge einen Klang hinzu.",
+            "failed": "Dieser Klang konnte nicht starten.",
+            "tap": "Spielt noch nicht. Dein Browser hält den Klang zurück, bis du tippst.",
+            "starting": "Startet…",
+            "playing": "Spielt · hört mit der Sitzung auf",
+            "listen": "Kurz reingehört. Der Klang spielt während der Sitzung.",
+            "paused": "Mit der Sitzung pausiert. Der Klang kommt zurück, wenn du fortsetzt.",
+            "ready": "Bereit. Der Klang startet mit der Sitzung."
+          },
+          "count": "{n, plural, one {# Klang} other {# Klänge}}",
+          "inMix": "In dieser Mischung",
+          "level": "{name}, Pegel",
+          "remove": "{name} ausschalten",
+          "add": "Klang hinzufügen",
+          "build": "Oder misch selbst",
+          "help": "Der Klang hält den Bildschirm nie wach. Er blendet mit der Sitzung ein und beim Pausieren oder am Ende aus."
+        }
+      },
+      "panels": {
+        "newTab": "öffnet in einem neuen Tab",
+        "clearSearch": "Suche leeren",
+        "week": {
+          "title": "Diese Woche",
+          "empty": "Hier siehst du, wie viele Stunden dein Bildschirm wach bleibt.",
+          "total": "{dur} <small>wach diese Woche</small>",
+          "days": "Bisher {days, plural, one {# Tag} other {# Tage}}.",
+          "run": "Bisher {days, plural, one {# Tag} other {# Tage}}, die letzten {run} am Stück.",
+          "later": "kommt noch",
+          "none": "nichts",
+          "soFar": "bisher {dur}",
+          "today": "Heute"
+        },
+        "presets": {
+          "ends": "Jetzt starten, bis {time}",
+          "noEnd": "Jetzt starten, ohne Ende",
+          "name": "Vorlage {n}",
+          "replaced": "{name} läuft, bis {time}",
+          "replacedNoEnd": "{name} läuft, ohne Ende",
+          "empty": "Speichere Dauer, Ziffernblatt und Stimmung unter einem Namen und starte alles mit einem Tippen.",
+          "saveSetup": "{setup} speichern",
+          "save": "Aktuelles speichern"
+        },
+        "history": {
+          "today": "Heute",
+          "yesterday": "Gestern",
+          "sinceThen": "{from} bis jetzt",
+          "span": "{from} bis {to}",
+          "empty": "Noch nichts. Eine Sitzung erscheint hier, wenn sie endet, und nur auf diesem Gerät.",
+          "note": "Der Verlauf bleibt auf diesem Gerät. Du kannst ihn in den Einstellungen löschen."
+        },
+        "clear": {
+          "d": "Dein Verlauf und die Wochenansicht verschwinden von diesem Gerät. Vorlagen, Ziffernblätter und Einstellungen bleiben. Das lässt sich nicht rückgängig machen.",
+          "match": "Stimmt. Du kannst jetzt löschen."
+        },
+        "language": {
+          "lead": "Ändert den Text und die Schreibweise der Uhrzeiten.",
+          "keys": "Mit den Pfeiltasten bewegst du dich durch die Liste. Eingabe oder Leertaste ändert die Sprache."
+        },
+        "help": {
+          "battery": {
+            "h": "Der Energiesparmodus ist im Weg",
+            "d": "Der Akku ist schwach und lädt nicht. Solange das so ist, hält dieser Browser den Bildschirm nicht an.",
+            "plug": {
+              "t": "Strom anschließen oder Energiesparen ausschalten",
+              "d": "AwakeTab prüft weiter und startet von selbst."
+            }
+          },
+          "unknown": {
+            "h": "Der Browser nennt keinen Grund",
+            "d": "Er hat die Anfrage ohne Begründung abgelehnt. Meist steckt eine Energie- oder Akku-Einstellung dahinter.",
+            "plug": {
+              "t": "Strom anschließen oder Energiesparen ausschalten",
+              "d": "Dann auf Erneut prüfen tippen. Das dauert eine Sekunde."
+            }
+          },
+          "insecure": {
+            "h": "Diese Seite ist nicht sicher",
+            "d": "Browser halten den Bildschirm nur für Seiten an, die mit https beginnen.",
+            "open": {
+              "t": "Sichere Seite öffnen",
+              "d": "Die Adresse sollte mit https://awaketab.com beginnen."
+            },
+            "btn": "Sichere Seite öffnen"
+          },
+          "policy": {
+            "h": "Diese Website erlaubt es nicht",
+            "d": "AwakeTab läuft innerhalb einer anderen Seite, und diese Seite hat es nicht erlaubt.",
+            "open": {
+              "t": "AwakeTab in einem eigenen Tab öffnen",
+              "d": "Dort funktioniert es genauso, mit Erlaubnis."
+            },
+            "btn": "In eigenem Tab öffnen"
+          },
+          "video": {
+            "t": "Oder den Video-Ersatz nutzen",
+            "d": "Ein stummes, unsichtbares Video hält die meisten Bildschirme an. Es braucht etwas mehr Akku."
+          },
+          "timeout": {
+            "t": "Wird es trotzdem dunkel?",
+            "d": "Stelle in den Energieoptionen dieses Geräts eine längere Zeit bis zum Ausschalten des Bildschirms ein."
+          },
+          "checking": "Wird geprüft…",
+          "checked": "Geprüft um {time}",
+          "needsyou": {
+            "h": "Der Browser hat den Bildschirm losgelassen",
+            "d": "Er kann jetzt dunkel werden. Die Uhr lief weiter. Tippe auf Fortsetzen, damit er wieder an bleibt."
+          },
+          "unsupported": {
+            "h": "Dieser Browser kann den Bildschirm nicht anlassen",
+            "d": "Ein stummes, unsichtbares Video kann es bei den meisten Bildschirmen übernehmen. Es braucht etwas mehr Akku."
+          },
+          "ok": {
+            "awake": "Der Browser hält diesen Bildschirm an. Geprüft um {time}.",
+            "paused": "Die Sitzung ist pausiert, der Bildschirm darf also ausgehen. Setze sie fort, wenn du so weit bist.",
+            "rest": "Gerade läuft keine Sitzung. Lehnt der Browser einmal ab, stehen Grund und Lösung hier."
+          },
+          "facts": {
+            "browser": "Browser",
+            "tab": "Tab",
+            "page": "Seite",
+            "ends": "Ende",
+            "lock": "Hält den Bildschirm an seit {time}",
+            "video": "Ein stummes Video hält ihn an seit {time}",
+            "front": "Im Vordergrund, wie es sein muss",
+            "secure": "Sicher",
+            "plain": "Nicht sicher",
+            "at": "{time}, danach darf der Bildschirm ausgehen",
+            "open": "Wenn du sie stoppst"
+          },
+          "dark": "Wird es trotzdem dunkel?",
+          "device": "Einstellungen auf diesem Gerät anpassen",
+          "deviceD": "Schritte für Windows, macOS, iPhone und Android",
+          "limits": "Was ein Browser nicht kann",
+          "limitsD": "Zugeklappte Laptops, Firmenrichtlinien, Stromsparmodus",
+          "tell": "Sag uns, was passiert ist"
+        },
+        "share": {
+          "noLength": "Eigene Dauer",
+          "own": "Eigenes Ziffernblatt und eigene Stimmung",
+          "see": "Das sehen andere. Ein Tippen, und es läuft.",
+          "seeStarts": "Das sehen andere. Es startet, sobald der Link geöffnet wird.",
+          "lengthD": "{dur} ab dem Start",
+          "lengthOpen": "Läuft, bis sie es stoppen",
+          "startOn": "An, es startet beim Öffnen",
+          "startOff": "Aus, sie tippen auf Wach halten",
+          "copied": "Link kopiert",
+          "note": "Kein Name, Verlauf, Gerät oder Ort im Link.",
+          "app": "Über eine App teilen"
+        },
+        "feedback": {
+          "thanks": "Danke.",
+          "thanksD": "Wir lesen jede Nachricht. Eine Antwort gibt es nicht, weil wir nicht wissen, wer sie geschickt hat.",
+          "while": "Wenn du schon hier bist",
+          "changes": "Was sich zuletzt geändert hat",
+          "changesD": "Jede Version, die neueste zuerst",
+          "back": "Zurück zur Uhr",
+          "failed": "Das wurde nicht gesendet.",
+          "failedD": "Prüfe deine Verbindung und versuche es erneut. Deine Antworten sind noch da.",
+          "how": "Ist der Bildschirm angeblieben?",
+          "about": "Worum geht es?",
+          "rate": {
+            "love": "Ja, hat geklappt",
+            "good": "Meistens",
+            "bad": "Nein, ging aus"
+          },
+          "note": "Sollen wir noch etwas wissen?",
+          "optional": "Optional",
+          "example": "Was geklappt hat, was nicht, was du dir wünschst",
+          "privacy": "Ohne deinen Namen gesendet, mit Browser- und Gerätetyp.",
+          "first": "Beantworte die erste Frage, um zu senden."
+        },
+        "settings": {
+          "find": "Einstellung suchen",
+          "found": "{n, plural, one {# Einstellung} other {# Einstellungen}} zu „{q}“",
+          "none": "Keine Einstellung zu „{q}“.",
+          "everywhere": "Überall suchen",
+          "on": "An",
+          "off": "Aus",
+          "keepD": "Tasten bleiben im Wachzustand sichtbar",
+          "miniD": "Eine kleine Uhr bleibt im Vordergrund, wenn du den Tab wechselst. Dein Browser fragt eventuell einmal nach.",
+          "h12D": "{a} statt {b}",
+          "secs": "Sekunden im Tab-Titel",
+          "secsD": "noch 38:12 statt noch {min}",
+          "dimD": "Sanfteres Licht ab {time}",
+          "mood": "Look",
+          "moodD": "Ziffernblatt, Stimmung und Klang zusammen",
+          "soundD": "Natur, Orte, Rauschen und Musik",
+          "languageD": "Ändert den Text und das Zeitformat",
+          "sessions": "{n, plural, one {# Sitzung} other {# Sitzungen}}",
+          "empty": "Leer",
+          "help": "Hilfe und Lösungen",
+          "helpD": "Warum der Bildschirm trotzdem dunkel werden kann",
+          "commands": "Befehle und Tasten",
+          "commandsD": "Jede Aktion mit ihrer Taste",
+          "oneKeys": "Kürzel mit einer Taste",
+          "oneKeysD": "F, V, R und andere wirken allein. Schalte sie aus, wenn du Sprachsteuerung nutzt.",
+          "group": {
+            "common": "Häufig genutzt",
+            "clock": "Uhr und Zeit",
+            "look": "Aussehen und Klang",
+            "language": "Sprache",
+            "privacy": "Teilen und Datenschutz",
+            "help": "Hilfe"
+          }
+        },
+        "now": {
+          "h12": "12 Stunden",
+          "h24": "24 Stunden",
+          "dim": "dimmt nachts",
+          "silent": "kein Klang",
+          "counted": "Besuche werden gezählt",
+          "notCounted": "Besuche werden nicht gezählt",
+          "help": "Lösungen, Tasten, Feedback"
+        },
+        "cmd": {
+          "placeholder": "Probier Klang, Design oder 17:30",
+          "start": "Starten",
+          "length": "Dauer ändern",
+          "add": "{dur} hinzufügen",
+          "less": "{dur} abziehen",
+          "mini": "Mini-Uhr",
+          "sound": "Klang",
+          "extension": "Browser-Erweiterung",
+          "pick": "{name}: {value}",
+          "now": "Aktiv",
+          "face": "Ziffernblatt {face}",
+          "vibe": "Stimmung {vibe}",
+          "preset": "{name} starten",
+          "until": "Wach halten bis {time}",
+          "fromNow": "{dur} ab jetzt",
+          "for": "{dur} wach halten",
+          "change": "Auf {dur} ab jetzt ändern",
+          "awakeUntil": "Wach bis {time}",
+          "before": "Vor einer Sitzung",
+          "count": "{n, plural, one {# Treffer} other {# Treffer}} für „{q}“",
+          "none": "Nichts zu „{q}“.",
+          "noneD": "Versuch es mit einer Uhrzeit, einem Ziffernblatt oder einer Einstellung.",
+          "try": "Zum Beispiel",
+          "clear": "leeren",
+          "close": "schließen"
+        }
+      },
+      "timer": {
+        "mood": "Look",
+        "until": "bis {time}",
+        "free": "ohne Installation, ohne Konto",
+        "in": "in {dur}",
+        "stays": "Läuft, bis du stoppst",
+        "again": "Neu starten · {len}",
+        "upH": "Zeit um.",
+        "upD": "{dur} wach, ab {time}",
+        "clockStopped": "die Uhr steht",
+        "notCounting": "zählt nicht herunter",
+        "since": "Wach seit {time}",
+        "startedAt": "Gestartet um {time}",
+        "resumeEnd": "{time}, wenn du jetzt fortsetzt",
+        "gotIt": "Verstanden",
+        "offline": "Der Timer läuft weiter.",
+        "closeMessage": "Meldung schließen",
+        "thanks": "Danke.",
+        "story": "Was hier anders ist",
+        "mini": "Mini-Uhr",
+        "added": "{dur} hinzugefügt · noch {left}",
+        "stopped": "Gestoppt nach {dur}",
+        "stoppedShort": "Gestoppt",
+        "low": "Weniger als 5 Minuten übrig. Mit „Stopp“ beendest du sie.",
+        "why": {
+          "tap": "Der Browser hat losgelassen, als der Tab verdeckt war, der Bildschirm kann also dunkel werden. Die Uhr lief weiter.",
+          "battery": "Der Energiesparmodus ist wohl an, der Bildschirm kann also trotzdem dunkel werden.",
+          "unknown": "Der Browser hat keinen Grund genannt, der Bildschirm kann also trotzdem dunkel werden. Meist liegt es an einer Energieeinstellung.",
+          "insecure": "Diese Adresse beginnt nicht mit https, der Bildschirm kann also trotzdem dunkel werden.",
+          "policy": "Die Seite um diesen Timer erlaubt es nicht, der Bildschirm kann also trotzdem dunkel werden.",
+          "none": "Ein stummes Video kann den Bildschirm stattdessen anlassen."
+        },
+        "video": {
+          "t": "Wach per stummem Video.",
+          "d": "Lass diesen Tab im Vordergrund. Es braucht etwas mehr Akku."
+        }
+      }
+    }
   },
   "ambient": {
     "mode": {
@@ -1962,9 +2110,7 @@
       "_": "Weitere Seiten",
       "for": "Passende Geräte und Anleitungen"
     },
-    "start": "Diese Sitzung starten",
     "author": {
-      "role": "Entwickelt und testet AwakeTab.",
       "about": "Über AwakeTab"
     },
     "toc": "Auf dieser Seite",
@@ -1978,42 +2124,42 @@
       "guides": "Lösung",
       "learn": "Dokumentation"
     },
-    "readTime": "{n} Min. Lesezeit",
     "updated": "Aktualisiert am {date}",
-    "try": {
-      "title": "Ausprobieren",
-      "body": "Starten Sie eine Sitzung, wechseln Sie den Tab, kommen Sie zurück und sehen Sie sich die Statusanzeige an."
-    },
-    "skip": {
-      "title": "Oder sparen Sie sich die Einstellungen: öffnen Sie AwakeTab",
-      "body": "Wenn der Bildschirm nur für eine Aufgabe an bleiben soll, lassen Sie die Einstellung, wie sie ist. AwakeTab hält den Bildschirm an, solange sein Tab sichtbar ist; verlassen Sie den Tab, gilt wieder Ihre normale Zeit."
-    },
     "breadcrumb": "Brotkrümelnavigation",
     "translation": {
       "pending": "Aus dem Englischen übersetzt — muttersprachliche Prüfung ausstehend.",
       "original": "Englisches Original lesen"
     },
-    "step": "Schritt {n}",
-    "stepLink": "Link zu Schritt {n}",
-    "nextUp": "Als Nächstes",
-    "done": "Erledigt",
-    "markDone": "Als erledigt markieren",
-    "clearProgress": "Fortschritt löschen",
-    "progress": "Ihr Fortschritt",
-    "progressCount": "{n} von {total} erledigt",
-    "progressNext": "{n} von {total} erledigt · nächster: Schritt {next}",
-    "progressAll": "Alle {total} Schritte erledigt",
-    "stepsNav": "Schritte",
-    "jumpTool": "Zum Tool springen",
-    "screenshot": "Screenshot",
-    "placeholder": "Platzhalter: {what}",
-    "placeholderAlt": "Screenshot-Platzhalter: {what}",
     "same": "Gleich",
     "copy": "Kopieren",
     "copied": "Kopiert",
     "copyFile": "{file} kopieren",
     "codeScroll": "{file}, seitlich scrollbar",
-    "checked": "{n} von {total} abgehakt"
+    "checked": "{n} von {total} abgehakt",
+    "daylight": {
+      "runs": "Läuft, bis Sie stoppen",
+      "lengths": "Dauer",
+      "use": "{name} verwenden",
+      "adEmpty": "Heute keine Anzeige.",
+      "copyFailed": "Dieser Browser hat das Kopieren nicht erlaubt. Der Text ist markiert: Drücken Sie Strg oder Cmd und C.",
+      "imageFailed": "Das Bild wurde nicht geladen.",
+      "cook": {
+        "far": "Auch von der anderen Seite der Küche lesbar.",
+        "name": "Fladenbrot",
+        "now": "Etwa 10 Minuten glatt kneten. Abdecken und ruhen lassen.",
+        "next": "Dann in sechs Stücke teilen und dünn ausrollen.",
+        "caption": "Ein Rezept und AwakeTab nebeneinander. Die Uhr zeigt das Zifferblatt mit den großen Ziffern."
+      },
+      "share": {
+        "in": "Im Link",
+        "never": "Nie im Link",
+        "sender": "Der Name der Person, die ihn geteilt hat",
+        "history": "Bezeichnungen oder Verlauf von Sitzungen",
+        "device": "Angaben zu ihrem Gerät",
+        "leadChime": "{length} mit dem Zifferblatt {face} und einem Ton am Ende.",
+        "leadQuiet": "{length} mit dem Zifferblatt {face}, ohne Ton am Ende."
+      }
+    }
   },
   "end": {
     "notify": {
@@ -2042,37 +2188,44 @@
       "title": "Bildschirm wach halten"
     },
     "start": "Starten",
-    "cook": {
-      "pause": "Zum Pausieren auf den Timer tippen",
-      "resume": "Timer pausiert. Zum Fortsetzen antippen."
-    },
     "timers": {
       "title": "Küchentimer",
-      "addLabel": "Küchentimer mit {minutes} Minuten hinzufügen",
-      "empty": "Bis zu drei hinzufügen. Der Bildschirm bleibt an, solange sie laufen."
+      "addLabel": "Küchentimer mit {minutes} Minuten hinzufügen"
     },
     "advice": {
-      "iframe_no_allow": "Bitte den Websitebetreiber, die Bildschirmsperre (Wake Lock) für dieses Widget zu erlauben.",
-      "fix": "So lässt es sich beheben",
       "tapToStart": "Tippen Sie auf Starten, um den Bildschirm wach zu halten."
     },
     "attribution": "Wach gehalten von AwakeTab",
-    "meta": {
-      "requesting": "Browser wird gefragt…",
-      "since": "Seit {time}",
-      "clock": "Die Uhrzeit, immer im Blick"
-    },
     "foot": "Funktioniert, solange diese Seite sichtbar ist",
     "minimal": {
       "idle": "Hält diesen Bildschirm beim Lesen an.",
-      "live": "Hält den Bildschirm an, solange diese Seite sichtbar ist.",
-      "liveShort": "An, solange die Seite sichtbar ist."
+      "live": "Hält den Bildschirm an, solange diese Seite sichtbar ist."
     },
     "digits": {
       "pause": "Timer pausieren, {time}",
-      "resume": "Timer fortsetzen, {time}",
-      "start": "Bildschirm wach halten, {time}",
-      "clock": "Aktuelle Uhrzeit {time}"
+      "resume": "Timer fortsetzen, {time}"
+    },
+    "daylight": {
+      "startLabel": "Starten, diesen Bildschirm wach halten",
+      "pause": "Pause",
+      "resume": "Fortsetzen",
+      "tryAgain": "Erneut versuchen",
+      "fix": "So beheben Sie es",
+      "fixLabel": "So beheben Sie es, öffnet AwakeTab",
+      "timersEmpty": "Bis zu drei Küchentimer. Der Bildschirm bleibt an, solange sie laufen.",
+      "timersAdd": "Weiteren hinzufügen, in Minuten",
+      "minutes": "Min.",
+      "nameLabel": "Name des Timers über {length}",
+      "clear": "{name} abhaken",
+      "tomorrow": "morgen {time}",
+      "pausedLine": "Der Timer ist pausiert. Der Bildschirm bleibt an.",
+      "why": {
+        "site": "Die Website, die dies anzeigt, hat es nicht erlaubt. Ihr Betreiber kann das ändern.",
+        "secure": "Das geht nur auf einer sicheren Seite, die mit https beginnt.",
+        "browser": "Vielleicht ist der Energiesparmodus an. Lassen Sie diese Seite im Vordergrund und versuchen Sie es erneut.",
+        "old": "Dieser Browser ist zu alt dafür. Aktualisieren Sie ihn und versuchen Sie es erneut.",
+        "unsupported": "Dieser Browser kann den Bildschirm nicht anlassen. Ein anderer Browser kann es."
+      }
     }
   },
   "library": {
@@ -2312,7 +2465,36 @@
       "blob": "Eine fließende Farbverlaufskugel, wie ein Sprachassistent in Ruhe.",
       "hud": "Ein Segmentbogen wie im Armaturenbrett, mit kursiven Ziffern und Kontrollleuchten.",
       "constellation": "Jede übrige Minute ist ein Stern; zusammen bilden sie ein Sternbild.",
-      "halo": "Ein leuchtender Farbverlaufsring, der sich zur 12 hin schließt."
+      "halo": "Ein leuchtender Farbverlaufsring, der sich zur 12 hin schließt.",
+      "countup": "Die Ziffern zählen bis zur verbleibenden Zeit hoch, über einem Strich, der die Sitzung ist.",
+      "slot": "Vier Walzen hinter einer Gewinnlinie; die Minutenwalzen drehen sich ganz herum, wenn eine Minute vergeht.",
+      "digitroll": "Ein T wie beim Raketenstart und Ziffern, die sich nur so weit drehen wie nötig.",
+      "scramble": "Verschlüsselte Ziffern laufen durch ein Rauschen und finden dann zur neuen Zeit.",
+      "blur": "Jeder Wechsel zieht durchs Bild und lässt eine weiche Spur unter der Zeit.",
+      "push": "Riesige Minuten: Der nächste Wert kommt von unten und schiebt den letzten hinaus.",
+      "pop": "Ein Strahlenkranz um die Zeit, ein Strahl für jedes Vierzigstel der Sitzung.",
+      "retype": "Ein Textfeld, das Veraltetes löscht und die neue Zeit eintippt.",
+      "stagger": "Die Zeit kommt eine Treppe herunter, eine Ziffer nach der anderen.",
+      "dotmatrix": "Eine Tafel aus runden Lämpchen, die von einer Ziffer zur nächsten überblenden.",
+      "progress": "Der verbleibende Anteil als Prozentzahl, die am Ende ihres Balkens mitläuft.",
+      "stopwatch": "Eine Taschenstoppuhr: Der helle Sektor zeigt die Restminuten, der Zeiger läuft mit den Sekunden.",
+      "pricedrop": "Ein Preisschild, das nur billiger wird; die letzte Minute ist durchgestrichen.",
+      "delta": "Die verbleibende Zeit über einem Schild mit der Veränderung seit dem Start.",
+      "barlabels": "Minuten, Sekunden und der Restanteil als kleines Balkendiagramm.",
+      "sparkline": "Die Sitzung als fallende Linie: durchgezogen bis jetzt, gestrichelt bis zum Ende.",
+      "bigcount": "Die ganze Sitzung als eine große Zahl von Sekunden.",
+      "stepper": "Die vergangene, die laufende und die kommende Minute in einer Kapsel.",
+      "like": "Ein Herz, gefüllt bis zur verbleibenden Zeit, das jede Sekunde leise schlägt.",
+      "badge": "Eine Glocke mit den Restminuten als Zähler; sie schwingt, wenn sich die Zahl ändert.",
+      "rating": "Fünf Sterne am Anfang, keiner am Ende; sie leeren sich Sekunde für Sekunde.",
+      "dice": "Vier Würfel, die zu jeder neuen Ziffer weiterrollen.",
+      "abacus": "Vier Stäbe mit Perlen, einer für jede Ziffer der verbleibenden Zeit.",
+      "tally": "Die Restminuten in Fünfergruppen, eine nach der anderen ausradiert.",
+      "scoreboard": "Minuten gegen Sekunden, mit einer Lampe für jedes Viertel, das noch zu spielen ist.",
+      "calendar": "Ein Abreißblock mit einem Blatt für jede Minute.",
+      "elevator": "Ein Aufzug, der jede Minute ein Stockwerk tiefer fährt.",
+      "dial": "Ein Tresorrad, das sich dreht, bis die Restminuten unter dem Zeiger stehen.",
+      "particles": "Ziffern aus losen Körnchen, die in die nächste Form treiben."
     },
     "t": {
       "top": {
@@ -2421,16 +2603,7 @@
       "title": "Ihr Bildschirm, mit einem Klick wach.",
       "desc": "Funktioniert in Chrome, Edge, Firefox und Safari."
     },
-    "ctaShort": "Timer öffnen",
-    "tool": {
-      "eyebrow": "Hier ausprobieren",
-      "ends": "Endet um {time}, wenn Sie jetzt starten.",
-      "noEnd": "Keine Endzeit: Der Bildschirm bleibt an, bis Sie ihn beenden.",
-      "adNote": "Ein Werbeplatz pro Seite, unter dem Tool, nie neben einem Knopf und nie animiert. Platzhalter — noch kein Werbenetz gewählt."
-    },
     "article": {
-      "open": "AwakeTab öffnen",
-      "read": "Ratgeber lesen",
       "eyebrow": {
         "for": "Für {crumb}",
         "on": "Geräte-Ratgeber",
@@ -2442,8 +2615,7 @@
     "hub": {
       "for": {
         "eyebrow": "Anwendungsfälle",
-        "h1": "Was Menschen wach halten",
-        "lead": "Wählen Sie einen Moment. Jede Seite hat eine fertige Sitzung, die Sie direkt dort starten können."
+        "h1": "Was Menschen wach halten"
       },
       "on": {
         "eyebrow": "Geräte-Ratgeber"
@@ -2455,66 +2627,44 @@
         "eyebrow": "Ratgeber"
       },
       "learn": {
-        "eyebrow": "Wissen",
-        "start": "Hier beginnen",
-        "more": "Mehr Hilfe",
-        "read": "Lesen"
-      },
-      "all": "Alle",
-      "honest": "So wird die Unterstützung geprüft"
+        "eyebrow": "Wissen"
+      }
     },
     "sys": {
       "retry": "Erneut versuchen",
-      "home": "Zur Startseite",
       "help": "Zum Hilfe-Center",
       "notfound": {
         "h1": "Diese Seite ist eingeschlafen",
         "lead": "Der Link ist vielleicht alt oder vertippt. Der Timer ist gleich hier.",
-        "guides": "Beliebte Ratgeber",
-        "eyebrow": "404",
-        "description": "Diese AwakeTab-Seite ist eingeschlafen: Der Link ist vielleicht alt oder vertippt. Der Timer funktioniert gleich hier, Hilfe und Anleitungen sind einen Tipper entfernt.",
-        "help": "Durchsuchen Sie die Hilfethemen oder sagen Sie uns, was schiefging."
+        "description": "Diese AwakeTab-Seite ist eingeschlafen: Der Link ist vielleicht alt oder vertippt. Der Timer funktioniert gleich hier, Hilfe und Anleitungen sind einen Tipper entfernt."
       },
       "offline": {
-        "eyebrow": "Offline",
         "h1": "Sie sind offline. Der Timer nicht.",
         "lead": "Zum Wachhalten des Bildschirms braucht es kein Internet. Synchronisierung und geteilte Links warten, bis Sie wieder verbunden sind.",
-        "timer": "Timer weiter nutzen",
         "leadFree": "Zum Wachhalten des Bildschirms braucht es kein Internet. Seiten, die Sie noch nicht geöffnet haben, warten, bis Sie wieder verbunden sind.",
         "description": "Sie sind offline, aber zum Wachhalten des Bildschirms braucht es kein Internet. Der Timer läuft weiter; Synchronisierung und geteilte Links warten, bis Sie wieder verbunden sind.",
         "descriptionFree": "Sie sind offline, aber zum Wachhalten des Bildschirms braucht es kein Internet. Der Timer läuft weiter, und andere Seiten laden wieder, sobald Sie verbunden sind."
       },
       "status": {
-        "eyebrow": "Wartung",
         "h1": "Geplante Wartung.",
-        "lead": "Anmeldung und Synchronisierung pausieren bis etwa {time}. Der Timer funktioniert auf jedem Gerät ganz normal.",
-        "okEyebrow": "Status",
-        "okH1": "Alles läuft.",
-        "okLead": "Timer, Anmeldung und Synchronisierung funktionieren. Geplante Wartung wird zuerst hier angekündigt."
+        "okH1": "Alles läuft."
       },
       "removed": {
-        "eyebrow": "Einstellung entfernt",
         "h1": "Diese geteilte Einstellung wurde abgeschaltet.",
         "lead": "Wer sie geteilt hat, hat den Link entfernt. Sie können trotzdem mit einem Klick Ihre eigene Sitzung starten.",
         "start": "Eigene starten"
       },
       "error": {
-        "eyebrow": "Etwas ist kaputt",
         "h1": "Bei uns ist etwas schiefgelaufen.",
-        "lead": "Die Seite konnte nicht laden. Auf Ihrem Gerät wurde nichts verändert. Versuchen Sie es erneut oder öffnen Sie den Timer — er funktioniert offline."
+        "lead": "Die Seite konnte nicht laden. Auf Ihrem Gerät wurde nichts verändert. Versuchen Sie es erneut oder öffnen Sie den Timer — er funktioniert offline.",
+        "short": "Die Seite konnte nicht laden. Auf Ihrem Gerät wurde nichts verändert.",
+        "note": "Der Timer funktioniert auch, wenn diese Seite es nicht tut. Wenn es weiter passiert, können Sie im Timer <feedback>Feedback senden</feedback>."
       }
     },
     "share": {
       "eyebrow": "Eine geteilte Einstellung",
-      "loading": "Geteilte Sitzung wird geöffnet…",
-      "loadingLead": "Dauer, Zifferblatt und Ton werden aus dem Link gelesen.",
       "h1": "Jemand hat eine Sitzung mit Ihnen geteilt.",
-      "leadChime": "Dieser Link öffnet eine {length} Sitzung mit dem Zifferblatt {face} und einem Ton am Ende. Drücken Sie Start, und Ihr Bildschirm bleibt bis {time} wach.",
-      "leadQuiet": "Dieser Link öffnet eine {length} Sitzung mit dem Zifferblatt {face}, ohne Ton am Ende. Drücken Sie Start, und Ihr Bildschirm bleibt bis {time} wach.",
       "leadOpen": "Dieser Link öffnet eine Sitzung ohne Ende mit dem Zifferblatt {face}. Drücken Sie Start, und Ihr Bildschirm bleibt wach, bis Sie ihn beenden.",
-      "minutes": "{n}-minütige",
-      "hour": "{n}-stündige",
-      "hours": "{n}-stündige",
       "noEnd": "Ohne Ende",
       "startMin": "{n} Minuten starten",
       "startHour": "1 Stunde starten",
@@ -2522,18 +2672,11 @@
       "startOpen": "Sitzung starten",
       "change": "Erst anpassen",
       "contains": "Was dieser Link enthält",
-      "containsSub": "Geteilte Links enthalten nie etwas Persönliches.",
-      "col": {
-        "setting": "Einstellung",
-        "value": "Wert"
-      },
       "row": {
         "length": "Dauer",
         "face": "Zifferblatt",
-        "chime": "Ton",
-        "private": "Bezeichnung, Name, Gerät"
+        "chime": "Ton"
       },
-      "never": "Nie enthalten",
       "chimeOn": "An · zwei Töne",
       "chimeOff": "Aus",
       "install": "Nichts zu installieren",
@@ -2543,20 +2686,11 @@
       "eyebrow": "Hilfe-Center",
       "h1": "Wie können wir helfen?",
       "searchLabel": "Hilfe durchsuchen",
-      "placeholder": "Hilfe durchsuchen — etwa „Akku“ oder „iPad“",
-      "chips": "Häufige Fragen",
-      "count": "{n} Themen · aktualisiert am {date}",
-      "countPlain": "{n} Themen",
       "one": "1 Thema passt zu „{q}“",
       "many": "{n} Themen passen zu „{q}“",
-      "none": "Nichts passt zu „{q}“. Versuchen Sie „Akku“, „iPad“ oder „Abrechnung“.",
-      "popular": "Beliebte Themen",
-      "stuck": "Kommen Sie nicht weiter?",
-      "allTopics": "Alle Themen"
+      "stuck": "Kommen Sie nicht weiter?"
     },
     "changelog": {
-      "crumb": "Änderungen",
-      "eyebrow": "ÄNDERUNGEN",
       "h1": "Was ist neu"
     },
     "pro": {
@@ -2565,23 +2699,17 @@
     "consent": {
       "title": "Diesen Besuch zählen?",
       "body": "Ohne Cookies und anonym. AwakeTab funktioniert so oder so gleich.",
-      "short": "Ohne Cookies, anonym",
       "decline": "Nein danke",
       "allow": "Erlauben"
     },
     "foot": {
-      "kicker": "KOSTENLOS · OHNE KONTO · OPEN SOURCE",
-      "headline": "Sagen Sie uns, was es zu <accent>Ihrem</accent> macht.",
-      "ctaLine": "Zwei Tipper im Tool – Einstellungen → Feedback senden. Wir lesen jede Nachricht.",
       "feedback": "Feedback senden",
       "help": "Hilfe",
-      "tagline": "Hält einen Bildschirm aus dem Browser heraus wach und lässt ihn danach wieder schlafen. Gratis, für immer.",
       "status": {
         "native": "Dieser Browser kann Ihren Bildschirm wach halten",
         "fallback": "Kein Wake Lock hier, deshalb nutzt AwakeTab ein Video"
       },
       "social": {
-        "github": "AwakeTab auf GitHub",
         "rss": "Changelog-Feed (RSS)"
       },
       "groups": {
@@ -2618,7 +2746,6 @@
         "privacy": "Datenschutz",
         "terms": "Nutzungsbedingungen"
       },
-      "new": "NEU",
       "newTab": "öffnet sich in einem neuen Tab",
       "copyright": "© {year} AwakeTab",
       "made": "Mit <heart>Liebe</heart> gemacht von <name></name>",
@@ -2633,18 +2760,7 @@
       "language": "Sprache"
     },
     "story": {
-      "cue": "Scrollen – was es anders macht",
-      "faces": {
-        "eyebrow": "75 ZIFFERNBLÄTTER · ALLE GRATIS",
-        "h": "Eine Uhr für jeden Raum,",
-        "accent": "in dem Sie arbeiten.",
-        "lead": "Suchen Sie sich eins aus wie ein Hintergrundbild. Sie bewegen sich nur, solange der Bildschirm wach ist, und stehen still bei reduzierter Bewegung."
-      },
       "vibes": {
-        "eyebrow": "STIMMUNGEN · NEU",
-        "h": "Setz die Stimmung.",
-        "accent": "Sechs lebendige Hintergründe.",
-        "lead": "Polarlicht, ein Nachthimmel mit Sternschnuppen, Regen am Fenster, ein langsamer Sonnenuntergang, eine schmelzende Lavalampe – oder vollkommene Ruhe. Beim Energiesparen pausieren sie, und die Uhr bleibt immer gut lesbar.",
         "items": {
           "aurora": {
             "name": "Polarlicht",
@@ -2672,90 +2788,10 @@
           }
         }
       },
-      "bento": {
-        "eyebrow": "GEBAUT FÜR DEN KURZEN BLICK",
-        "h": "Drei Sekunden antippen.",
-        "accent": "Eine Stunde vertrauen.",
-        "read": {
-          "h": "Lesbar quer durch den Raum",
-          "d": "Riesige Ziffern, hoher Kontrast, eine Farbe für die Restzeit. Kein Blinzeln vom Herd zum Laptop."
-        },
-        "tap": {
-          "h": "Ein Tippen. Das war’s.",
-          "d": "Ohne Installation, ohne Konto, ohne Einstellungen vorab.",
-          "cta": "Wach halten · 1 Std."
-        },
-        "honest": {
-          "h": "Es tut nie nur so",
-          "d": "Sagt der Browser Nein, sehen Sie es in Worten – mit der Lösung.",
-          "awake": "Wach · bis 12:26",
-          "paused": "Pausiert · noch 57 Min.",
-          "blocked": "Nicht wach · Energiesparen"
-        },
-        "free": {
-          "h": "Gratis. Alles.",
-          "d": "Jedes Ziffernblatt, Design, jede Vorlage und jeder Klang. Pro synchronisiert nur viele Bildschirme.",
-          "zero": "$0",
-          "dFree": "Jedes Ziffernblatt, Design, jede Vorlage und jeder Klang. Nichts zu kaufen."
-        },
-        "devices": {
-          "h": "Handy, Tablet, Laptop, Wand",
-          "d": "Dieselbe ruhige Uhr auf jedem Bildschirm, den Sie aufstellen."
-        },
-        "palette": {
-          "h": "⌘K für alles",
-          "d": "Verlängern, Ziffernblatt wechseln, eine Vorlage öffnen – ohne Maus.",
-          "q": "verl",
-          "r1": "15 Minuten verlängern",
-          "r2": "1 Stunde verlängern"
-        }
-      },
-      "how": {
-        "1": {
-          "t": "Dauer wählen",
-          "d": "15 Minuten, eine Stunde oder ganz ohne Ende. Eine Stunde ist beim Ankommen schon gewählt."
-        },
-        "2": {
-          "t": "Auf Wach halten tippen",
-          "d": "Der Screen Wake Lock Ihres Browsers hält das Display an. Die Anzeige wird grün."
-        },
-        "3": {
-          "t": "Weitermachen",
-          "d": "Ein sanfter Klang, wenn die Zeit um ist, dann schläft der Bildschirm wieder normal ein."
-        },
-        "eyebrow": "SO FUNKTIONIERT’S",
-        "h": "Drei Schritte.",
-        "accent": "Zwei sind optional."
-      },
-      "uses": {
-        "eyebrow": "GEMACHT FÜR",
-        "h": "Die Momente, in denen ein dunkler Bildschirm",
-        "accent": "im Weg ist.",
-        "cooking": {
-          "t": "Kochen",
-          "d": "Rezepte bleiben hell, während die Hände beschäftigt sind.",
-          "l": "Fürs Kochen"
-        },
-        "presenting": {
-          "t": "Präsentieren",
-          "d": "Kein Dimmen mitten in Ihrer besten Folie.",
-          "l": "Fürs Präsentieren"
-        },
-        "dashboards": {
-          "t": "Dashboards",
-          "d": "Wandbildschirme und Statustafeln, die an bleiben.",
-          "l": "Für Dashboards"
-        },
-        "nightdesk": {
-          "t": "Schreibtisch bei Nacht",
-          "d": "Lesen, Lernen – eine ruhige Uhr nach Einbruch der Dunkelheit.",
-          "l": "Für den Schreibtisch bei Nacht"
-        }
-      },
       "faq": {
         "1": {
           "q": "Funktioniert es auf iPhone und iPad?",
-          "a": "Ja – in Safari ab iOS und iPadOS 16.4. Ältere Versionen nutzen einen stummen Video-Ersatz, und die Anzeige sagt Ihnen, was gerade läuft."
+          "a": "Ja, in Safari ab iOS und iPadOS 16.4. Ältere Versionen nutzen ein stummes Video, und der Status sagt Ihnen, was gerade läuft."
         },
         "2": {
           "q": "Brauche ich ein Konto?",
@@ -2763,7 +2799,7 @@
         },
         "3": {
           "q": "Verhindert es, dass mein Arbeitslaptop sperrt?",
-          "a": "Es hält das Display wach, solange der Tab offen ist. Sperrregeln Ihrer Firma gelten weiter, und das ist auch richtig so."
+          "a": "Es hält das Display wach, solange der Tab sichtbar ist. Sperrregeln Ihrer Firma gelten weiter, und das ist auch richtig so."
         },
         "4": {
           "q": "Ist es wirklich gratis?",
@@ -2774,17 +2810,73 @@
           "q": "Was passiert, wenn die Zeit um ist?",
           "a": "Ein sanfter Klang, dann schläft Ihr Bildschirm ein, wie er es sonst auch tut."
         },
-        "eyebrow": "FRAGEN",
-        "h": "Klare Antworten.",
-        "before": "Noch etwas anderes? Tippen Sie im Tool auf ",
-        "link": "Einstellungen → Feedback senden",
-        "after": ". Wir lesen jede Nachricht."
+        "h": "Klare Antworten."
       },
       "cta": {
-        "h": "Ihr Bildschirm, wach",
-        "accent": "mit einem Tippen.",
-        "lead": "Funktioniert in Chrome, Edge, Firefox und Safari. Nichts zu installieren.",
-        "button": "Diesen Bildschirm wach halten"
+        "lead": "Funktioniert in Chrome, Edge, Firefox und Safari. Nichts zu installieren."
+      }
+    },
+    "daylight": {
+      "frame": {
+        "menu": "Menü",
+        "close": "Schließen"
+      },
+      "count": {
+        "thanks": "Danke. Besuche werden gezählt.",
+        "kept": "In Ordnung. Besuche werden nicht gezählt.",
+        "where": "In den Einstellungen änderbar.",
+        "short": "Ohne Cookies und anonym.",
+        "undo": "Rückgängig"
+      },
+      "day": {
+        "report": {
+          "h": "Ein Bericht zum Lesen, auf einem Laptop, auf dem Sie nichts installieren dürfen.",
+          "p": "Drei Schritte. Zwei sind optional.",
+          "1": {
+            "t": "Dauer wählen",
+            "d": "15 Minuten, 2 Stunden, ohne Ende, oder 11:30 eintippen. Eine Stunde ist beim Ankommen schon gewählt."
+          },
+          "2": {
+            "t": "Auf Wach halten tippen",
+            "d": "Ihr Browser wird gebeten, das Display anzulassen. Installiert wird nichts."
+          },
+          "3": {
+            "t": "Weitermachen",
+            "d": "Ein sanfter Klang, wenn die Zeit um ist, dann schläft der Bildschirm wieder normal ein."
+          }
+        },
+        "lecture": {
+          "h": "Eine Vorlesung, die um 11:30 Uhr endet.",
+          "p": "Der Status zeigt nur, was der Browser wirklich bestätigt hat. Kann der Bildschirm trotzdem dunkel werden, steht das da, zusammen mit der Lösung. Neun Zustände, jeder mit eigenen Worten und eigener Form.",
+          "running": "Der Browser hat es bestätigt.",
+          "fallback": "Kein Wake Lock hier, also übernimmt ein stummes Video.",
+          "starting": "Meist unter einer Sekunde.",
+          "idle": "Es wurde noch nichts angefragt.",
+          "paused": "Sie haben auf Pause getippt.",
+          "needsyou": "Der Browser hat losgelassen. Ein Tippen holt es zurück.",
+          "blocked": "Es wurde abgelehnt. Sie sehen, warum, und was hilft.",
+          "unsupported": "Nehmen Sie stattdessen das stumme Video.",
+          "ended": "Die Sitzung ist vorbei."
+        },
+        "wall": {
+          "h": "Ein Dashboard an der Wand und eine Uhr, die zum Raum passt.",
+          "p": "75 Ziffernblätter, alle gratis. Sie bewegen sich nur, solange der Bildschirm wach ist.",
+          "all": "Alle 75 Ziffernblätter ansehen"
+        },
+        "bread": {
+          "h": "Brot zum Kneten, ein Rezept zum Mitlesen.",
+          "p": "Ziffern, die Sie vom Herd aus lesen können, und nichts zum Antippen, bis Sie fertig sind.",
+          "mood": "Für die Stimmung.",
+          "moods": "Sechs lebendige Hintergründe hinter jeder Uhr. Sie können auch stillstehen."
+        },
+        "answers": {
+          "more": "Noch etwas anderes? Öffnen Sie im Timer die <link>Einstellungen und dann Feedback senden</link>."
+        },
+        "job": {
+          "h": "Eine Aufgabe, die bis zum Morgen läuft.",
+          "p": "Ohne Ende bleibt der Bildschirm an, bis Sie stoppen. Lassen Sie den Tab sichtbar, den Deckel offen und das Ladegerät angeschlossen."
+        },
+        "h": "Drei Sekunden antippen. Eine Stunde ablesen."
       }
     }
   },
@@ -2827,16 +2919,10 @@
       "again": "Neu starten",
       "retry": "Erneut versuchen",
       "back": "Zurück zum Tab",
-      "paused": "Bildschirm darf ausgehen",
-      "needs": "Bildschirm darf ausgehen · „Erneut versuchen“ antippen",
       "stopAsk": "Bildschirm nicht mehr wach halten?",
       "stopYes": "Stopp",
       "stopNo": "Weiterlaufen",
       "soundName": "Fokusklang",
-      "soundLabel": "Fokusklang: {name}",
-      "soundOn": "Läuft",
-      "soundOff": "Aus",
-      "soundPlay": "Fokus-Klang abspielen",
       "soundPause": "Fokus-Klang pausieren",
       "soundPrev": "Vorherige Szene",
       "soundNext": "Nächste Szene",
@@ -2854,14 +2940,6 @@
     "widgets": {
       "small": "Wach · {time}",
       "smallNoEnd": "Wach · ohne Ende",
-      "presets": "Vorlagen",
-      "presetsLabel": "Vorlage starten",
-      "presenting": "Präsentieren",
-      "cooking": "Kochen",
-      "reading": "Lesen",
-      "hour": "1 Std.",
-      "min45": "45 Min.",
-      "min30": "30 Min.",
       "session": "Bildschirm wird wach gehalten",
       "awakeUntil": "Wach bis {time}",
       "awakeNoEnd": "Wach · ohne Ende",
@@ -2870,52 +2948,20 @@
       "stop": "Stopp",
       "start": "Starten",
       "left": "noch {dur}",
-      "ends": "Endet um {time} · antippen zum Verlängern",
-      "quick": "Wach halten · 1 Std.",
-      "quickLabel": "Diesen Bildschirm 1 Stunde wach halten",
-      "name": "Dieser Bildschirm"
+      "quick": "Wach halten · 1 Std."
     },
     "kiosk": {
-      "section": "Kioskmodus auf einem gemeinsam genutzten Bildschirm",
-      "region": "Kiosk-Bildschirm",
       "kicker": "EMPFANG",
       "headline": "Bitte nehmen Sie Platz.",
       "line": "Wir rufen Sie auf.",
-      "hold": "3 Sek. halten zum Beenden",
-      "holding": "Weiter halten…",
-      "holdLabel": "3 Sekunden halten, um den Kioskmodus zu beenden",
-      "unlocked": "Kiosk entsperrt",
-      "unlockedBody": "Ändern Sie Zifferblatt, Zeitplan oder Nachricht, oder beenden Sie den Kioskmodus. Nach 30 Sekunden ohne Berührung sperrt er wieder.",
-      "back": "Zurück zum Kiosk",
-      "leave": "Kioskmodus beenden",
-      "face": "ZIFFERBLATT",
-      "screen": "BILDSCHIRM",
-      "midnight": "Mitternacht",
-      "oled": "OLED-Schwarz",
-      "schedule": "Zeitplan",
-      "scheduleBody": "{days} {from} – {to}. Außerhalb dieser Zeiten darf der Bildschirm schlafen.",
-      "weekdays": "Werktags",
-      "everyday": "Jeden Tag",
-      "alwaysBody": "Jeden Tag, rund um die Uhr. Der Bildschirm bleibt wach, bis Sie den Kioskmodus beenden.",
       "burn": "Einbrennschutz",
-      "burnBody": "Das gesamte Layout wandert alle 3 Minuten um ein paar Pixel, OLED nutzt reines Schwarz und der Bildschirm dimmt nach 22:00 Uhr auf 40 %. Probieren Sie „Jetzt verschieben“.",
       "shift": "Jetzt verschieben",
-      "start": "Kioskmodus starten",
       "asleep": "Außerhalb des Zeitplans: Der Bildschirm darf bis {time} schlafen.",
-      "licensed": "Kiosk-Lizenz aktiv",
       "invalid": "Dieser Kiosk-Link konnte nicht geprüft werden. Öffnen Sie den Link, den Sie erhalten haben, noch einmal."
     },
     "embedPage": {
-      "eyebrow": "Website-Widget",
       "h1": "Halten Sie die Bildschirme Ihrer Leser wach",
-      "lead": "Fügen Sie einen Kochmodus-Knopf hinzu, der die Bildschirme Ihrer Leser wach hält: ein Script-Tag, ein ehrlicher Status und keine Anfragen an Dritte. Gratis, mit einem Hinweis-Link.",
       "builder": "Widget zusammenstellen",
-      "builderSub": "Wählen Sie das Aussehen. Demo und Code ändern sich sofort mit.",
-      "demo": "Live-Demo",
-      "demoNote": "Das ist das echte Widget, mit der Hinweiszeile, die der Loader darunter einfügt.",
-      "snippet": "Einbau: eine Zeile",
-      "snippetNote": "Fügen Sie sie dort ein, wo das Widget erscheinen soll. Der Loader ergänzt den Hinweis-Link selbst.",
-      "copy": "Kopieren",
       "copied": "Kopiert",
       "mode": {
         "_": "Modus",
@@ -2950,29 +2996,259 @@
         "_": "Sprache",
         "page": "Wie die Seite"
       },
-      "allow": "Warum das allow-Attribut wichtig ist",
-      "allowBody": "Browser lassen eine eingebettete Seite den Bildschirm nur wach halten, wenn die Website es mit allow=\"screen-wake-lock\" erlaubt. Der Loader setzt das Attribut immer. Entfernt Ihre Plattform Script-Tags, fügen Sie stattdessen dieses iframe ein und behalten Sie das allow-Attribut bei.",
-      "api": "JavaScript-API",
-      "apiBody": "Der Loader stellt window.AwakeTabEmbed mit on(\"state\", callback), start('{ preset, ms, until }'), stop() und setTheme(theme) bereit. Rufen Sie start() aus einem Klick heraus auf: Der Video-Ersatz braucht eine Berührung.",
       "licence": "Die Hinweiszeile",
       "licenceBody": "Das Widget ist gratis. Der Loader fügt darunter einen kleinen Hinweis-Link ein, und das Wachhalten funktioniert auf jeder Website gleich."
     },
     "embed": {
       "stop": "Stopp",
-      "retry": "Erneut versuchen",
-      "fixLabel": "So beheben Sie es (öffnet AwakeTab)",
       "timers": {
         "remove": "{name} entfernen",
-        "done": "{name} ist fertig",
-        "default": "{minutes}-Minuten-Timer",
         "quick": "{minutes} Min.",
-        "left": "noch {time}",
         "finished": "Fertig"
       }
     },
     "unit": {
       "min": "Min.",
       "h": "Std."
+    },
+    "daylight": {
+      "mini": {
+        "added": "15 Minuten hinzugefügt · jetzt bis {time}",
+        "addedPaused": "15 Minuten hinzugefügt · noch {dur}",
+        "undo": "Rückgängig",
+        "sound": "Klang",
+        "fix": "Zur Lösung",
+        "againFor": "Neu starten · {dur}",
+        "open": "Öffnen",
+        "stopUntil": "Er würde bis {time} an bleiben.",
+        "why": {
+          "tap": "Der Browser hat losgelassen, der Bildschirm kann also ausgehen. Die Uhr lief weiter.",
+          "battery": "Der Energiesparmodus scheint aktiv zu sein, der Bildschirm kann also trotzdem ausgehen.",
+          "unknown": "Der Browser hat abgelehnt, der Bildschirm kann also trotzdem ausgehen.",
+          "insecure": "Diese Seite ist nicht sicher, der Bildschirm kann also trotzdem ausgehen.",
+          "policy": "Diese Seite erlaubt es nicht, der Bildschirm kann also trotzdem ausgehen."
+        }
+      },
+      "widgets": {
+        "region": "AwakeTab-Widget",
+        "noEnd": "Ohne Ende",
+        "canSleep": "Bildschirm darf ausgehen",
+        "hour": "1 Stunde",
+        "would": "Wenn Sie jetzt starten, endet es in etwa einer Stunde.",
+        "quick": "1 Stunde wach halten",
+        "other": "Andere Dauer"
+      }
+    },
+    "wall": {
+      "region": "Wandmodus",
+      "preview": "Vorschau der Wand",
+      "leave": "3 Sekunden halten zum Beenden",
+      "leaveLabel": "3 Sekunden halten zum Beenden des Wandmodus",
+      "holding": "Weiter halten · {seconds, plural, one {# Sekunde} other {# Sekunden}}",
+      "unlocked": "Der Wandmodus ist entsperrt",
+      "unlockedBody": "Nach 30 Sekunden ohne Berührung sperrt er wieder.",
+      "back": "Zurück zur Wand",
+      "setup": "Einrichtung ändern",
+      "exit": "Wandmodus beenden",
+      "resume": "Fortsetzen",
+      "useVideo": "Video nutzen",
+      "seeFix": "Lösung ansehen",
+      "tryAgain": "Erneut versuchen",
+      "why": {
+        "needsyou": "Der Browser hat den Bildschirm losgelassen, er kann also dunkel werden. Die Uhr lief weiter.",
+        "paused": "Die Uhr ist pausiert, der Bildschirm kann also dunkel werden.",
+        "battery": "Der Energiesparmodus ist wohl an, der Bildschirm kann also dunkel werden.",
+        "unknown": "Der Browser hat abgelehnt, der Bildschirm kann also dunkel werden.",
+        "insecure": "Diese Seite ist nicht sicher, der Bildschirm kann also dunkel werden.",
+        "policy": "Diese Seite darf den Bildschirm nicht wach halten, er kann also dunkel werden.",
+        "unsupported": "Ein stummes Video kann den Bildschirm stattdessen anlassen."
+      },
+      "fixTitle": "So beheben Sie es",
+      "fix": {
+        "battery": "Schließen Sie das Gerät an den Strom an oder schalten Sie den Energiesparmodus aus. Versuchen Sie es dann erneut.",
+        "unknown": "Lassen Sie diese Seite im Vordergrund und prüfen Sie, ob der Energiesparmodus aus ist. Versuchen Sie es dann erneut.",
+        "insecure": "Öffnen Sie diese Seite mit einer Adresse, die mit https beginnt.",
+        "policy": "Öffnen Sie die Wand in einem eigenen Browserfenster, nicht in einer anderen Seite."
+      },
+      "checked": "Zuletzt geprüft um {time}."
+    }
+  },
+  "proflow": {
+    "daylight": {
+      "house": {
+        "say": {
+          "all": "Ein Haus mit fünf Bildschirmen: ein Handy im Schlafzimmer, ein Laptop im Arbeitszimmer, ein Tablet in der Küche, ein Fernseher im Wohnzimmer und ein Tablet im Flur. Durch alle fällt dasselbe Licht, und jede Uhr zeigt 38:12.",
+          "first": "Ein Haus mit fünf Bildschirmen. Durch den ersten, den Laptop im Arbeitszimmer, fällt Licht. Die anderen vier sind noch dunkel.",
+          "none": "Ein Haus mit fünf Bildschirmen, alle noch dunkel."
+        },
+        "bed": "Schlafzimmer",
+        "study": "Arbeitszimmer",
+        "kitchen": "Küche",
+        "living": "Wohnzimmer",
+        "hall": "Flur"
+      },
+      "plan": {
+        "on": "Pro ist an",
+        "lifetime": "Einmal bezahlt. Es gibt nichts zu verlängern.",
+        "now": {
+          "yearly": "Jährlich, {price}.",
+          "monthly": "Monatlich, {price}."
+        },
+        "until": "Dieser Zeitraum läuft bis {date}.",
+        "card": "Zahlungsmethode",
+        "byPolar": "Bei Polar hinterlegt",
+        "update": "Ändern",
+        "screens": "Deine Bildschirme",
+        "used": "{n} von {max} in Gebrauch",
+        "upTo": "Bis zu {max}",
+        "see": "Bildschirme ansehen",
+        "receipts": "Belege",
+        "receiptsD": "Polar bewahrt jeden Beleg auf",
+        "seeReceipts": "Belege ansehen",
+        "cancel": "Pro kündigen",
+        "stays": "Pro bleibt bis {date} an"
+      },
+      "screens": {
+        "h1": "Deine Bildschirme",
+        "lead": "Alle Bildschirme, die dein Pro teilen. Entferne einen, den du nicht mehr nutzt, um Platz für einen anderen zu schaffen.",
+        "billing": "Abrechnung bei Polar",
+        "here": "Dieser Bildschirm",
+        "hereOn": "Pro ist hier an",
+        "seen": "Zuletzt gesehen: {date}",
+        "count": "{n} von {max} mit Pro",
+        "loading": "Deine Bildschirme werden geladen",
+        "start": "Starten",
+        "stop": "Stoppen",
+        "resume": "Fortsetzen",
+        "remove": {
+          "ask": "{name} entfernen?",
+          "here": "Pro geht hier aus. Der Timer läuft weiter, und deine Vorlagen bleiben auf diesem Bildschirm.",
+          "other": "Pro geht dort aus, sobald sich der Bildschirm das nächste Mal meldet. Sein Timer läuft weiter, und seine Vorlagen bleiben dort.",
+          "go": "Bildschirm entfernen",
+          "keep": "Behalten",
+          "failed": "Das hat nicht geklappt, der Bildschirm steht noch in der Liste. Prüfe deine Verbindung und versuche es noch einmal.",
+          "name": "{name} entfernen",
+          "word": "Entfernen"
+        },
+        "add": {
+          "alone": "Bisher nur dieser Bildschirm",
+          "h": "Bildschirm hinzufügen",
+          "d": "Öffne awaketab.com/pro/activate auf dem anderen Bildschirm und gib den Schlüssel von deinem Polar-Beleg ein. Danach erscheint er in dieser Liste.",
+          "copy": "Adresse kopieren",
+          "copied": "Kopiert",
+          "go": "Bildschirm hinzufügen"
+        },
+        "offline": {
+          "h": "Deine Bildschirme wurden nicht geladen",
+          "d": "Es hat sich nichts geändert. Stelle eine Verbindung her und versuche es noch einmal.",
+          "again": "Noch einmal versuchen"
+        },
+        "full": {
+          "h": "Alle {max} Bildschirme sind in Gebrauch",
+          "d": "Entferne unten einen, um Platz für einen anderen zu schaffen."
+        }
+      },
+      "none": {
+        "h": "Pro ist hier nicht an",
+        "d": "AwakeTab funktioniert auf diesem Bildschirm auch ohne Pro vollständig. Mit Pro erscheinen deine weiteren Bildschirme in dieser Liste.",
+        "key": "Schlüssel eingeben",
+        "about": "Über Pro"
+      },
+      "newTab": ", öffnet in einem neuen Tab",
+      "lapse": {
+        "grace": {
+          "h": "Pro bleibt bis {date} an",
+          "d": "Die letzte Verlängerung hat nicht geklappt. Wenn du nichts tust, endet Pro dann. Deine Bildschirme behalten jede Gratis-Funktion."
+        },
+        "lapsed": {
+          "h": "Pro endete am {date}",
+          "d": "Die letzte Verlängerung hat nicht geklappt. Deine Bildschirme behalten jede Gratis-Funktion."
+        },
+        "fix": "Karte bei Polar ändern"
+      },
+      "reminder": {
+        "label": "Über Pro",
+        "ask": "Nutzt du auch andere Bildschirme?",
+        "say": "Pro hält ein Setup auf bis zu {max} Bildschirmen gleich. Dieser hier bleibt gratis.",
+        "see": "Ansehen, was es bringt",
+        "never": "Nicht mehr zeigen",
+        "gone": "Das siehst du nicht wieder. Pro findest du in den Einstellungen.",
+        "undo": "Rückgängig"
+      },
+      "about": {
+        "lead": "Pro ist für alle, die mehrere Bildschirme wach halten. Auf diesem hier bleibt alles gratis.",
+        "setup": {
+          "h": "Überall dasselbe Setup",
+          "d": "Ziffernblatt, Hintergrund, Klang und Vorlagen sind auf allen deinen Bildschirmen gleich."
+        },
+        "start": {
+          "h": "Starten und stoppen, wo du gerade bist",
+          "d": "Schalte das Küchen-Tablet vom Arbeitszimmer aus ein."
+        },
+        "history": {
+          "h": "Ein gemeinsamer Verlauf",
+          "d": "Die Stunden aller deiner Bildschirme zusammen, auf Wunsch in einer Datei."
+        },
+        "help": {
+          "h": "Bevorzugte Hilfe von einem Menschen",
+          "d": "Deine Nachricht über „Feedback senden“ wird zuerst beantwortet."
+        },
+        "price": "{price} im Jahr.",
+        "terms": "Die ersten {days} Tage sind gratis. Du siehst Datum und Betrag, bevor du zustimmst.",
+        "more": "Alles über Pro lesen",
+        "try": "{days} Tage gratis testen",
+        "later": "Jetzt nicht"
+      },
+      "welcome": {
+        "h": "Pro ist an. Danke.",
+        "d": "Dieser Bildschirm hat jetzt Pro. Den nächsten fügst du unter „Deine Bildschirme“ hinzu.",
+        "back": "Zurück zu meiner Uhr",
+        "screens": "Meine Bildschirme ansehen"
+      },
+      "cancel": {
+        "h": "Pro bleibt bis {date} an",
+        "d": "Der letzte Schritt ist auf der Seite von Polar, denn Polar nimmt die Zahlungen an. Danach wird nichts mehr abgebucht.",
+        "stops": "Was an diesem Tag endet",
+        "stop": {
+          "sync": "Sync zwischen deinen Bildschirmen",
+          "start": "Andere Bildschirme starten und stoppen",
+          "history": "Der Verlauf aller Bildschirme an einem Ort"
+        },
+        "stays": "Was bleibt",
+        "stay": {
+          "look": "Jede Dauer, jedes Ziffernblatt, jeder Hintergrund und Klang",
+          "data": "Vorlagen und Verlauf auf jedem Bildschirm"
+        },
+        "keep": "Pro behalten",
+        "go": "Bei Polar kündigen"
+      }
+    }
+  },
+  "account": {
+    "daylight": {
+      "card": {
+        "title": "Konto",
+        "none": "Für AwakeTab brauchst du keins. Ein Konto verbindet nur mehrere Bildschirme mit Pro.",
+        "signIn": "Anmelden",
+        "again": "Noch einmal anmelden",
+        "about": "Über Pro",
+        "in": "Angemeldet mit {via}.",
+        "via": {
+          "google": "Google",
+          "github": "GitHub",
+          "passkey": "einem Passkey"
+        },
+        "proOn": "Pro ist an, {n} von {max} Bildschirmen in Gebrauch.",
+        "pro": "Pro ist an.",
+        "free": "Auf diesem Bildschirm ist alles gratis.",
+        "screens": "Deine Bildschirme",
+        "plan": "Abo verwalten",
+        "out": "Abmelden",
+        "expired": {
+          "h": "Bitte melde dich noch einmal an",
+          "d": "Es ist eine Weile her, deshalb wurde dieser Bildschirm abgemeldet. Der Timer und deine Vorlagen hier sind nicht betroffen."
+        }
+      }
     }
   }
 }

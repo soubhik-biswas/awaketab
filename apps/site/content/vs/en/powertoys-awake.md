@@ -34,7 +34,7 @@ compare:
     - what: "How it keeps Windows awake"
       cells: ["Screen Wake Lock API; the browser asks Windows to keep the display on", "Power request from a background app"]
     - what: "With the tab hidden or no window open"
-      cells: ["Stops. The pill says \"Paused\" and asks again when you return.", "Keeps holding. It has no tab."]
+      cells: ["Stops. The pill says \"Tap to resume\" and asks again when you return.", "Keeps holding. It has no tab."]
     - what: "Screen"
       cells: ["On while the lock holds", "Off by default, on with \"Keep screen on\""]
     - what: "When it ends"

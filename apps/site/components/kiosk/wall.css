@@ -1,0 +1,499 @@
+.wall-mode {
+  --hole: var(--wall-hi);
+  --wall-gutter: 20px;
+  position: relative;
+  container: wall / size;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  outline: none;
+  color: var(--ink);
+}
+
+.wall-mode :is(h1, h2, p) {
+  margin: 0;
+}
+
+.wall-black {
+  position: absolute;
+  inset: 0;
+  background: var(--wall);
+}
+
+.wall-room {
+  --light-pane: 440px;
+  --light-bar: 36px;
+  --light-slat: 48px;
+  --w: 100cqw;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, var(--wall), var(--wall-hi));
+  transition: opacity var(--time-quick) var(--ease-out);
+}
+
+.wall-room[data-night="true"] {
+  transition: opacity 1000ms var(--ease-light);
+}
+
+.oled .wall-mode:is(.light, .dark) .window-light i {
+  width: 150%;
+  transform: translateX(calc(var(--p) * 66.667%)) skewX(var(--light-angle));
+  filter: blur(var(--light-soft));
+  background: repeating-linear-gradient(
+    90deg,
+    var(--sun) 0 var(--light-pane),
+    transparent var(--light-pane) calc(var(--light-pane) + var(--light-bar))
+  );
+  mask:
+    linear-gradient(#000 0 44%, transparent 44% calc(44% + var(--bar)), #000 calc(44% + var(--bar))),
+    repeating-linear-gradient(
+      #000 0 calc(var(--light-slat) * var(--slat)),
+      transparent calc(var(--light-slat) * var(--slat)) var(--light-slat)
+    );
+  mask-composite: intersect;
+}
+
+.wall-body {
+  position: relative;
+  z-index: var(--z-clock);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.wall-drift {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 24px;
+  min-height: 0;
+  padding: 32px var(--wall-gutter) 16px;
+  overflow: hidden auto;
+  transform: translate(var(--dx, 0), var(--dy, 0));
+  transition: transform 1000ms var(--ease-light);
+}
+
+.wall-clock {
+  display: flex;
+  flex: 1 1 0;
+  order: 1;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 140px;
+  contain: size;
+}
+
+.wall-words {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  order: 2;
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+  text-align: center;
+}
+
+.wall-foot {
+  display: flex;
+  flex: none;
+  flex-direction: column-reverse;
+  order: 3;
+  gap: 8px;
+  align-items: center;
+}
+
+.wall-logo {
+  max-width: 260px;
+  max-height: 64px;
+  object-fit: contain;
+}
+
+.wall-message {
+  max-width: 100%;
+  font-size: 44px;
+  line-height: 1.04;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.wall-message[data-long="true"] {
+  font-size: 32px;
+  line-height: 1.12;
+}
+
+.wall-small {
+  max-width: 100%;
+  font-size: 24px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.wall-status {
+  font-size: 23px;
+  line-height: 1.25;
+  text-align: start;
+}
+
+.wall-reason {
+  max-width: 34ch;
+  font-size: 17px;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.wall-kept {
+  margin-block-start: 8px;
+  color: var(--ink-2);
+  font-size: 17px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.wall-act {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+}
+
+.wall-act [data-slot="button"] {
+  flex: 1 1 100%;
+  white-space: normal;
+}
+
+.wall-leave {
+  position: relative;
+  overflow: hidden;
+  font-size: 15px;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+
+.wall-leave[data-held="true"] {
+  min-width: 260px;
+  min-height: 56px;
+  border-color: var(--ink);
+  background: var(--sheet);
+  translate: none;
+}
+
+.wall-leave > i {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 8px;
+  background: var(--ink);
+  transform: scaleX(var(--v));
+  transform-origin: 0 50%;
+  transition: transform var(--time-quick) var(--ease-out);
+}
+
+.wall-leave[data-held="true"] > i {
+  transition: transform var(--hold) linear;
+}
+
+.wall-panel {
+  display: none;
+  flex: none;
+  gap: 20px;
+  max-height: 70%;
+  margin: 0 12px 12px;
+  padding: 24px;
+  overflow-y: auto;
+  border-radius: var(--radius-panel);
+  background: var(--sheet);
+  box-shadow: var(--shade-3);
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity var(--time-quick) var(--ease-out),
+    transform var(--time-quick) var(--ease-out),
+    display var(--time-quick) allow-discrete;
+}
+
+.wall-panel[data-open="true"] {
+  display: grid;
+  opacity: 1;
+  transform: none;
+  transition-duration: var(--time-panel);
+}
+
+@starting-style {
+  .wall-panel[data-open="true"] {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@container wall (max-width: 599px) {
+  .wall-mode[data-panel] .wall-words {
+    display: none;
+  }
+}
+
+@container wall (min-width: 600px) {
+  .wall-drift {
+    --wall-gutter: 40px;
+    padding-block: 56px 32px;
+  }
+
+  .wall-message {
+    font-size: 72px;
+  }
+
+  .wall-message[data-long="true"] {
+    font-size: 48px;
+  }
+
+  .wall-small {
+    font-size: 36px;
+  }
+
+  .wall-status {
+    font-size: 28px;
+  }
+
+  .wall-words .wall-status {
+    font-size: 40px;
+  }
+
+  .wall-reason {
+    font-size: 24px;
+  }
+
+  .wall-kept {
+    font-size: 20px;
+  }
+
+  .wall-act {
+    justify-content: center;
+  }
+
+  .wall-act [data-slot="button"] {
+    flex: none;
+  }
+
+  .wall-words .wall-act [data-slot="button"] {
+    min-width: 280px;
+  }
+
+  .wall-foot {
+    flex-direction: row;
+    justify-content: space-between;
+    min-height: 56px;
+  }
+
+  .wall-foot > .wall-status {
+    min-width: 0;
+    margin-inline-start: auto;
+  }
+
+  .wall-leave {
+    margin-inline-start: -12px;
+    font-size: 17px;
+  }
+
+  span.wall-leave,
+  .wall-leave[data-held="true"] {
+    margin-inline-start: 0;
+  }
+
+  .wall-panel {
+    align-items: center;
+    margin: 0 40px 32px;
+  }
+
+  .wall-panel .wall-act {
+    justify-content: flex-start;
+  }
+}
+
+@container wall (min-width: 1000px) and (orientation: landscape) {
+  .wall-drift[data-words="true"] {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 24px 48px;
+  }
+
+  .wall-words {
+    order: 0;
+    gap: 24px;
+    align-items: flex-start;
+    align-self: center;
+    text-align: start;
+  }
+
+  .wall-words .wall-act {
+    justify-content: flex-start;
+  }
+
+  .wall-drift[data-words="true"] > .wall-foot {
+    grid-column: 1 / -1;
+  }
+
+  .wall-panel {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .wall-panel .wall-act {
+    width: auto;
+  }
+}
+
+@container wall (max-height: 560px) and (orientation: landscape) {
+  .wall-drift {
+    gap: 8px 32px;
+    padding-block: 16px 8px;
+  }
+
+  .wall-drift[data-words="true"] {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .wall-words {
+    order: 0;
+    gap: 8px;
+    align-items: flex-start;
+    align-self: center;
+    text-align: start;
+  }
+
+  .wall-drift[data-words="true"] > .wall-foot {
+    grid-column: 1 / -1;
+  }
+
+  .wall-message {
+    font-size: 36px;
+  }
+
+  .wall-message[data-long="true"] {
+    font-size: 26px;
+  }
+
+  .wall-small {
+    font-size: 19px;
+  }
+
+  .wall-status,
+  .wall-words .wall-status {
+    font-size: 23px;
+  }
+
+  .wall-reason,
+  .wall-kept {
+    font-size: 15px;
+  }
+
+  .wall-foot {
+    min-height: 48px;
+  }
+
+  .wall-words .wall-act [data-slot="button"] {
+    min-width: 0;
+    min-height: 56px;
+  }
+
+  .wall-panel {
+    gap: 12px;
+    margin: 0 12px 12px;
+    padding: 12px 16px;
+  }
+}
+
+@container wall (min-width: 1600px) {
+  .wall-drift {
+    --wall-gutter: 160px;
+    gap: 40px 96px;
+    padding-block: 96px 72px;
+  }
+
+  .wall-drift[data-words="true"] {
+    gap: 40px 96px;
+  }
+
+  .wall-logo {
+    max-width: 480px;
+    max-height: 120px;
+  }
+
+  .wall-message {
+    font-size: 120px;
+    line-height: 1;
+  }
+
+  .wall-message[data-long="true"] {
+    font-size: 80px;
+    line-height: 1.08;
+  }
+
+  .wall-small {
+    font-size: 56px;
+  }
+
+  .wall-status {
+    font-size: 44px;
+  }
+
+  .wall-words .wall-status {
+    font-size: 64px;
+  }
+
+  .wall-reason {
+    font-size: 36px;
+  }
+
+  .wall-kept {
+    font-size: 28px;
+  }
+
+  .wall-words .wall-act [data-slot="button"] {
+    min-width: 360px;
+    min-height: 96px;
+    font-size: 32px;
+  }
+
+  .wall-words .wall-act svg {
+    width: 32px;
+    height: 32px;
+  }
+
+  .wall-leave {
+    min-height: 64px;
+    font-size: 24px;
+  }
+
+  span.wall-leave {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .wall-leave[data-held="true"] {
+    min-width: 400px;
+    min-height: 72px;
+  }
+
+  .wall-panel {
+    margin: 0 160px 72px;
+    padding: 32px 40px;
+  }
+
+  .wall-panel h2 {
+    font-size: 40px;
+  }
+
+  .wall-panel p {
+    font-size: 24px;
+  }
+
+  .wall-panel .wall-act [data-slot="button"] {
+    min-height: 72px;
+    font-size: 24px;
+  }
+}

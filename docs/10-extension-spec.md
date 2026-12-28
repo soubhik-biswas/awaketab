@@ -1,8 +1,8 @@
 # 10 · Browser extension specification — AwakeTab — Keep your screen awake
 
-Status: v2.0 · 2026-11-13 (the Glance extension as it is in `apps/extension`) · Owner: Soubhik
+Status: v3.0 · 2026-12-28 (the Daylight extension as it is in `apps/extension`) · Owner: Soubhik
 
-**Purpose.** A web page can keep a screen awake only while its tab is visible: the browser takes the wake lock back when the tab is hidden. The extension is the honest answer to that limit. It asks Chrome itself, through `chrome.power`, to keep the display awake from a background service worker, so it works in any tab and while other apps are in front, and it never claims more than it does. It follows the Glance brief (`docs/plan/glance/AGENT_PROMPT.md` §9f); where the product differs from it, the reason is in `docs/redesign/DECISIONS.md` under "Extension".
+**Purpose.** A web page can keep a screen awake only while its tab is visible: the browser takes the wake lock back when the tab is hidden. The extension is the honest answer to that limit. It asks Chrome itself, through `chrome.power`, to keep the display awake from a background service worker, so it works in any tab and while other apps are in front, and it never claims more than it does. It follows the design system in `DESIGN.md`; the reasons for its choices are in `docs/redesign/DECISIONS.md` under "Extension".
 
 Related docs: `00-conventions.md` (extension tables: identifiers, storage keys, badge colours) · `04-engine-spec.md` (the session layer it reuses) · `08-data-storage.md` · `13-testing-strategy.md`.
 
@@ -55,10 +55,10 @@ The popup, the pill and the toolbar badge say one of four things (`TExtView`, fr
 
 | View | When | Pill (`ext.pill.*`) | Badge |
 |---|---|---|---|
-| `ready` | no live session | "Ready" (hollow dot) | none |
-| `awake` | the keep-awake is held and the session is active | "Awake · 38 min", or "Awake · no end" | minutes left on volt `#3DF58E` with ink `#04140A`: `38`, `2h` from 100 minutes, `∞` with no end, `ON` when the badge timer is off |
-| `paused` | the session is paused | "Paused · 57 min left", "Paused" with no end, or "Paused · tab hidden" when release-when-hidden paused it | `II` on amber `#FFC53D` with ink `#1A1200` |
-| `blocked` | Chrome refused the request, or has no `power` API | "Blocked", or "Not supported" | `!` on red `#FF6B81` with ink `#1A0509` |
+| `ready` | no live session | "Not keeping awake" | none |
+| `awake` | the keep-awake is held and the session is active | "Awake · 38 min", or "Awake · no end" | minutes left on green `#3DF58E` with ink `#04140A`: `38`, `2h` from 100 minutes, `∞` with no end, `ON` when the badge timer is off |
+| `paused` | the session is paused | "Paused · 57 min left", "Paused" with no end, or "Not awake · tab is hidden" when letting go of a hidden tab paused it | `II` on amber `#FFC53D` with ink `#1A1200` |
+| `blocked` | Chrome refused the request, or has no `power` API | "Not awake · the browser said no", or "Not supported" | `!` on red `#FF6B81` with ink `#1A0509` |
 
 Status is always words and shape as well as colour. The toolbar tooltip is `AwakeTab — {pill}`. `chrome.power` gives no battery-saver signal, so the blocked pill names no cause.
 
@@ -85,29 +85,30 @@ Messages from the pages (`TExtRequest`): `state` · `start` · `stop` · `pause`
 
 ## 5. Popup (`entrypoints/popup/`, 360 wide)
 
-Top to bottom:
+It opens finished: nothing fades or slides in. Window light falls behind everything, as on the website. Top to bottom:
 
-1. **Header:** the mark, the "AwakeTab" wordmark and the status pill (`role="status"`, `aria-live="polite"`).
-2. **Face:** the website's own `Face` component at 220 px, bare, over a soft glow in the view's colour. It draws the face in `settings.face`, Ring unless another is stored. The words on the face and its clock follow the popup's language: 12-hour with AM/PM in English, a 24-hour dial in German, Spanish, French and Portuguese, and the day words of Japanese, Chinese and Hindi (`clockTime()` and `dialOf()` in `src/i18n.ts`, `ext.face.*`).
-3. **Lengths:** four chips, 15m · 30m · 1h · ∞, with a sliding thumb; 1h is the default. Each chip's hit area is the full 48 px row. While awake, or blocked, picking a chip starts with that length.
-4. **Primary action:** "Keep this tab awake" when ready; "Pause" while awake; "Resume" with a round Stop button beside it while paused; "See the fix" in red when blocked, which opens `https://awaketab.com/help?source=ext`.
-5. **Footer:** "Works in any tab" and "Open full app ↗" (`https://awaketab.com/?source=ext`).
+1. **Header:** the mark, the "AwakeTab" wordmark and Options.
+2. **Status:** the sign and the words of §3 (`role="status"`, `aria-live="polite"`).
+3. **Clock:** the website's own `Face` component. It draws the face in `settings.face`, Ring unless another is stored. The words on the face and its clock follow the popup's language (`clockTime()` and `dialOf()` in `src/i18n.ts`, `ext.face.*`).
+4. **One line under the clock:** "Ends at 12:26 PM" when ready; the start, the end and the time that has passed while a session runs; or why the screen may go dark.
+5. **Lengths:** 15m · 30m · 1h · No end, 44 px high. 1h is the default, then the length used last. While a session runs they are labelled "Start over with" and one press starts that length.
+6. **Main button:** "Keep awake · 1 h" when ready, Pause with Stop beside it while awake, Resume with Stop while paused, "Start again · 1 h" when time is up, and a link to the fix (`https://awaketab.com/help?source=ext`) when blocked.
+7. **Footer:** "Works in any tab" and "Open the full app ↗" (`https://awaketab.com/?source=ext`).
 
-If the worker does not answer, a line says "AwakeTab didn’t answer. Close this popup and open it again." The popup follows `settings.theme`; Auto follows the system setting live.
+If the worker does not answer, a line says so and what to do. The popup follows `settings.theme`; Auto follows the system setting live.
 
 ---
 
 ## 6. Options page (`entrypoints/options/`)
 
-One card, "AwakeTab extension · Options" (also the tab's title), with:
+"Extension options". Changes are saved at once. Four parts:
 
-- **Show time left on the icon** ("The badge counts down in minutes"), on by default. Off, the awake badge reads `ON`.
-- **Wake automatically on chosen sites** ("Starts when one of the sites below opens"), on by default.
-- **Release when the tab is hidden** ("Saves battery; resumes when you come back"), off by default.
-- **Chime when time is up** ("Plays once when a timed session ends"): None, Two tones or Bell. None is the default.
-- **Always keep these sites awake:** a chip per site (pressing it removes the site and its permission) and "+ Add this site". `activeTab` shows a site only after a toolbar click, so the page reads the most recent https tab Chrome lets it see and asks for that one origin; with none it says "Click the AwakeTab icon while you are on the site, then add it here.", and a refusal says so.
+- **Chosen sites:** "Start on chosen sites", on by default; the list, with Remove for each site; and a field for an address. Adding one asks the browser for that one origin. A wrong address, a site already on the list and a refusal are each explained beside the field, and what was typed is kept. The site the person was just on is offered as a one-press suggestion when Chrome lets the page see it.
+- **While it runs:** "Show time left on the icon", on by default (off, the awake badge reads `ON`), and "Let go when the tab is hidden", off by default.
+- **When time is up:** Chime: Two notes, Bell or Off. Off is the default.
+- **Keyboard:** the shortcut that starts or stops from any tab, and where to change it.
 
-The three switches are real switches (`role="switch"`), the chime is a radio group, and every target is at least 44 px.
+The switches are real switches (`role="switch"`), the chime is a radio group, and every target is at least 44 px.
 
 ---
 
@@ -130,9 +131,9 @@ All in `chrome.storage.local`, under the keys of `00-conventions.md`:
 ## 8. Languages, type and tokens
 
 - **Strings.** `apps/extension/locales/<locale>.json` is the only catalog: `ext.*` keys, the same keys and placeholders in all eight locales (en, es, pt-br, de, fr, ja, zh, hi). `scripts/i18n.mjs` gives each page its catalog on demand, gives the worker the `ext.pill.*` keys for the tooltip, and writes `_locales/{en,es,pt_BR,de,fr,ja,zh_CN,hi}/messages.json` for the manifest. The language is `settings.locale`, else the browser's. No user-facing text is written in the source.
-- **Fonts.** Inter and Bricolage Grotesque (variable, through Fontsource), IBM Plex Serif 300 for the faces that draw with it, Geist Mono and Archivo from `public/fonts` with their OFL licences. No page requests a font server.
-- **Tokens.** `src/styles/tokens.css` holds the Glance `--at-*` colours for dark (the default), light and OLED, the type roles, radii and spacing; `data-theme` is set from `settings.theme`. The stylesheets take every colour, radius, gap and type role from a token; `pnpm lint` runs stylelint over them.
-- **Motion.** The chip thumb glides for 350 ms and the options card arrives in 420 ms, both ease-out; `prefers-reduced-motion` stops all of it.
+- **Fonts.** Hanken Grotesk for the interface and Inter for the faces (variable, through Fontsource), IBM Plex Serif 300 for the faces that draw with it, Geist Mono and Archivo from `public/fonts` with their OFL licences. No page requests a font server.
+- **Tokens.** `src/styles/tokens.css` holds the Daylight `--at-*` colours for light, dark and OLED, the type roles, radii and spacing; `data-theme` is set from `settings.theme`. The stylesheets take every colour, radius, gap and type role from a token; `pnpm lint` runs stylelint over them.
+- **Motion.** The popup and the options page open finished. After that only the light, the line and small colour changes move, all ease-out; `prefers-reduced-motion` stops them.
 
 ---
 
@@ -142,7 +143,7 @@ The listing text is `apps/extension/store/listing.md`: the listing copy of the d
 
 **Title:** AwakeTab — Keep your screen awake (33 of 75 characters; Chrome Web Store and Edge Add-ons both show the manifest name) · **Summary (115 of 132):** Keep your screen on with one click. A calm clock shows the time left. 75 faces, all free — no account, no tracking. (`ext.description`; each translation carries the same claim within 132 characters) · **Category:** Productivity → Tools · **Languages:** the eight in the package.
 
-**Screenshots (1280×800), promo tiles and icons:** the design's exported files, used unchanged. They live only in `apps/extension/store/glance/chrome-web-store/`: `cws-01.png` … `cws-05.png` in that order, `promo-small-440x280.png`, `promo-marquee-1400x560.png`, `icon-128.png` and `edge-logo-300.png`. Nothing in the package renders them.
+**Screenshots (1280×800), promo tiles and icons:** drawn from the site's own components on the development page `/dev/assets?frame=<name>`; the two icons are the design's files. They live only in `apps/extension/store/glance/chrome-web-store/`: `cws-01.png` … `cws-05.png` in that order, `promo-small-440x280.png`, `promo-marquee-1400x560.png`, `icon-128.png` and `edge-logo-300.png`. Nothing in the package renders them.
 
 **Permission justifications:** one line each for `power`, `alarms`, `storage`, `offscreen`, `activeTab` and the optional site access, in `listing.md`.
 

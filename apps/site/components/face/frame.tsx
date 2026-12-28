@@ -58,7 +58,7 @@ const CASELESS: ReadonlySet<TFaceId> = new Set<TFaceId>([
 ]);
 
 // One glyph per state, so the status reads by shape as well as by colour and words.
-export function StateIcon({ state, c }: { state: TFaceState; c: string }) {
+function StateIcon({ state, c }: { state: TFaceState; c: string }) {
   const body = {
     running: (
       <>

@@ -10,8 +10,8 @@ import {
   parseLogo,
 } from './kiosk';
 import { joinMirror, readState, stateMessage } from './mirror';
-import { digits, surfaceView } from './session';
-import { readWidgetAction, widgetData, WIDGET_PRESETS } from './widgets';
+import { digits, signOf, surfaceLight, surfaceView } from './session';
+import { readWidgetAction, widgetData, type IWidgetStrings } from './widgets';
 import { WIDGET_ACTION } from './widget-protocol';
 import type { IWakeSnapshot } from '@/lib/wake';
 
@@ -75,6 +75,19 @@ describe('surface view', () => {
     expect(surfaceView(snap()).tone).toBe('lamp');
   });
 
+  it('gives each reading its own sign and light', () => {
+    const hidden = snap({ state: 'needsyou', pauseReason: 'hidden' });
+    expect(signOf(surfaceView(hidden))).toBe('needsyou');
+    expect(signOf(surfaceView(hidden, { held: true }))).toBe('running');
+    expect(surfaceLight(surfaceView(snap())).p).toBeCloseTo(0.35);
+    expect(surfaceLight(surfaceView(snap({ endsAt: null, totalSec: 0 }))).p).toBeLessThan(0);
+    expect(surfaceLight(surfaceView(snap({ state: 'blocked' }))).glow).toBe(0);
+  });
+
+  it('counts the time awake for a session with no end', () => {
+    expect(surfaceView(snap({ endsAt: null, totalSec: 0 })).elapsed).toBe(21 * 60);
+  });
+
   it('formats digits like the board', () => {
     expect(digits(2292)).toBe('38:12');
     expect(digits(3725)).toBe('1:02:05');
@@ -112,6 +125,8 @@ describe('mirror', () => {
     expect(mirror.snap()?.state).toBe('running');
     mirror.send('add', 900_000);
     expect(sent.at(-1)).toMatchObject({ type: 'intent', target: 'opener', action: 'add', ms: 900_000 });
+    mirror.send('pause');
+    expect(sent.at(-1)).toMatchObject({ type: 'intent', target: 'opener', action: 'pause' });
   });
 });
 
@@ -186,35 +201,66 @@ describe('kiosk', () => {
 });
 
 describe('widgets', () => {
-  it('builds the widget data from the view', () => {
-    const data = widgetData(surfaceView(snap()), {
-      status: 'Awake',
-      pill: '39 min left',
-      line: 'until 11:42 AM',
-      ends: 'Ends 11:42 AM · tap to extend',
-      label: 'Kitchen',
-      quick: 'Keep awake · 1 h',
-      extend: '+15 min',
-      stop: 'Stop',
-      presetsTitle: 'Presets',
-      presets: [
-        { name: 'Presenting', length: '1 h' },
-        { name: 'Cooking', length: '45 m' },
-        { name: 'Reading', length: '30 m' },
-      ],
+  const strings: IWidgetStrings = {
+    status: 'Awake',
+    side: 'until 11:42 AM',
+    left: '39 min left',
+    short: '39 min',
+    noEnd: 'No end',
+    canSleep: 'the screen can sleep',
+    hour: '1 hour',
+    would: 'If you start now, it ends about an hour later.',
+    start: 'Keep awake · 1 h',
+    quick: 'Keep awake 1 hour',
+    other: 'Other lengths',
+    extend: '+15 min',
+    resume: 'Resume',
+    stop: 'Stop',
+    fix: 'See the fix',
+  };
+
+  it('shows whole minutes, the light and two buttons while awake', () => {
+    expect(widgetData(surfaceView(snap({ now: at(11, 0) })), strings)).toMatchObject({
+      state: 'awake',
+      side: 'until 11:42 AM',
+      time: '39 min left',
+      short: '39 min',
+      note: '',
+      sign: 'awake',
+      light: 'awake-3',
+      line: 'awake-3',
+      main: { title: '+15 min', verb: 'extend' },
+      second: { title: 'Stop', verb: 'stop' },
+      quick: { title: 'Stop', verb: 'stop' },
     });
-    expect(data.digits).toBe('39:00');
-    expect([data.pill, data.label, data.ends, data.quick]).toEqual([
-      '39 min left',
-      'Kitchen',
-      'Ends 11:42 AM · tap to extend',
-      'Keep awake · 1 h',
-    ]);
-    expect(data.presets.map((p) => p.preset)).toEqual(WIDGET_PRESETS.map((p) => p.preset));
+  });
+
+  it('offers an hour when nothing runs', () => {
+    expect(widgetData(surfaceView(snap({ state: 'idle', endsAt: null })), strings)).toMatchObject({
+      state: 'ready',
+      time: '1 hour',
+      light: 'ready',
+      line: '',
+      main: { verb: 'preset', preset: 'p60' },
+      second: { verb: 'open' },
+    });
+  });
+
+  it('resumes a paused session and one that needs a tap', () => {
+    const paused = widgetData(surfaceView(snap({ state: 'paused', pausedAt: at(11, 0) })), strings);
+    expect(paused).toMatchObject({ side: 'the screen can sleep', light: 'paused-3', main: { verb: 'resume' } });
+    const hidden = widgetData(surfaceView(snap({ state: 'needsyou', pauseReason: 'hidden' })), strings);
+    expect(hidden).toMatchObject({ state: 'tap', sign: 'tap', quick: { verb: 'resume' } });
+  });
+
+  it('has no line and no +15 without an end', () => {
+    const open = widgetData(surfaceView(snap({ endsAt: null, totalSec: 0 })), strings);
+    expect(open).toMatchObject({ time: 'No end', light: 'awake-open', line: '', main: { verb: 'open' } });
   });
 
   it('reads only known widget taps', () => {
     expect(readWidgetAction({ type: WIDGET_ACTION, action: 'extend' })).toEqual({ action: 'extend' });
+    expect(readWidgetAction({ type: WIDGET_ACTION, action: 'resume' })).toEqual({ action: 'resume' });
     expect(readWidgetAction({ type: WIDGET_ACTION, action: 'preset', preset: 'p45' })).toEqual({
       action: 'preset',
       preset: 'p45',

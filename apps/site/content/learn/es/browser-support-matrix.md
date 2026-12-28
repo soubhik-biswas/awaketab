@@ -34,7 +34,7 @@ faq:
   - q: "¿Funciona como app instalada en la pantalla de inicio del iPhone?"
     a: "Sí, desde iOS 18.4. Con versiones anteriores, el Wake Lock no está disponible en las apps de la pantalla de inicio, así que conviene usar AwakeTab directamente en Safari 16.4 o posterior."
   - q: "¿El bloqueo sigue activo en una pestaña en segundo plano?"
-    a: "No, en ningún navegador de la tabla. Al ocultar la pestaña, minimizar la ventana o cambiar de app, el navegador libera el bloqueo y el indicador muestra “En pausa” hasta que vuelves."
+    a: "No, en ningún navegador de la tabla. Al ocultar la pestaña, minimizar la ventana o cambiar de app, el navegador libera el bloqueo y el indicador muestra “Toca para reanudar” hasta que vuelves."
 honestLimit: "La tabla se basa en la documentación y el código fuente de los navegadores, revisados el 26 de septiembre de 2026; aún no registramos pruebas en dispositivos, y las versiones anteriores usan el video de respaldo."
 related:
   - "/on/iphone-safari"

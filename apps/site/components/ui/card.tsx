@@ -2,12 +2,12 @@ import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from 'cn';
 
-const cardVariants = cva('flex flex-col gap-3 border text-card-foreground', {
+const cardVariants = cva('flex flex-col gap-3 rounded-panel text-ink', {
   variants: {
     variant: {
-      default: 'rounded-lg bg-card p-[18px]',
-      inset: 'rounded-md bg-background p-4 dark:bg-secondary',
-      muted: 'rounded-[16px] bg-secondary p-4',
+      default: 'bg-sheet p-6 inset-ring-1 inset-ring-line [--hole:var(--sheet)]',
+      inset: 'bg-well p-5 [--hole:var(--well)] dark:inset-ring-[1.5px] dark:inset-ring-line',
+      muted: 'bg-wall-hi px-6 py-5.5 [--hole:var(--wall-hi)] dark:inset-ring-[1.5px] dark:inset-ring-line',
     },
   },
   defaultVariants: {
@@ -40,27 +40,18 @@ function CardHeader({ className, ...props }: React.ComponentProps<'div'>) {
 }
 
 function CardTitle({ className, ...props }: React.ComponentProps<'div'>) {
-  return <div data-slot="card-title" className={cn('text-[16px] leading-[1.3] font-bold', className)} {...props} />;
+  return <div data-slot="card-title" className={cn('type-subhead', className)} {...props} />;
 }
 
 function CardDescription({ className, ...props }: React.ComponentProps<'div'>) {
-  return (
-    <div
-      data-slot="card-description"
-      className={cn('text-[12px] leading-[1.45] text-muted-foreground-strong', className)}
-      {...props}
-    />
-  );
+  return <div data-slot="card-description" className={cn('type-small text-ink-2', className)} {...props} />;
 }
 
 function CardAction({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="card-action"
-      className={cn(
-        'col-start-2 row-span-2 row-start-1 self-start justify-self-end font-mono text-[12px] font-medium text-muted-foreground-strong',
-        className,
-      )}
+      className={cn('col-start-2 row-span-2 row-start-1 self-start justify-self-end type-small text-ink-2', className)}
       {...props}
     />
   );

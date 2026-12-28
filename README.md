@@ -26,7 +26,7 @@
   <a href=".nvmrc"><img src="https://img.shields.io/badge/Node.js-22-0B7A3B" alt="Development requires Node.js 22"></a>
 </p>
 
-[![AwakeTab before a session: the headline Keep this screen awake, a clock face set to one hour, five lengths and the Keep awake button](docs/launch/product-hunt/ph-01.png)](https://awaketab.com/)
+[![AwakeTab in the light theme: a large clock with 38 minutes left, the status Awake until 12:01 PM, and buttons to add time, pause and stop](docs/launch/product-hunt/ph-01.png)](https://awaketab.com/)
 
 **Explore:** [How it works](#how-it-works) · [What you get](#what-you-get) · [Ways to use it](#ways-to-use-it) · [Quick start](#quick-start) · [Development](#development-commands) · [Deployment](#environments-and-deployment) · [Codebase](#architecture-and-repository-map) · [Help](#troubleshooting)
 
@@ -38,7 +38,7 @@ A recipe should stay visible while your hands are busy. A slide timer or a wall 
 2. **Press Keep awake.** The clock counts down and shows the time the session ends.
 3. **Glance at it from across the room.** The controls step back and the clock stays readable.
 
-[![AwakeTab during a session: the status reads Awake until 12:01 PM, the clock shows 38:12 left, and the dock offers add time, Pause and Stop](docs/launch/product-hunt/ph-02.png)](https://awaketab.com/)
+[![AwakeTab in the dark theme after a few seconds: the controls have stepped back, and only the status, the clock and the end time stay](docs/launch/product-hunt/ph-02.png)](https://awaketab.com/)
 
 The status pill only ever reports what the browser confirmed. A running countdown alone is not proof that a lock was granted.
 
@@ -261,7 +261,7 @@ pnpm size
 pnpm test:e2e:ext
 ```
 
-The website has no browser end-to-end suite yet, so check visible changes by hand. A fake wake lock can test transitions, but cannot prove a phone stayed lit.
+The website's browser tests (`pnpm -F site test:e2e`) do not judge looks, so check visible changes by hand. A fake wake lock can test transitions, but cannot prove a phone stayed lit.
 
 CI checks `main` and pull requests. Extension Chromium journeys run on pull requests, and dependency auditing runs nightly. See [the testing strategy](docs/13-testing-strategy.md), [workflows](.github/workflows) and [how we tested](https://awaketab.com/learn/how-we-tested).
 

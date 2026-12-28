@@ -1,19 +1,17 @@
 'use client';
 
-import { Globe, Menu } from 'lucide-react';
-import { useState } from 'react';
+import { Check, Globe, Menu, X } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { usePathname } from '@/i18n/navigation';
 import { LOCALE_META, LOCALES, localePath, type TLocale } from '@/i18n/locales';
+import { clockText, localeDial } from '@/lib/clock-format';
 import { cn } from '@/lib/utils';
 import { useLocaleLinks } from './locale-links';
 
@@ -22,24 +20,31 @@ export interface INavLink {
   label: string;
 }
 
-const navItem =
-  'inline-flex h-11 items-center rounded-[10px] px-3 text-[15px] font-medium text-foreground no-underline hover:bg-secondary aria-[current=page]:bg-secondary aria-[current=page]:font-bold aria-[current=true]:bg-secondary aria-[current=true]:font-bold';
-
 // A link is the current page on its own address and the current section on every page below it.
 const currentFor = (pathname: string, href: string): 'page' | 'true' | undefined =>
   pathname === href ? 'page' : pathname.startsWith(`${href}/`) ? 'true' : undefined;
 
-export function NavLinks({ links, label, hrefLang }: { links: readonly INavLink[]; label: string; hrefLang?: string }) {
+export function NavLinks({
+  links,
+  label,
+  hrefLang,
+  className,
+}: {
+  links: readonly INavLink[];
+  label: string;
+  hrefLang?: string | undefined;
+  className?: string;
+}) {
   const pathname = usePathname();
   return (
-    <nav aria-label={label} className="ml-6 flex gap-1">
+    <nav aria-label={label} className={cn('ms-3 gap-0.5', className)}>
       {links.map((l) => (
         <a
           key={l.href}
           href={l.href}
           hrefLang={hrefLang}
-          className={navItem}
           aria-current={currentFor(pathname, l.href)}
+          className="inline-flex h-11 items-center rounded-key px-2.5 text-[17px] font-medium whitespace-nowrap text-ink no-underline decoration-1 underline-offset-[7px] hover:underline aria-[current]:font-bold aria-[current]:underline aria-[current]:decoration-2"
         >
           {l.label}
         </a>
@@ -48,48 +53,45 @@ export function NavLinks({ links, label, hrefLang }: { links: readonly INavLink[
   );
 }
 
-function useLanguageTargets(): Array<{ locale: TLocale; href: string; label: string }> {
-  const links = useLocaleLinks();
-  return LOCALES.map((l) => ({ locale: l, href: links[l] ?? localePath(l, '/'), label: LOCALE_META[l].label }));
+// What a language row shows: a tick on the current one, the name in its own words and how it writes a time.
+function LangRow({ locale, current }: { locale: TLocale; current: boolean }) {
+  return (
+    <>
+      <span className="flex w-6 flex-none">
+        {current && <Check className="size-5" strokeWidth={1.75} aria-hidden="true" />}
+      </span>
+      <span className="min-w-0 flex-1">{LOCALE_META[locale].label}</span>
+      <span className="type-small text-ink-2" aria-hidden="true">
+        {clockText(12, 26, locale, localeDial(locale))}
+      </span>
+    </>
+  );
 }
 
-export function LangMenu({
-  locale,
-  label,
-  variant = 'chip',
-}: {
-  locale: TLocale;
-  label: string;
-  variant?: 'chip' | 'pill';
-}) {
-  const targets = useLanguageTargets();
+const langRow =
+  'flex min-h-11 w-full items-center gap-2 rounded-key px-3 text-[17px] font-medium text-ink no-underline hover:bg-well aria-[current=true]:font-bold aria-checked:font-bold';
+
+export function LangMenu({ locale, label, className }: { locale: TLocale; label: string; className?: string }) {
+  const links = useLocaleLinks();
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={`${label}: ${LOCALE_META[locale].label}`}
-        className={cn(
-          'relative inline-flex cursor-pointer items-center outline-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring',
-          variant === 'chip'
-            ? 'h-11 gap-1.5 rounded-[12px] border-0 bg-transparent px-2.5 text-[14px] text-muted-foreground-strong hover:bg-secondary'
-            : 'h-8 rounded-full border border-white/[.09] bg-white/5 px-3 text-[13px] text-[#D5DAE6] after:absolute after:inset-x-0 after:-inset-y-1.5 hover:bg-white/10',
-        )}
-      >
-        {variant === 'chip' && <Globe className="size-4" strokeWidth={2} aria-hidden="true" />}
-        {LOCALE_META[locale].label}
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" aria-label={`${label}: ${LOCALE_META[locale].label}`} className={className}>
+          <Globe className="size-5" strokeWidth={1.75} aria-hidden="true" />
+          {LOCALE_META[locale].label}
+        </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-56">
-        <DropdownMenuLabel>{label}</DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        {targets.map((t) => (
-          <DropdownMenuItem key={t.locale} asChild>
+      <DropdownMenuContent align="end" className="w-[280px] rounded-panel p-2">
+        {LOCALES.map((l) => (
+          <DropdownMenuItem key={l} asChild className={langRow}>
             <a
-              href={t.href}
-              lang={LOCALE_META[t.locale].htmlLang}
-              hrefLang={LOCALE_META[t.locale].hreflang}
-              aria-current={t.locale === locale ? 'true' : undefined}
-              className="min-h-11 font-medium aria-[current=true]:font-bold"
+              role="menuitemradio"
+              aria-checked={l === locale}
+              href={links[l] ?? localePath(l, '/')}
+              lang={LOCALE_META[l].htmlLang}
+              hrefLang={LOCALE_META[l].hreflang}
             >
-              {t.label}
+              <LangRow locale={l} current={l === locale} />
             </a>
           </DropdownMenuItem>
         ))}
@@ -98,69 +100,121 @@ export function LangMenu({
   );
 }
 
+// The phone menu: it opens in the page and pushes the page down, so nothing is ever covered.
 export function MobileMenu({
   locale,
   links,
-  menuLabel,
+  openLabel,
+  closeLabel,
   navLabel,
   languageLabel,
+  start,
   signin,
+  className,
 }: {
   locale: TLocale;
   links: readonly INavLink[];
-  menuLabel: string;
+  openLabel: string;
+  closeLabel: string;
   navLabel: string;
   languageLabel: string;
+  start: INavLink;
   signin?: INavLink | undefined;
+  className?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [langs, setLangs] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
-  const targets = useLanguageTargets();
+  const targets = useLocaleLinks();
+  const id = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      setOpen(false);
+      button.current?.focus();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  const Icon = open ? X : Menu;
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={menuLabel} className="rounded-[12px] [&_svg]:size-[22px]">
-          <Menu className="size-[22px]" strokeWidth={1.75} aria-hidden="true" />
-        </Button>
-      </SheetTrigger>
-      <SheetContent side="right" className="w-[min(100vw-48px,360px)] gap-0 bg-background p-0">
-        <SheetHeader className="border-b px-5 py-4">
-          <SheetTitle className="text-[17px] font-bold">{menuLabel}</SheetTitle>
-          <SheetDescription className="sr-only">{navLabel}</SheetDescription>
-        </SheetHeader>
-        <nav aria-label={navLabel} className="flex flex-col gap-1 p-3">
-          {(signin ? [...links, signin] : links).map((l) => (
-            <a
-              key={l.href}
-              href={l.href}
-              hrefLang={locale === 'en' ? undefined : 'en'}
-              onClick={() => setOpen(false)}
-              aria-current={currentFor(pathname, l.href)}
-              className={cn(navItem, 'h-12 text-[17px]')}
+    <>
+      <Button
+        ref={button}
+        variant="ghost"
+        aria-expanded={open}
+        aria-controls={open ? id : undefined}
+        onClick={() => setOpen((was) => !was)}
+        className={cn('-me-3 aria-expanded:bg-transparent aria-expanded:text-ink', className)}
+      >
+        <Icon className="size-5" strokeWidth={1.75} aria-hidden="true" />
+        {open ? closeLabel : openLabel}
+      </Button>
+      {open && (
+        <div
+          id={id}
+          data-slot="site-menu"
+          className={cn('basis-full animate-in pb-5 duration-(--time-panel) ease-out fade-in-0', className)}
+        >
+          <nav aria-label={navLabel}>
+            <ul className="m-0 list-none p-0">
+              {(signin ? [...links, signin] : links).map((l) => (
+                <li key={l.href}>
+                  <a
+                    href={l.href}
+                    hrefLang={locale === 'en' ? undefined : 'en'}
+                    aria-current={currentFor(pathname, l.href)}
+                    className="group/row type-lead flex min-h-15 items-center justify-between gap-4 border-t border-line text-ink no-underline underline-offset-[7px] hover:underline aria-[current]:font-bold"
+                  >
+                    {l.label}
+                    <span
+                      aria-hidden="true"
+                      className="hidden size-3 flex-none rounded-full bg-ink group-aria-[current]/row:block"
+                    />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="grid gap-3 border-t border-line pt-3">
+            <Button
+              variant="ghost"
+              aria-expanded={langs}
+              aria-controls={langs ? `${id}-langs` : undefined}
+              aria-label={`${languageLabel}: ${LOCALE_META[locale].label}`}
+              onClick={() => setLangs((was) => !was)}
+              className="-ms-3 justify-self-start aria-expanded:bg-transparent aria-expanded:text-ink"
             >
-              {l.label}
-            </a>
-          ))}
-        </nav>
-        <div className="flex flex-col gap-1 border-t p-3">
-          <span className="px-3 pt-2 pb-1 font-mono text-[12px] tracking-[0.1em] text-muted-foreground-strong uppercase">
-            {languageLabel}
-          </span>
-          {targets.map((t) => (
-            <a
-              key={t.locale}
-              href={t.href}
-              lang={LOCALE_META[t.locale].htmlLang}
-              hrefLang={LOCALE_META[t.locale].hreflang}
-              aria-current={t.locale === locale ? 'true' : undefined}
-              className={navItem}
-            >
-              <Globe className="mr-2 size-4" aria-hidden="true" />
-              {t.label}
-            </a>
-          ))}
+              <Globe className="size-5" strokeWidth={1.75} aria-hidden="true" />
+              {LOCALE_META[locale].label}
+            </Button>
+            {langs && (
+              <ul id={`${id}-langs`} aria-label={languageLabel} className="-mx-3 my-0 list-none p-0">
+                {LOCALES.map((l) => (
+                  <li key={l}>
+                    <a
+                      href={targets[l] ?? localePath(l, '/')}
+                      lang={LOCALE_META[l].htmlLang}
+                      hrefLang={LOCALE_META[l].hreflang}
+                      aria-current={l === locale ? 'true' : undefined}
+                      className={langRow}
+                    >
+                      <LangRow locale={l} current={l === locale} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Button asChild size="md" className="w-full">
+              <a href={start.href}>{start.label}</a>
+            </Button>
+          </div>
         </div>
-      </SheetContent>
-    </Sheet>
+      )}
+    </>
   );
 }

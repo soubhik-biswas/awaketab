@@ -718,6 +718,10 @@ const WET: Partial<Record<TLayer, number>> = { pad: 0.35, keys: 0.6, drone: 0.2,
 // The compressor adds about 5.5 dB of make-up gain of its own at these settings; this keeps 3 dB of it.
 const MAKEUP = 0.75;
 
+// Sound comes and goes over two seconds: three time constants reach 95%.
+const FADE_S = 2;
+const FADE_TC = FADE_S / 3;
+
 const curve = (v: number) => (Math.min(100, Math.max(0, v)) / 100) ** 1.7;
 
 // A dark hall: filtered noise that fades over about three seconds.
@@ -754,6 +758,7 @@ interface ILayer {
   level: GainNode;
   rig: IRig;
   dieAt: number;
+  fadeUntil: number;
 }
 
 export interface IEngine {
@@ -787,6 +792,7 @@ export function createEngine(ac: BaseAudioContext, to: AudioNode, onIdle?: () =>
   let room: GainNode | null = null;
   let playing = false;
   let quietAt = 0;
+  let risingUntil = 0;
   let timer: ReturnType<typeof setInterval> | null = null;
 
   const song = () => (chords ??= harmony(ac.currentTime));
@@ -817,7 +823,7 @@ export function createEngine(ac: BaseAudioContext, to: AudioNode, onIdle?: () =>
     }
     const r = rig(ac, tex, lvl, TRIM[key]);
     BUILD[key](r, song);
-    const layer = { level: lvl, rig: r, dieAt: Infinity };
+    const layer = { level: lvl, rig: r, dieAt: Infinity, fadeUntil: 0 };
     live.set(key, layer);
     return layer;
   };
@@ -846,19 +852,22 @@ export function createEngine(ac: BaseAudioContext, to: AudioNode, onIdle?: () =>
   return {
     set(mix, master, on) {
       const t = ac.currentTime;
-      const fresh = on && !playing;
+      if (on && !playing) risingUntil = t + FADE_S;
       playing = on;
       bus.gain.cancelScheduledValues(t);
-      bus.gain.setTargetAtTime(on ? curve(master) : 0, t, fresh ? 0.8 : on ? 0.12 : 0.7);
+      bus.gain.setTargetAtTime(on ? curve(master) : 0, t, on && t >= risingUntil ? 0.12 : FADE_TC);
       if (!on) quietAt = t + 6;
       else
         for (const key of KEYS) {
           const target = curve(mix[key]);
-          const layer = live.get(key) ?? (target > 0 ? make(key) : null);
+          const had = live.get(key);
+          const layer = had ?? (target > 0 ? make(key) : null);
           if (!layer) continue;
+          // A sound that joins or leaves the mix fades like the whole of it; a level that is moved follows the hand.
+          if (t >= risingUntil && (!had || target === 0 || layer.dieAt < Infinity)) layer.fadeUntil = t + FADE_S;
           layer.level.gain.cancelScheduledValues(t);
-          layer.level.gain.setTargetAtTime(target, t, 0.3);
-          layer.dieAt = target > 0 ? Infinity : t + 2.5;
+          layer.level.gain.setTargetAtTime(target, t, t < layer.fadeUntil ? FADE_TC : 0.3);
+          layer.dieAt = target > 0 ? Infinity : t + 5;
         }
       tick();
       if (timer || !live.size || typeof document === 'undefined') return;

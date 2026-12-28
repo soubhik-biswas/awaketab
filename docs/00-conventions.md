@@ -22,7 +22,7 @@ Status: v2.0 · 13 Nov 2026 · Owner: Soubhik
 | Embed product | **AwakeTab Embed** (first widget: Cook Mode) |
 | Business tier | **AwakeTab Business** (Embed licence, Kiosk licence) |
 | Paid tier | **AwakeTab Pro** |
-| Brand colours | One job each (`DESIGN.md`, values in `apps/site/app/globals.css`): green means awake (`--lamp`, `#117A3B` light / `#3DF58E` dark), violet is the action (`--primary`, `#6633F5` / `#9F7BFF`), amber means paused (`--warning`), red means blocked (`--destructive`), sky is focus and information (`--ring`). State is never colour alone: the pill text, the glyph and the ring pattern say it too |
+| Brand colours | One job each (`DESIGN.md`, values in `apps/site/app/globals.css`): green means awake (`--awake`, `#117A3B` light / `#3DF58E` dark), ultramarine is the main button (`--action`, `#2A3CCB` / `#9DACFF`), amber means paused or needs a tap (`--paused`), red means not awake (`--blocked`), teal is information (`--info`). State is never colour alone: the words and the sign say it too |
 | Favicon / icon motif | The ring (progress ring with a glowing dot at 12 o'clock) |
 | Author page | `/about` — real name, testing setup, contact |
 
@@ -120,19 +120,19 @@ awaketab/
 
 Only `held` and `fallback` may show a running timer. Transitions are specified in `04-engine-spec.md`.
 
-**Session states and the status pill.** The tool turns the lock states into nine session states (`TWakeState`, the reducer in `apps/site/lib/tool/session.ts`). The pill shows exactly these words (`tool.glance.pill.*` in `apps/site/messages/`), a glyph of its own shape per state and the state colour, so no state reads by colour alone.
+**Session states and the status pill.** The tool turns the lock states into nine session states (`TWakeState`, the reducer in `apps/site/lib/tool/session.ts`). The pill shows exactly these words (`tool.glance.pill.*` in `apps/site/messages/`), a sign of its own shape per state (`apps/site/components/daylight/sign.tsx`) and the state colour, so no state reads by colour alone.
 
-| Session state | From | Status pill (en) | Colour | Glyph |
+| Session state | From | Status pill (en) | Colour | Sign |
 |---|---|---|---|---|
 | `idle` | lock `idle`, nothing started | "Not keeping awake" | neutral | hollow circle |
-| `starting` | lock `requesting` | "Asking the browser…" | sky | dashed ring |
-| `running` | lock `held` | "Awake · until 12:26 PM" · "Awake · until you stop" with no end | volt, pulsing | filled dot |
-| `fallback` | lock `fallback` | "Awake via video · until 12:26 PM" · "Awake via video · until you stop" | sky, pulsing | play mark in a frame |
+| `starting` | lock `requesting` | "Asking the browser…" | neutral | dashed ring |
+| `running` | lock `held` | "Awake · until 12:26 PM" · "Awake · until you stop" with no end | awake green | filled dot in a ring |
+| `fallback` | lock `fallback` | "Awake via video · until 12:26 PM" · "Awake via video · until you stop" | awake green | play mark in a frame |
 | `paused` | the person pressed Pause | "Paused · 57 min left" · "Paused · no end" | amber | two bars |
-| `needsyou` | lock `lost` because the tab was hidden, or `denied` with `hidden_document` | "Tap to resume · tab was hidden" | amber | two bars |
-| `blocked` | lock `denied` | "Not awake · {reason}": "battery saver", "the browser said no", "needs a secure page", "not allowed here" | red | slashed circle |
-| `unsupported` | lock `unsupported` | "No wake lock in this browser" | sky | warning triangle |
-| `ended` | the end time passed | "Time’s up · it slept at 12:26 PM" | neutral | bell |
+| `needsyou` | lock `lost` because the tab was hidden, or `denied` with `hidden_document` | "Tap to resume · tab was hidden" | amber | hand |
+| `blocked` | lock `denied` | "Not awake · {reason}": "battery saver", "the browser said no", "needs a secure page", "not allowed here" | red | cross in an octagon |
+| `unsupported` | lock `unsupported` | "No wake lock in this browser" | teal | "!" in a diamond |
+| `ended` | the end time passed | "Time’s up · it slept at 12:26 PM" | neutral | moon |
 
 Rules that hold on every surface (tool, tab title, announcer, face, history, mini clock, widgets, wall mode):
 
@@ -161,9 +161,9 @@ Timing rules: ticks every 1000 ms aligned to the wall clock; all arithmetic uses
 
 ### 5.3 Keyboard shortcuts (the tool)
 
-`Space` start, pause or resume · `Enter` start (Set mode) · `←` `→` shorter or longer length (Set mode) · `+` `−` add or take off 5 minutes · `F` Faces · `Shift+F` fullscreen · `V` Vibe · `R` Recents · `,` Settings · `⌘K` / `Ctrl K` the command palette · `?` the command palette, which lists every command with its key · `Esc` close the open panel.
+`Space` start, pause or resume · `Enter` start (ready screen) · `←` `→` 5 minutes shorter or longer (ready screen) · `+` `−` add or take off 5 minutes · `F` Mood, Face tab · `Shift+F` fullscreen · `V` Mood, Vibe tab · `R` Recents · `,` Settings · `⌘K` / `Ctrl K` the command palette · `?` the command palette, which lists every command with its key · `Ctrl` or `⌘` `Z` undo, while Undo shows · `Esc` close the open panel.
 
-Single keys act only while focus is inside the tool, no panel is open and nothing is being typed; `⌘K` / `Ctrl K` works anywhere on the page. With focus on a button, `Space` and `Enter` press that button. `Shift+F` and the Fullscreen button are offered only where the browser has a Fullscreen API.
+Single keys act only while focus is inside the tool, no panel is open, nothing is being typed and "One-key shortcuts" is on (`at.v1.settings.oneKeys`, on by default); `⌘K` / `Ctrl K` works anywhere on the page. With focus on a button, `Space` and `Enter` press that button. `Shift+F` and the Fullscreen button are offered only where the browser has a Fullscreen API.
 
 ---
 
@@ -181,7 +181,7 @@ Single keys act only while focus is inside the tool, no panel is open and nothin
 | `at.v1.studio` | `{ v: 1, lamp, glow }` | Face studio: `lamp` `''` or `#RRGGBB`, `glow` 0–100 in steps of 5 (default 70) (`08-data-storage.md` §2.9a) |
 | `at.v1.presets` | `{ v: 1, items: [{ id, label, icon, totalSec, face, chime, vibe? }] }` | Saved from the tool, at most 20; schema in `08-data-storage.md` §2.9b |
 | `at.v1.history` | `{ v: 1, items: [{ id, label, icon, face, startedAt, endedAt, totalSec, awakeSec, reason }] }` | Sessions of a minute or more, at most 200, 365 days; Settings → Clear history removes only this key |
-| `at.v1.journey` | `{ v: 1, firstSeen, sessions, firstDoneAt, quietUntil }` | What the first-session card and the one Pro nudge need; never sent anywhere (`08-data-storage.md` §2.9c) |
+| `at.v1.journey` | `{ v: 1, firstSeen, sessions, firstDoneAt }` | What the first-session card needs; never sent anywhere (`08-data-storage.md` §2.9c) |
 | `at.v1.notes` | IndexedDB, not localStorage: database `awaketab`, store `notes`, this key. `{ v: 1, notes: [{ id, title, doc, createdAt, updatedAt, pinned? }], current?, voiceOk? }` | Never leaves the device; schema in `08-data-storage.md` §2.1a |
 | `theme` | `system` · `light` · `dark` · `oled` | Written by the theme library (`next-themes`) so the page paints in the right theme before any script of ours runs; the tool keeps `at.v1.settings.theme` in step with it |
 
@@ -224,7 +224,7 @@ sessionStorage also holds `at.v1.signin` (the sign-in button pressed, for the tr
 
 Spelling: page URLs have no trailing slash (`/30m`, `/for/cooking`, `/es/for/cocinar`); the only exception is `/` itself. Locale homes are `/es`, `/pt-br`, `/de`, `/fr`, `/ja`, `/zh` and `/hi`. Canonicals, hreflang, the sitemap and links use exactly these spellings.
 
-Query params of the tool (all optional, read once on arrival and then taken off the address with `history.replaceState`, so a reload or a copied link never applies them again): `preset=` (`p15` … `p240`, `pinf`, or `custom` with `minutes=` 1–10080, as `/8h` sends `preset=custom&minutes=480`), `autostart=1` (start straight away; `autostart=0` or no value opens Set mode), `until=HH-MM`, `face=`, `vibe=`, `chime=on|off`, `open=` (`feedback` · `settings` · `faces` · `vibes` · `recents` · `language` · `pro`). A session restored after a reload keeps its own length and end time whatever the address says. `source=` (PWA start) is left on the address and ignored by the tool.
+Query params of the tool (all optional, read once on arrival and then taken off the address with `history.replaceState`, so a reload or a copied link never applies them again): `preset=` (`p15` … `p240`, `pinf`, or `custom` with `minutes=` 1–10080, as `/8h` sends `preset=custom&minutes=480`), `autostart=1` (start straight away; `autostart=0` or no value opens the ready screen), `until=HH-MM`, `face=`, `vibe=`, `chime=on|off`, `open=` (`feedback` · `settings` · `faces` · `vibes` · `recents` · `language` · `pro`). A session restored after a reload keeps its own length and end time whatever the address says. `source=` (PWA start) is left on the address and ignored by the tool.
 
 Locales and folders: `en` (root), `es`, `pt-br`, `de`, `fr`, `ja`, `zh` (Simplified), `hi`. `x-default` → root. Phase 2 locales: `id`, `tr`, `ko`, `it`, `ru`, `vi`, `ar`.
 
@@ -361,9 +361,9 @@ Section and subsection numbers are stable because other documents cite them, so 
 
 Event names and fields are listed in §10. `client_error.code` is the error's class name (`TypeError`, …) for an uncaught error or an unhandled rejection, and `csp` for a content-security-policy report stored by `POST /api/csp`.
 
-### 13.31 Glance clock faces
+### 13.31 Clock faces
 
-Spec: `docs/plan/glance/AGENT_PROMPT.md` §6.
+The faces were first specified in `docs/plan/glance/AGENT_PROMPT.md` §6 and are unchanged by the Daylight design.
 
 | Identifier | Decision |
 |---|---|

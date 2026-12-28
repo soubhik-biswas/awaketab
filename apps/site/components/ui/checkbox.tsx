@@ -10,14 +10,22 @@ function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxP
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={cn(
-        'peer group/checkbox relative inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-xs border-[1.5px] border-input bg-field text-lamp-foreground transition-[background-color,border-color] duration-fast ease-glide outline-none after:absolute after:-inset-3 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring disabled:cursor-not-allowed disabled:border-border disabled:bg-secondary aria-invalid:border-destructive data-[state=checked]:border-lamp data-[state=checked]:bg-lamp data-[state=indeterminate]:border-lamp data-[state=indeterminate]:bg-lamp',
+        'peer group/checkbox relative inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-key border-2 border-edge bg-sheet p-0 text-on-ink [transition:background-color_var(--time-quick)_var(--ease-out),border-color_var(--time-quick)_var(--ease-out)] after:absolute after:-inset-3 hover:border-ink disabled:cursor-not-allowed disabled:border-dashed disabled:border-edge disabled:bg-transparent aria-invalid:border-blocked data-[state=checked]:border-ink data-[state=checked]:bg-ink data-[state=indeterminate]:border-ink data-[state=indeterminate]:bg-ink disabled:data-[state=checked]:border-edge disabled:data-[state=checked]:bg-transparent disabled:data-[state=checked]:text-ink-2',
         className,
       )}
       {...props}
     >
       <CheckboxPrimitive.Indicator data-slot="checkbox-indicator" className="grid place-content-center text-current">
-        <CheckIcon className="size-3.5 group-data-[state=indeterminate]/checkbox:hidden" strokeWidth={3} />
-        <MinusIcon className="hidden size-3.5 group-data-[state=indeterminate]/checkbox:block" strokeWidth={3} />
+        <CheckIcon
+          aria-hidden="true"
+          className="size-4 group-data-[state=indeterminate]/checkbox:hidden"
+          strokeWidth={3}
+        />
+        <MinusIcon
+          aria-hidden="true"
+          className="hidden size-4 group-data-[state=indeterminate]/checkbox:block"
+          strokeWidth={3}
+        />
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
   );

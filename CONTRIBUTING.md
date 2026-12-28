@@ -88,9 +88,9 @@ Useful commands:
 
 - Before every commit: `pnpm lint`, `pnpm typecheck` and `pnpm test`.
 - Before pushing: `pnpm build` and `pnpm size`.
-- Extension Chromium end-to-end tests (`pnpm test:e2e:ext`) run in CI on every pull request; nightly runs dependency auditing. The website has no browser end-to-end suite yet, so check visible changes by hand.
+- The browser tests of the extension (`pnpm test:e2e:ext`) and of the website (`pnpm -F site test:e2e`) run in CI on every pull request; nightly runs dependency auditing. They do not judge looks, so check visible changes by hand.
 
-**Design.** AwakeTab has one design system, Glance. Read [PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md) before touching anything visible.
+**Design.** AwakeTab has one design system, Daylight. Read [PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md) before touching anything visible.
 
 - Use the design tokens in `apps/site/app/globals.css` (through their Tailwind names) for colour, type, spacing, radius and size; the extension uses the `--at-*` tokens in `apps/extension/src/styles/tokens.css`. Never add raw values.
 - Reuse the shared components in `apps/site/components/site/` (header, footer, page shell) and `apps/site/components/ui/` (shadcn/ui primitives such as buttons).
@@ -123,7 +123,7 @@ Useful commands:
 | [docs/12-library-spec.md](docs/12-library-spec.md)                                | The `@awaketab/wake` library                                            |
 | [docs/13-testing-strategy.md](docs/13-testing-strategy.md)                        | What each test suite proves                                             |
 | [docs/redesign/DECISIONS.md](docs/redesign/DECISIONS.md)                          | Design and product decisions                                            |
-| [DESIGN.md](DESIGN.md) and [docs/plan/glance](docs/plan/glance)                   | The Glance design system, its brief and its design boards               |
+| [DESIGN.md](DESIGN.md) | The Daylight design system |
 
 ## Reporting bugs
 

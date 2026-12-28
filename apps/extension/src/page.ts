@@ -27,7 +27,7 @@ export interface IPageContext {
 
 const LIGHT = '(prefers-color-scheme: light)';
 
-function resolveTheme(setting: ISettings['theme']): TPageTheme {
+export function resolveTheme(setting: ISettings['theme']): TPageTheme {
   if (setting === 'light' || setting === 'dark' || setting === 'oled') return setting;
   return typeof matchMedia === 'function' && matchMedia(LIGHT).matches ? 'light' : 'dark';
 }
@@ -51,6 +51,8 @@ export function watchTheme(setting: ISettings['theme'], onTheme: (theme: TPageTh
 export async function loadPage(api: IExtApi): Promise<IPageContext> {
   const stored = await api.storage.local.get(STORAGE_KEYS.settings);
   const settings = readSettings(stored[STORAGE_KEYS.settings]);
+  // Set before the first paint, so opening never fades from one theme to another.
+  document.documentElement.dataset.theme = resolveTheme(settings.theme);
   const locale = resolveLocale(settings.locale, api.i18n?.getUILanguage() ?? navigator.language);
   const [catalog, english] = await Promise.all([
     CATALOGS[locale]().then((m) => m.default),

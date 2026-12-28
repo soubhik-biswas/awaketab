@@ -77,10 +77,6 @@ export function normaliseLicenseKey(raw: string): string | null {
   return LICENSE_KEY_RE.test(key) ? key : null;
 }
 
-export function keyTail(key: string): string {
-  return key.replace(/\s/gu, '').slice(-4).toUpperCase() || '····';
-}
-
 // Pro holds while the signed token is in date; renewing tokens already carry the 7-day grace in `exp`.
 export function isProActive(record: IStoredLicense | null = readLicense(), now = Date.now()): boolean {
   return Boolean(record && record.exp * 1000 > now);

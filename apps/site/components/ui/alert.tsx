@@ -1,53 +1,55 @@
 import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from 'cn';
+import { XIcon } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
 
 const alertVariants = cva(
-  'group/alert relative grid w-full grid-cols-[0_1fr_auto] items-start gap-y-0.5 rounded-md border px-3.5 py-3 text-[13px] has-[>svg]:grid-cols-[20px_1fr_auto] has-[>svg]:gap-x-3 [&>svg]:row-span-2 [&>svg]:size-5 [&>svg]:translate-y-px [&>svg]:[stroke-width:1.75]',
+  'grid w-full grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-y-1 rounded-panel bg-sheet py-3.5 ps-5 pe-3.5 text-start text-ink shadow-e2 [--hole:var(--sheet)] [&>svg]:me-4 [&>svg]:size-6 [&>svg]:shrink-0 [&>svg.lucide]:[stroke-width:1.75]',
   {
     variants: {
       variant: {
-        default: 'border-border bg-card text-foreground',
-        info: 'border-info-soft bg-info-soft text-info',
-        success: 'border-accent bg-accent text-lamp',
-        paused: 'border-warning-soft bg-warning-soft text-warning',
-        refused: 'border-destructive-soft bg-destructive-soft text-destructive',
-        destructive: 'border-destructive-soft bg-destructive-soft text-destructive',
-        ended: 'border-ended-soft bg-ended-soft text-ended',
+        default: '',
+        info: '[&>svg]:text-info',
+        success: '',
+        awake: '[&>svg]:text-awake',
+        paused: '[&>svg]:text-paused',
+        blocked: '[&>svg]:text-blocked',
+        refused: '[&>svg]:text-blocked',
+        destructive: '[&>svg]:text-blocked',
+        ended: '[&>svg]:text-edge',
       },
-      emphasis: {
-        soft: '',
-        banner: 'items-center max-sm:items-start',
+      layout: {
+        row: 'max-[600px]:*:data-[slot=alert-action]:col-span-full max-[600px]:*:data-[slot=alert-action]:col-start-1 max-[600px]:*:data-[slot=alert-action]:row-start-3 max-[600px]:*:data-[slot=alert-action]:ms-0 max-[600px]:*:data-[slot=alert-action]:mt-2',
+        stack:
+          '*:data-[slot=alert-action]:col-span-full *:data-[slot=alert-action]:col-start-1 *:data-[slot=alert-action]:row-start-3 *:data-[slot=alert-action]:ms-0 *:data-[slot=alert-action]:mt-2',
       },
     },
-    compoundVariants: [
-      { emphasis: 'banner', variant: 'info', className: 'border-info/25' },
-      { emphasis: 'banner', variant: 'success', className: 'border-lamp/25' },
-      { emphasis: 'banner', variant: 'paused', className: 'border-warning/25' },
-      { emphasis: 'banner', variant: ['refused', 'destructive'], className: 'border-destructive/25' },
-      { emphasis: 'banner', variant: 'ended', className: 'border-ended/25' },
-    ],
     defaultVariants: {
       variant: 'default',
-      emphasis: 'soft',
+      layout: 'row',
     },
   },
 );
 
+const URGENT = ['blocked', 'refused', 'destructive'];
+
+// One message: a sign or icon, the words, one action and, when it may be put away, Close. "row" puts the action under
+// the words on a phone; "stack" always does, for narrow places such as a panel.
 function Alert({
   className,
   variant,
-  emphasis,
+  layout,
   role,
   ...props
 }: React.ComponentProps<'div'> & VariantProps<typeof alertVariants>) {
-  const live = variant === 'refused' || variant === 'destructive' ? 'alert' : 'status';
   return (
     <div
       data-slot="alert"
       data-variant={variant ?? 'default'}
-      role={role ?? live}
-      className={cn(alertVariants({ variant, emphasis }), className)}
+      role={role ?? (URGENT.includes(variant ?? '') ? 'alert' : 'status')}
+      className={cn(alertVariants({ variant, layout }), className)}
       {...props}
     />
   );
@@ -57,7 +59,7 @@ function AlertTitle({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="alert-title"
-      className={cn('col-start-2 min-h-4 text-[14px] leading-[1.35] font-bold text-current', className)}
+      className={cn('col-start-2 min-w-0 type-body leading-[1.4] font-bold', className)}
       {...props}
     />
   );
@@ -67,10 +69,7 @@ function AlertDescription({ className, ...props }: React.ComponentProps<'div'>) 
   return (
     <div
       data-slot="alert-description"
-      className={cn(
-        'col-start-2 grid justify-items-start gap-1 text-[13px] leading-[1.5] text-foreground [&_p]:leading-[1.5]',
-        className,
-      )}
+      className={cn('col-start-2 min-w-0 type-body leading-[1.4] [&_b]:font-bold [&_p]:m-0', className)}
       {...props}
     />
   );
@@ -80,10 +79,26 @@ function AlertAction({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="alert-action"
-      className={cn('col-start-3 row-span-2 row-start-1 ml-3 self-center group-has-[>svg]/alert:ml-0', className)}
+      className={cn('col-start-3 row-span-2 row-start-1 ms-4 flex flex-wrap gap-2 max-[600px]:*:flex-auto', className)}
       {...props}
     />
   );
 }
 
-export { Alert, AlertTitle, AlertDescription, AlertAction, alertVariants };
+function AlertClose({ label, className, ...props }: React.ComponentProps<typeof Button> & { label: string }) {
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      data-slot="alert-close"
+      aria-label={label}
+      className={cn('col-start-4 row-start-1 ms-1 self-start', className)}
+      {...props}
+    >
+      <XIcon aria-hidden="true" />
+    </Button>
+  );
+}
+
+export { Alert, AlertTitle, AlertDescription, AlertAction, AlertClose, alertVariants };

@@ -1,5 +1,5 @@
 import { FACE_IDS, type TFace } from '@awaketab/core';
-import { dayDiff } from '@/lib/tool/clock';
+import { dayDiff, weekStart } from '@/lib/tool/clock';
 import type { TPresetIcon } from '@/lib/tool/presets';
 import { createLocalStore, isRecord, uid, useLocalStore } from '@/lib/tool/store';
 
@@ -81,6 +81,37 @@ export function groupByDay(items: IHistoryItem[]): IHistoryDay[] {
     else days.push({ key, at: item.startedAt, items: [item] });
   }
   return days;
+}
+
+export interface IWeek {
+  // Seconds awake for each day, Monday first.
+  sec: number[];
+  today: number;
+  totalSec: number;
+  days: number;
+  // Days in a row up to today, or up to yesterday while today is still empty. 0 when that is under two.
+  run: number;
+}
+
+export function weekOf(items: ReadonlyArray<Pick<IHistoryItem, 'startedAt' | 'awakeSec'>>, now: number): IWeek {
+  const start = weekStart(now);
+  const sec = [0, 0, 0, 0, 0, 0, 0];
+  for (const it of items) {
+    const day = dayDiff(start, it.startedAt);
+    const before = sec[day];
+    if (before !== undefined) sec[day] = before + it.awakeSec;
+  }
+  const today = dayDiff(start, now);
+  const lit = (day: number) => (sec[day] ?? 0) > 0;
+  let run = 0;
+  for (let day = lit(today) ? today : today - 1; lit(day); day -= 1) run += 1;
+  return {
+    sec,
+    today,
+    totalSec: sec.reduce((sum, n) => sum + n, 0),
+    days: sec.filter((n) => n > 0).length,
+    run: run > 1 ? run : 0,
+  };
 }
 
 // The boards' history, spread over the week so the weekly chart has something to draw.

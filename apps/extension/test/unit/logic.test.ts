@@ -5,7 +5,7 @@ import { readChime } from '../../src/chime';
 import { clockTime, dialOf, format, resolveLocale } from '../../src/i18n';
 import { parseRequest } from '../../src/messages';
 import { chimeOf, isExtChime, matchSite, normalizeHost, readExt, readSettings } from '../../src/settings';
-import { BADGE, badgeOf, pillCopy, viewOf } from '../../src/status';
+import { BADGE, badgeOf, pillCopy, popupState, viewOf } from '../../src/status';
 
 const live = (patch: Partial<ISession>): ISession => ({
   v: 1,
@@ -39,7 +39,7 @@ describe('views, badge and pill (the extension board)', () => {
     expect(viewOf('idle', live({ status: 'completed' }))).toBe('ready');
   });
 
-  it('badge: none when ready, volt minutes while awake, amber II paused, red ! blocked', () => {
+  it('badge: none when ready, green minutes while awake, amber II paused, red ! blocked', () => {
     expect(badgeOf('ready', null, 0, true)).toBeNull();
     expect(badgeOf('awake', timed(), 60_000 * 22 + 1, true)).toEqual({ text: '38', ...BADGE.awake });
     expect(badgeOf('awake', live({}), 0, true)?.text).toBe('∞');
@@ -50,9 +50,9 @@ describe('views, badge and pill (the extension board)', () => {
       ...BADGE.paused,
     });
     expect(badgeOf('blocked', null, 0, true)).toEqual({ text: '!', ...BADGE.blocked });
-    expect(BADGE.awake).toEqual({ bg: '#3DF58E', fg: '#04140A' });
-    expect(BADGE.paused).toEqual({ bg: '#FFC53D', fg: '#1A1200' });
-    expect(BADGE.blocked).toEqual({ bg: '#FF6B81', fg: '#1A0509' });
+    expect(BADGE.awake).toEqual({ bg: '#3DF58E', fg: '#12161D' });
+    expect(BADGE.paused).toEqual({ bg: '#FFC53D', fg: '#12161D' });
+    expect(BADGE.blocked).toEqual({ bg: '#FF6B81', fg: '#12161D' });
   });
 
   it('pill words follow the view, with the minutes left and the hidden-tab reason', () => {
@@ -63,6 +63,28 @@ describe('views, badge and pill (the extension board)', () => {
     expect(pillCopy('paused', 'idle', hidden, 0)).toEqual({ key: 'ext.pill.hidden' });
     expect(pillCopy('blocked', 'unsupported', null, 0)).toEqual({ key: 'ext.pill.unsupported' });
     expect(pillCopy('blocked', 'denied', null, 0)).toEqual({ key: 'ext.pill.blocked' });
+  });
+
+  it('tells the popup which of its nine states to draw', () => {
+    const state = (view: 'ready' | 'awake' | 'paused' | 'blocked', session: ISession | null) =>
+      popupState({ view, lock: 'idle', session }, 3_700_000);
+    expect(popupState(null, 0)).toBe('ready');
+    expect(state('ready', null)).toBe('ready');
+    expect(popupState({ view: 'ready', lock: 'requesting', session: live({}) }, 0)).toBe('starting');
+    expect(state('awake', timed())).toBe('awake');
+    expect(state('awake', live({}))).toBe('open');
+    expect(state('paused', timed({ status: 'paused', pausedAt: 0 }))).toBe('paused');
+    expect(state('paused', timed({ status: 'paused', pausedAt: 0, modeState: { hidden: true } }))).toBe('hidden');
+    expect(state('blocked', null)).toBe('blocked');
+    expect(popupState({ view: 'blocked', lock: 'unsupported', session: null }, 0)).toBe('unsupported');
+  });
+
+  it('says time is up after a completed session only, and only for half a day', () => {
+    const done = timed({ status: 'completed', endReason: 'completed', endedAt: 3_600_000 });
+    const at = (session: ISession, now: number) => popupState({ view: 'ready', lock: 'idle', session }, now);
+    expect(at(done, 3_700_000)).toBe('finished');
+    expect(at(done, 3_600_000 + 12 * 3_600_000)).toBe('ready');
+    expect(at(timed({ status: 'aborted', endReason: 'user', endedAt: 3_600_000 }), 3_700_000)).toBe('ready');
   });
 
   it('ships the worker its pill words in every locale', () => {

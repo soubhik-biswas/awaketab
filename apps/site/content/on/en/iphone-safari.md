@@ -38,7 +38,7 @@ steps:
     shot: "AwakeTab in Safari with the pill reading Awake"
   - title: "Keep the tab in front"
     path: "No app switching while it runs"
-    text: "Going to the Home Screen, opening another app or pressing the side button hides the page. The pill changes to \"Paused\". Come back and AwakeTab asks Safari again by itself."
+    text: "Going to the Home Screen, opening another app or pressing the side button hides the page. The pill changes to \"Tap to resume\". Come back and AwakeTab asks Safari again by itself."
     shot: "the pill after switching away and back"
   - title: "Optional: add it to your Home Screen"
     path: "Share › Add to Home Screen"

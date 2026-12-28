@@ -35,7 +35,7 @@ compare:
     - what: "How it keeps the screen on"
       cells: ["Screen Wake Lock API in the browser", "macOS power assertion", "Simulated F15 key press every 59 seconds, or `-stes` mode"]
     - what: "With the tab hidden or no window open"
-      cells: ["Stops. The pill says \"Paused\" and asks again when you return.", "Keeps holding", "Keeps holding"]
+      cells: ["Stops. The pill says \"Tap to resume\" and asks again when you return.", "Keeps holding", "Keeps holding"]
     - what: "Sends keys or moves the pointer"
       cells: ["No", "No", "Yes, by default"]
     - what: "Install"
@@ -52,7 +52,7 @@ compare:
 picks:
   them:
     - title: "You work full screen in other apps all day"
-      text: "A menu-bar cup holds whatever is in front. A browser tab loses its lock the moment you switch away, and the pill changes to \"Paused\"."
+      text: "A menu-bar cup holds whatever is in front. A browser tab loses its lock the moment you switch away, and the pill changes to \"Tap to resume\"."
     - title: "The browser won't be open"
       text: "A render or a large copy can run with every browser window closed; a web page can't."
     - title: "You want a Windows tray tool"

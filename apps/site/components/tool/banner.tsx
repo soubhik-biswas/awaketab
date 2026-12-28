@@ -1,104 +1,103 @@
 'use client';
 
-import { memo } from 'react';
-import { motion } from 'motion/react';
-import { History, Play, Sparkle, TriangleAlert, type LucideIcon } from 'lucide-react';
-import { useGlance, type IGlance, type TBannerKind } from './context';
-import { EASE } from './kit';
+import { useState, type ReactNode } from 'react';
+import { PanelsTopLeft, RefreshCw, Video, WifiOff, X, type LucideIcon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { Button } from '@/components/ui/button';
+import { sendFeedback, RATINGS } from '@/lib/tool/feedback';
+import type { TRating } from '@/lib/tool/ui';
+import { cn } from '@/lib/utils';
+import { useGlance, type TBannerKind } from './context';
 
-interface IBannerDef {
-  col: string;
-  soft: string;
-  icon: LucideIcon;
-  action?: (g: IGlance) => void;
-  // How the banner is spoken. The tool's announcer already speaks a refused or hidden session, so those banners
-  // stay quiet and nothing is said twice.
-  role?: 'alert' | 'status';
+const THANKS_MS = 2500;
+
+function CloseMessage({ kind }: { kind: TBannerKind }) {
+  const g = useGlance();
+  const t = useTranslations('tool.daylight.timer');
+  return (
+    <Button variant="ghost" size="icon" aria-label={t('closeMessage')} onClick={() => g.closeBanner(kind)}>
+      <X strokeWidth={1.75} aria-hidden="true" />
+    </Button>
+  );
 }
 
-const DEFS: Record<TBannerKind, IBannerDef> = {
-  blocked: {
-    col: '--tg-red',
-    soft: '--tg-red-soft',
-    icon: TriangleAlert,
-    action: (g) => g.a.open('help'),
-  },
-  unsupported: {
-    col: '--tg-sky',
-    soft: '--tg-sky-soft',
-    icon: TriangleAlert,
-    action: (g) => g.a.useFallback(),
-    role: 'alert',
-  },
-  fallback: { col: '--tg-sky', soft: '--tg-sky-soft', icon: Play, role: 'status' },
-  needsyou: {
-    col: '--tg-amber',
-    soft: '--tg-amber-soft',
-    icon: TriangleAlert,
-    action: (g) => g.a.resume(),
-  },
-  conflict: {
-    col: '--tg-amber',
-    soft: '--tg-amber-soft',
-    icon: History,
-    action: (g) => g.a.takeOver(),
-    role: 'status',
-  },
-  offline: { col: '--tg-t2', soft: '--tg-s2', icon: TriangleAlert, role: 'status' },
-  update: {
-    col: '--tg-violet',
-    soft: '--tg-violet-soft',
-    icon: Sparkle,
-    action: (g) => g.a.reload(),
-    role: 'status',
-  },
+// "How did it go?" once, after the first session that ran to its end. One answer is sent and nothing else is asked.
+function FirstMessage() {
+  const g = useGlance();
+  const t = useTranslations('tool.daylight.timer');
+  const tp = useTranslations('tool.daylight.panels.feedback');
+  const [thanks, setThanks] = useState(false);
+  const answer = (rating: TRating) => () => {
+    void sendFeedback({ rating, topics: [], text: '', device: g.device, sessions: g.journey.sessions });
+    setThanks(true);
+    setTimeout(() => g.closeBanner('first'), THANKS_MS);
+  };
+  if (thanks)
+    return (
+      <div role="status" className="tm-message">
+        <p className="font-bold">{t('thanks')}</p>
+      </div>
+    );
+  return (
+    <div role="group" aria-label={g.t('first.h')} className="tm-message tm-ask">
+      <p className="font-bold">{g.t('first.h')}</p>
+      <CloseMessage kind="first" />
+      <div>
+        {RATINGS.map((rating) => (
+          <Button
+            key={rating}
+            variant="secondary"
+            onClick={answer(rating)}
+            className="min-w-0 px-1 leading-[1.15] whitespace-normal"
+          >
+            {tp(`rate.${rating}`)}
+          </Button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+interface IMessageDef {
+  icon: LucideIcon;
+  tone: string;
+}
+
+const DEFS: Record<Exclude<TBannerKind, 'first'>, IMessageDef> = {
+  conflict: { icon: PanelsTopLeft, tone: 'text-info' },
+  update: { icon: RefreshCw, tone: 'text-info' },
+  offline: { icon: WifiOff, tone: 'text-info' },
+  fallback: { icon: Video, tone: 'text-awake' },
 };
 
-// Problems appear only when they are true: under the top bar, in words, with the fix one tap away.
-export const Banner = memo(function Banner() {
+// One message at a time, part of the page: the clock gives it room, so it covers nothing.
+export function Message({ kind }: { kind: TBannerKind }) {
   const g = useGlance();
-  const kind = g.banner;
-  if (!kind || g.panel !== 'none') return null;
-  const d = DEFS[kind];
-  const Icon = d.icon;
-  const w = Math.min(g.W - 32, 760);
-  const action = d.action;
-  const base = kind === 'blocked' ? `banner.blocked.${g.reason}` : `banner.${kind}`;
-  return (
-    <motion.div
-      key={kind}
-      role={d.role}
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: g.hidden ? 0 : 1, y: 0 }}
-      transition={{ duration: 0.42, ease: EASE }}
-      className="tg-glass absolute z-[4] flex items-center gap-3.5 rounded-[18px] py-2.5 pr-2.5 pl-3.5"
-      style={{
-        left: Math.round((g.W - w) / 2),
-        top: g.topH + 8,
-        width: w,
-        background: `var(${d.soft})`,
-        borderColor: `color-mix(in srgb, var(${d.col}) 33%, transparent)`,
-      }}
-    >
-      <span
-        className="flex size-9 flex-none items-center justify-center rounded-[12px]"
-        style={{ color: `var(${d.col})`, background: `var(${d.soft})` }}
-      >
-        <Icon className="size-[18px]" strokeWidth={2} aria-hidden="true" />
-      </span>
-      <span className="min-w-0 flex-1 leading-[1.4] text-(--tg-text)" style={{ fontSize: g.phone ? 14 : 15 }}>
-        <strong>{g.t(`${base}.t`)}</strong> {g.t(`${base}.d`)}
-      </span>
-      {action ? (
-        <button
-          type="button"
-          onClick={() => action(g)}
-          className="tg-btn h-11 flex-none rounded-[12px] border-0 px-4 text-[15px] font-bold whitespace-nowrap text-(--tg-on-banner)"
-          style={{ background: `var(${d.col})` }}
-        >
-          {g.t(`${base}.btn`)}
-        </button>
-      ) : null}
-    </motion.div>
+  const t = useTranslations('tool.daylight.timer');
+  if (kind === 'first') return <FirstMessage />;
+  const { icon: Icon, tone } = DEFS[kind];
+  const words: Record<Exclude<TBannerKind, 'first'>, [string, string]> = {
+    conflict: [g.t('banner.conflict.t'), g.t('banner.conflict.d')],
+    update: [g.t('banner.update.t'), g.t('banner.update.d')],
+    offline: [g.t('banner.offline.t'), t('offline')],
+    fallback: [t('video.t'), t('video.d')],
+  };
+  const action = (label: string, go: () => void): ReactNode => (
+    <Button variant="secondary" onClick={go} className="tm-message-act">
+      {label}
+    </Button>
   );
-});
+  const [title, text] = words[kind];
+  return (
+    <div role="status" className="tm-message">
+      <Icon className={cn('size-6 flex-none', tone)} strokeWidth={1.75} aria-hidden="true" />
+      <p>
+        <strong className="font-bold">{title}</strong> {text}
+      </p>
+      {kind === 'conflict' ? action(g.t('banner.conflict.btn'), g.a.takeOver) : null}
+      {kind === 'update' ? action(g.t('banner.update.btn'), g.a.reload) : null}
+      {kind === 'fallback' ? action(t('gotIt'), () => g.closeBanner(kind)) : null}
+      {kind === 'update' || kind === 'offline' ? <CloseMessage kind={kind} /> : null}
+    </div>
+  );
+}
