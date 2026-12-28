@@ -76,7 +76,7 @@ faq:
   - q: "¿Qué navegador conviene usar en Mac?"
     a: "Cualquiera de estos tiene Wake Lock nativo: Safari 16.4+, Chrome 84+, Firefox 126+, además de Edge 84+ y Opera 70+. Con un Firefox anterior, AwakeTab usa un video de respaldo tras un clic, que gasta más energía."
   - q: "¿Qué pasa si minimizo la ventana o cambio a otra pestaña?"
-    a: "El navegador libera el bloqueo y el indicador muestra “En pausa”; la cuenta regresiva se detiene. Vuelve a la pestaña y espera a “Despierta” antes de alejarte."
+    a: "El navegador libera el bloqueo y el indicador muestra “Toca para reanudar”; la hora de fin no cambia. Vuelve a la pestaña y espera a “Despierta” antes de alejarte."
 honestLimit: "La pantalla sigue encendida y, mientras lo está, la Mac no entra en reposo por inactividad; cerrar la tapa sí la pone en reposo (salvo en modo de tapa cerrada con pantalla externa) y ocultar la pestaña libera el bloqueo."
 related:
   - "/vs/caffeine"
@@ -109,7 +109,7 @@ Una MacBook con la tapa cerrada entra en reposo, salvo en modo de tapa cerrada (
 
 ## Si minimizas o cambias de pestaña
 
-El Wake Lock pertenece a la pestaña que ves. Minimizar la ventana o pasar a otra pestaña hace que se libere, y AwakeTab lo muestra con “En pausa”. Al volver, pide el bloqueo otra vez y la cuenta regresiva continúa desde donde se quedó, calculada con el reloj del sistema.
+El Wake Lock pertenece a la pestaña que ves. Minimizar la ventana o pasar a otra pestaña hace que se libere, y AwakeTab lo muestra con “Toca para reanudar”. Al volver, pide el bloqueo otra vez y la cuenta regresiva continúa desde donde se quedó, calculada con el reloj del sistema.
 
 ## Otros límites en Mac
 

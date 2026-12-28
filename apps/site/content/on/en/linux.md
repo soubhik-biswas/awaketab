@@ -37,7 +37,7 @@ steps:
     shot: "AwakeTab in Chrome on a Linux desktop with the pill reading Awake"
   - title: "Keep the window visible"
     path: "No minimising while it runs"
-    text: "Minimise the window or switch tabs and the browser releases the lock. The pill changes to \"Paused\", and AwakeTab asks again when you come back."
+    text: "Minimise the window or switch tabs and the browser releases the lock. The pill changes to \"Tap to resume\", and AwakeTab asks again when you come back."
     shot: "the pill after minimising and restoring the window"
   - title: "Wait past your blank time once"
     path: "Leave the machine alone for longer than the blank delay"

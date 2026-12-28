@@ -45,7 +45,7 @@ checklist:
   - "Verlassen Sie sich nie darauf, dass ein unbeaufsichtigtes Gerät irgendetwas überwacht."
 faq:
   - q: "Bleibt der Bildschirm an, wenn ich zwischendurch zu WhatsApp oder in die Rezept-App wechsle?"
-    a: "Nein. Sobald AwakeTab nicht mehr zu sehen ist, gibt der Browser den Wake Lock frei, und die Anzeige wechselt zu „Pausiert“. Kehren Sie zum Tab zurück und warten Sie, bis wieder „Wach“ oder „Wach per Video“ erscheint."
+    a: "Nein. Sobald AwakeTab nicht mehr zu sehen ist, gibt der Browser den Wake Lock frei, und die Anzeige wechselt zu „Antippen zum Fortsetzen“. Kehren Sie zum Tab zurück und warten Sie, bis wieder „Wach“ oder „Wach per Video“ erscheint."
   - q: "Wie habe ich Rezept und AwakeTab gleichzeitig im Blick?"
     a: "Auf dem iPad mit zwei Fenstern nebeneinander (unter iPadOS 26 als Fenster, bis iPadOS 18 per Split View) oder am Laptop mit zwei Fenstern. Entscheidend ist, dass der AwakeTab-Tab sichtbar bleibt. Auf dem iPhone ist immer nur eine App vorne: Ein Rezept in einer anderen App kann AwakeTab dort nicht wach halten."
   - q: "Warum wird mein iPhone trotzdem nach 30 Sekunden dunkel?"

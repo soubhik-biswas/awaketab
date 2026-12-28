@@ -32,7 +32,7 @@ notes:
     text: "Energiesparmodi lehnen den Lock nicht ab."
 faq:
   - q: "Gilt die Tabelle auch, wenn der Tab im Hintergrund liegt?"
-    a: "Nein. In jedem aufgeführten Browser gilt der Wake Lock nur für ein sichtbares Dokument. Minimieren Sie das Fenster, wechseln Sie den Tab oder am Handy die App, gibt der Browser den Lock frei, und die Anzeige zeigt „Pausiert“."
+    a: "Nein. In jedem aufgeführten Browser gilt der Wake Lock nur für ein sichtbares Dokument. Minimieren Sie das Fenster, wechseln Sie den Tab oder am Handy die App, gibt der Browser den Lock frei, und die Anzeige zeigt „Antippen zum Fortsetzen“."
   - q: "Warum steht Chrome auf dem iPhone nicht in der Tabelle?"
     a: "Wir führen nur Zeilen, die wir anhand von Browser-Dokumentation und Quellcode geprüft haben. Für iPhone und iPad ist Safari ab 16.4 belegt, für Web-Apps auf dem Home-Bildschirm iOS 18.4. Andere Kombinationen beanspruchen wir nicht."
   - q: "Was bedeutet „Video-Ersatzlösung“ genau?"
@@ -74,7 +74,7 @@ updated: 2026-09-27
 
 ## Was „nativ“ in der Praxis heißt
 
-AwakeTab ruft `navigator.wakeLock.request('screen')` aus einer sicheren, sichtbaren Seite auf. Die Statusanzeige kennt sieben Zustände, von „Nicht aktiv“ über „Browser wird gefragt…“ bis „Kein Wake Lock in diesem Browser“. Einen laufenden Timer zeigt sie nur, wenn der Browser den Lock hält („Wach“) oder die Ersatzlösung läuft („Wach per Video“). Nimmt der Browser den Lock zurück, heißt es „Pausiert“; lehnt er ab, „Nicht wach“. Ein vorgetäuschtes „gehalten“ gibt es nicht.
+AwakeTab ruft `navigator.wakeLock.request('screen')` aus einer sicheren, sichtbaren Seite auf. Die Statusanzeige kennt sieben Zustände, von „Nicht aktiv“ über „Browser wird gefragt…“ bis „Kein Wake Lock in diesem Browser“. Einen laufenden Timer zeigt sie nur, wenn der Browser den Lock hält („Wach“) oder die Ersatzlösung läuft („Wach per Video“). Nimmt der Browser den Lock zurück, heißt es „Antippen zum Fortsetzen“; lehnt er ab, „Nicht wach“. Ein vorgetäuschtes „gehalten“ gibt es nicht.
 
 ## Methodik und Datum
 

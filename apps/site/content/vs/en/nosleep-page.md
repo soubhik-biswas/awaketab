@@ -41,7 +41,7 @@ compare:
       cells: ["Screen Wake Lock API", "Screen Wake Lock API"]
       same: true
     - what: "With the tab hidden"
-      cells: ["Stops. The pill says \"Paused\" and asks again when you return.", "Stops. It asks you to keep the tab in front."]
+      cells: ["Stops. The pill says \"Tap to resume\" and asks again when you return.", "Stops. It asks you to keep the tab in front."]
       same: true
     - what: "Install"
       cells: ["None", "None"]
@@ -87,7 +87,7 @@ faq:
     a: "You can, but only the tab in front holds the screen. A browser gives the wake lock to a visible page and takes it back from a hidden one, so a second tab behind the first adds nothing. Pick one and keep it in view."
   - q: "Why does AwakeTab ask me to tap Keep awake on an iPhone?"
     a: "Safari grants a wake lock only after a recent tap on the page. That applies to any site using the Wake Lock API. After the first tap, AwakeTab starts, and the pill says \"Awake\" once Safari confirms."
-honestLimit: "AwakeTab shares the core limit of nosleep.page: the browser takes the wake lock back when the tab is hidden, so on a phone the tab has to stay in front. AwakeTab shows \"Paused\" when that happens; it cannot prevent it."
+honestLimit: "AwakeTab shares the core limit of nosleep.page: the browser takes the wake lock back when the tab is hidden, so on a phone the tab has to stay in front. AwakeTab shows \"Tap to resume\" when that happens; it cannot prevent it."
 related:
   - "/vs/nosleep-js"
   - "/learn/browser-support-matrix"

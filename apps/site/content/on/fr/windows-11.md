@@ -68,7 +68,7 @@ rows:
       text: "Beaucoup de portables récents utilisent cet état de veille « toujours connecté ». Un Wake Lock ne décide que de l’écran ; les pilotes et le firmware gèrent le reste, d’où des comportements variables d’un modèle à l’autre."
 faq:
   - q: "Si je réduis Chrome ou change d’onglet, l’écran reste-t-il allumé ?"
-    a: "Non. Réduire la fenêtre ou passer à un autre onglet masque la page, et le navigateur libère le verrou. La pastille indique « En pause » jusqu’à votre retour. Pour travailler dans d’autres fenêtres, gardez AwakeTab visible à côté ou utilisez la mini-horloge."
+    a: "Non. Réduire la fenêtre ou passer à un autre onglet masque la page, et le navigateur libère le verrou. La pastille indique « Touchez pour reprendre » jusqu’à votre retour. Pour travailler dans d’autres fenêtres, gardez AwakeTab visible à côté ou utilisez la mini-horloge."
   - q: "Pourquoi « Pas allumé » s’affiche sur mon portable ?"
     a: "Le navigateur a refusé le verrou, et la cause s’affiche sous la pastille. Ce n’est pas l’« Économiseur d’énergie » : Chrome et Edge ne le vérifient pas. Le plus souvent, l’onglet n’était pas visible au démarrage, ou AwakeTab est intégré dans une page sans l’autorisation screen-wake-lock. Ouvrez awaketab.com directement et cliquez sur « Garder allumé »."
   - q: "Mon PC est compatible veille moderne. Cela change-t-il quelque chose ?"

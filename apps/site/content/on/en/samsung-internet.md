@@ -37,7 +37,7 @@ steps:
     shot: "AwakeTab in Samsung Internet with the pill reading Awake"
   - title: "Keep the tab on screen"
     path: "No Home, Recents or other apps"
-    text: "Leaving the browser or switching tabs ends the lock at once, and the pill changes to \"Paused\". Come back and AwakeTab asks again."
+    text: "Leaving the browser or switching tabs ends the lock at once, and the pill changes to \"Tap to resume\". Come back and AwakeTab asks again."
     shot: "the pill after leaving Samsung Internet and coming back"
   - title: "Optional: use split screen"
     path: "Recents › app icon › Split screen"

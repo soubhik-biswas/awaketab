@@ -45,7 +45,7 @@ steps:
     shot: "the AwakeTab web app with the pill reading Awake"
   - title: "Keep the app in front"
     path: "No app switching while it runs"
-    text: "Going Home, opening another app or pressing the side button releases the lock, and the pill changes to \"Paused\". Open the app again and AwakeTab asks again by itself."
+    text: "Going Home, opening another app or pressing the side button releases the lock, and the pill changes to \"Tap to resume\". Open the app again and AwakeTab asks again by itself."
     shot: "the pill after switching away and back"
 matrix:
   label: "Home Screen web app support, sources checked 26 September 2026"

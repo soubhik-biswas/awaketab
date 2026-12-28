@@ -30,7 +30,7 @@ compare:
     - what: "What it is"
       cells: ["A web page that asks the browser for a screen wake lock", "A native Mac app"]
     - what: "With the tab hidden or no browser open"
-      cells: ["Stops. The pill says \"Paused\" and asks again when you return.", "Keeps holding, with no window open"]
+      cells: ["Stops. The pill says \"Tap to resume\" and asks again when you return.", "Keeps holding, with no window open"]
     - what: "With the lid closed"
       cells: ["No. A closed lid sleeps the Mac unless it is in clamshell mode with power and an external display.", "Has a closed-display mode option. Its own help lists what it needs on your Mac."]
     - what: "Triggers"

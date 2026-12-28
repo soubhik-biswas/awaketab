@@ -50,7 +50,7 @@ faq:
   - q: "¿Por qué la pantalla se apaga cuando la laptop está con batería?"
     a: "El ahorro de energía de Windows (“Energy saver”, antes Ahorro de batería) no rechaza el bloqueo, pero puede atenuar la pantalla o acortar los tiempos. Si la pantalla se apaga con el indicador en “Despierta”, revisa si la pestaña quedó oculta o si una política de la empresa bloquea la sesión."
   - q: "¿Sigue funcionando si minimizo el navegador o pongo otra ventana encima?"
-    a: "Si minimizas la ventana o cambias de pestaña, el navegador libera el bloqueo y verás “En pausa”. Deja AwakeTab en una ventana a la vista, aunque sea pequeña o en un segundo monitor."
+    a: "Si minimizas la ventana o cambias de pestaña, el navegador libera el bloqueo y verás “Toca para reanudar”. Deja AwakeTab en una ventana a la vista, aunque sea pequeña o en un segundo monitor."
   - q: "¿AwakeTab puede evitar que Windows se suspenda al cerrar la tapa?"
     a: "No. Al cerrar la tapa, Windows hace lo que indique su acción de la tapa (normalmente, suspender), y Modern Standby tiene su propio comportamiento a nivel de firmware. Eso se configura en Windows, no desde una pestaña del navegador."
 honestLimit: "Una pestaña oculta o una ventana minimizada liberan el bloqueo; Modern Standby tiene sus propias peculiaridades; cerrar la tapa suspende el equipo salvo que cambies esa acción en Windows."
@@ -71,7 +71,7 @@ updated: 2026-09-27
 - **En un segundo monitor.** El bloqueo cubre el tiempo de apagado de pantalla del sistema; lo importante es que la pestaña siga visible.
 - **Minirreloj.** En Chrome, Edge y Firefox 151+, la paleta (Ctrl K) con “Abrir el minirreloj” deja un temporizador pequeño por encima de todo.
 
-Si minimizas el navegador o cambias de pestaña, el indicador pasa a “En pausa” y la cuenta regresiva se detiene hasta que vuelves.
+Si minimizas el navegador o cambias de pestaña, el indicador pasa a “Toca para reanudar” hasta que vuelves. La hora de fin no cambia.
 
 ::ad
 

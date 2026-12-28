@@ -64,7 +64,7 @@ rows:
       text: "O Wake Lock mexe na tela, não nos estados de baixo consumo que o firmware decide."
 faq:
   - q: "Posso minimizar o Chrome e continuar trabalhando no Excel?"
-    a: "Minimizado, não. Uma aba minimizada ou coberta por completo fica oculta, e o Windows recebe de volta o controle da tela; o indicador mostra “Pausado”. Deixe a janela do AwakeTab visível num canto ou use o minirrelógio do Chrome, do Edge ou do Firefox 151+."
+    a: "Minimizado, não. Uma aba minimizada ou coberta por completo fica oculta, e o Windows recebe de volta o controle da tela; o indicador mostra “Toque para retomar”. Deixe a janela do AwakeTab visível num canto ou use o minirrelógio do Chrome, do Edge ou do Firefox 151+."
   - q: "Meu notebook corporativo apaga a tela mesmo com o AwakeTab. Por quê?"
     a: "Em PCs gerenciados, uma política da empresa pode bloquear a tela ou exigir login depois de alguns minutos. Isso é diferente do tempo limite de tela, e um Wake Lock não passa por cima de política corporativa nem de remoção do cartão inteligente."
   - q: "O AwakeTab me mantém disponível no Teams?"

@@ -55,7 +55,7 @@ matrix:
       text: "Tippen Sie auf „Wach halten“, um die Video-Ersatzlösung zu verwenden."
 faq:
   - q: "Was passiert, wenn ich kurz zu Nachrichten oder zur Kamera wechsle?"
-    a: "Dann gibt Safari den Wake Lock frei, und die Anzeige zeigt „Pausiert“. Der Timer bleibt stehen. Öffnen Sie Safari wieder mit dem AwakeTab-Tab im Vordergrund und warten Sie, bis „Wach“ erscheint, bevor Sie das iPhone hinlegen."
+    a: "Dann gibt Safari den Wake Lock frei, und die Anzeige zeigt „Antippen zum Fortsetzen“. Die Endzeit bleibt gleich. Öffnen Sie Safari wieder mit dem AwakeTab-Tab im Vordergrund und warten Sie, bis „Wach“ erscheint, bevor Sie das iPhone hinlegen."
   - q: "Funktioniert AwakeTab auch als App auf dem Home-Bildschirm?"
     a: "Ja, ab iOS 18.4 erhalten Web-Apps auf dem Home-Bildschirm einen nativen Wake Lock. Auf älteren iOS-Versionen nutzen Sie AwakeTab besser direkt in Safari."
   - q: "Mein iPhone läuft noch mit einer Version vor iOS 16.4. Geht es trotzdem?"

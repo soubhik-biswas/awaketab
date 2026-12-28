@@ -37,7 +37,7 @@ steps:
     shot: "AwakeTab in Edge on Windows 11 with the pill reading Awake"
   - title: "Keep the window visible"
     path: "No minimising while it runs"
-    text: "The window does not need focus, so a small one on a second monitor works while you type on the first. Minimise it or switch tabs and the pill changes to \"Paused\"."
+    text: "The window does not need focus, so a small one on a second monitor works while you type on the first. Minimise it or switch tabs and the pill changes to \"Tap to resume\"."
     shot: "a small AwakeTab window on a second monitor"
   - title: "Check it with powercfg"
     path: "Right-click Start › Terminal (Admin)"

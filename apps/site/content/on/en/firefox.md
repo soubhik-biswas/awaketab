@@ -37,7 +37,7 @@ steps:
     shot: "AwakeTab in Firefox with the pill reading Awake"
   - title: "Keep the tab visible"
     path: "No minimising while it runs"
-    text: "Minimise the window or switch tabs and Firefox releases the lock. The pill changes to \"Paused\", and AwakeTab asks again when you come back."
+    text: "Minimise the window or switch tabs and Firefox releases the lock. The pill changes to \"Tap to resume\", and AwakeTab asks again when you come back."
     shot: "the pill after switching tabs and back"
   - title: "Plug in when the battery is low"
     path: "Charger in, then Start"

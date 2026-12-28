@@ -48,7 +48,7 @@ checklist:
   - "Lembre: o AwakeTab não é temporizador de segurança; não deixe o forno ligado confiando só na tela do celular."
 faq:
   - q: "Se eu abrir o app de receitas ou o WhatsApp, a tela continua ligada?"
-    a: "Não. Quando você troca de app ou a aba fica oculta, o navegador libera o bloqueio e o indicador passa para “Pausado”. Volte para a aba do AwakeTab e espere aparecer “Ligada” de novo antes de voltar para a panela."
+    a: "Não. Quando você troca de app ou a aba fica oculta, o navegador libera o bloqueio e o indicador passa para “Toque para retomar”. Volte para a aba do AwakeTab e espere aparecer “Ligada” de novo antes de voltar para a panela."
   - q: "Minha receita está em outro site. Preciso abrir tudo dentro do AwakeTab?"
     a: "Não, mas o AwakeTab precisa continuar visível. No tablet, deixe a receita e o AwakeTab lado a lado (apps em janelas no iPadOS 26, Split View no iPadOS 18 ou anterior, tela dividida no Android). No iPhone só um app fica na frente, então o AwakeTab não mantém acesa uma receita aberta em outro app. No computador, use uma segunda janela."
   - q: "Posso encostar na tela com a mão suja de farinha?"

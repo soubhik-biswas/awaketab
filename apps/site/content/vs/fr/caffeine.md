@@ -60,7 +60,7 @@ picks:
       text: "AwakeTab n’envoie jamais de touche ni de mouvement de souris : il se contente de demander au navigateur de garder l’écran allumé."
 faq:
   - q: "Caffeine fonctionne sans fenêtre ouverte. Et AwakeTab ?"
-    a: "Non, et c’est la grande différence. Le navigateur n’accorde le verrou qu’à un onglet visible : si vous réduisez la fenêtre, changez d’onglet ou masquez l’application, le verrou est libéré et la pastille indique « En pause » jusqu’à votre retour."
+    a: "Non, et c’est la grande différence. Le navigateur n’accorde le verrou qu’à un onglet visible : si vous réduisez la fenêtre, changez d’onglet ou masquez l’application, le verrou est libéré et la pastille indique « Touchez pour reprendre » jusqu’à votre retour."
   - q: "AwakeTab simule-t-il une touche ou un mouvement de souris ?"
     a: "Non. AwakeTab n’appuie sur aucune touche et ne déplace jamais la souris ; Caffeine pour Mac non plus, il s’appuie sur une assertion d’alimentation de macOS. Il demande seulement au navigateur de garder l’écran allumé. Votre statut dans Teams ou Slack continue donc de suivre votre activité réelle."
   - q: "Puis-je utiliser AwakeTab sur un Mac où je n’ai pas le droit d’installer d’application ?"

@@ -34,7 +34,7 @@ compare:
     - what: "How it keeps the screen on"
       cells: ["Screen Wake Lock API, no input", "A device the computer treats as a mouse", "An app that moves the pointer or sends keys"]
     - what: "With the tab hidden or no window open"
-      cells: ["Stops. The pill says \"Paused\" and asks again when you return.", "Keeps working, no tab involved", "Keeps working"]
+      cells: ["Stops. The pill says \"Tap to resume\" and asks again when you return.", "Keeps working, no tab involved", "Keeps working"]
     - what: "Changes chat status"
       cells: ["No", "Yes, it looks like activity", "Usually"]
     - what: "Install"
@@ -55,7 +55,7 @@ picks:
     - title: "You'd rather not have to explain it"
       text: "AwakeTab doesn't fake activity, doesn't change your status and leaves sign-in and lock policies alone. If your employer has rules about screen locking, follow them."
     - title: "You want to know it's working"
-      text: "Read the state at a glance: \"Awake\" while the lock holds, \"Paused\" after you switch away."
+      text: "Read the state at a glance: \"Awake\" while the lock holds, \"Tap to resume\" after you switch away."
 faq:
   - q: "Is AwakeTab a mouse jiggler?"
     a: "No. It never moves the pointer or presses a key. It asks your browser to keep the display on, the same request a video player makes during playback, and it shows you whether the browser said yes."

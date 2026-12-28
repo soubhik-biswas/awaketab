@@ -29,7 +29,7 @@ compare:
     - what: "工作方式"
       cells: ["浏览器 Screen Wake Lock API，不模拟任何输入", "macOS 电源断言，不模拟任何输入"]
     - what: "窗口隐藏或没有窗口时"
-      cells: ["暂停，状态显示“已暂停”", "仍然生效"]
+      cells: ["暂停，状态显示“轻触继续”", "仍然生效"]
     - what: "是否需要安装"
       cells: ["不需要，打开网页即可", "需要安装 macOS 应用"]
     - what: "平台"
@@ -53,7 +53,7 @@ faq:
   - q: "AwakeTab 会模拟按键吗？"
     a: "不会。Mac 版 Caffeine 也不模拟按键，它使用 macOS 的电源断言。AwakeTab 从不模拟按键，也不移动鼠标，只通过浏览器的 Screen Wake Lock API 请求屏幕常亮，并在状态标签中如实显示浏览器是否真的给出了锁。"
   - q: "AwakeTab 能像 Caffeine 那样在后台一直工作吗？"
-    a: "不能。AwakeTab 的标签页被隐藏、最小化或切到别的应用后，浏览器会收回唤醒锁，状态显示“已暂停”。需要在其他窗口背后保持常亮，可以使用适用于 Chrome 和 Edge 的 AwakeTab 扩展程序；需要完全无窗口运行，Caffeine 这类原生应用更合适。"
+    a: "不能。AwakeTab 的标签页被隐藏、最小化或切到别的应用后，浏览器会收回唤醒锁，状态显示“轻触继续”。需要在其他窗口背后保持常亮，可以使用适用于 Chrome 和 Edge 的 AwakeTab 扩展程序；需要完全无窗口运行，Caffeine 这类原生应用更合适。"
   - q: "用 AwakeTab 挂着，Teams 或 Slack 会一直显示在线吗？"
     a: "不会。Teams、Slack 的在线状态依据的是键盘和鼠标的空闲时间，而不是屏幕是否亮着。AwakeTab 从不模拟输入，所以不会替你保持“在线”。"
   - q: "AwakeTab 支持哪些浏览器？"

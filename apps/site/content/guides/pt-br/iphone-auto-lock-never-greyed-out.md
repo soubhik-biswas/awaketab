@@ -37,7 +37,7 @@ faq:
   - q: "O AwakeTab funciona com o Modo de Pouca Energia ligado?"
     a: "Ainda não sabemos com certeza. O Safari não tem nenhuma regra que recuse o Wake Lock por causa desse modo, mas ainda não registramos um teste em aparelho que confirme se a tela fica acesa além dos 30 segundos. Se o iPhone bloquear mesmo assim, desative o modo e inicie a sessão de novo."
   - q: "Com o AwakeTab ativo, posso ir para outro app e a tela continua acesa?"
-    a: "Não. Trocar de app ou de aba libera o bloqueio na hora. O indicador muda para “Pausado” e só volta a “Ligada” quando você retorna para a aba do AwakeTab no Safari."
+    a: "Não. Trocar de app ou de aba libera o bloqueio na hora. O indicador muda para “Toque para retomar” e só volta a “Ligada” quando você retorna para a aba do AwakeTab no Safari."
   - q: "Vale mais a pena deixar o Bloqueio Automático em Nunca ou usar o AwakeTab?"
     a: "Nunca vale para o iPhone inteiro até você lembrar de mudar de volta, e esquecer isso gasta bateria. O AwakeTab segura a tela só durante a sessão que você escolheu e depois devolve o controle ao iOS."
 honestLimit: "O Modo de Pouca Energia deixa Nunca em cinza e define o Bloqueio Automático em 30 segundos. Ainda não registramos um teste que confirme se o Wake Lock do Safari mantém a tela acesa com esse modo ligado."

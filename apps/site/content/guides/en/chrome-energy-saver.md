@@ -62,14 +62,14 @@ rows:
       link:
         label: "iPhone Auto-Lock greyed out"
         href: "/guides/iphone-auto-lock-never-greyed-out"
-toolNote: "You don't need to turn Energy Saver off first. Keep this tab in front and press Keep awake: the pill says \"Awake\" once Chrome grants the lock, and it changes to \"Paused\" the moment the tab is out of sight."
+toolNote: "You don't need to turn Energy Saver off first. Keep this tab in front and press Keep awake: the pill says \"Awake\" once Chrome grants the lock, and it changes to \"Tap to resume\" the moment the tab is out of sight."
 faq:
   - q: "Should I turn off Energy Saver to keep the screen on?"
     a: "No. Chromium's wake lock code has no check for Energy Saver, and the lock permission is allowed by default. Turning it off changes how background tabs behave, not whether the visible tab can keep the screen on."
   - q: "Does Energy Saver affect AwakeTab for Chrome?"
     a: "AwakeTab for Chrome uses Chrome's own power setting instead of a page's wake lock, so it keeps working with the tab hidden or the window minimised. It still cannot stop sleep when a laptop lid closes."
-  - q: "Why did the pill change to \"Paused\"?"
-    a: "The browser took the lock back because the tab was hidden: another tab in front, the window minimised, or a full-screen app on top. AwakeTab asks again as soon as you return, and paused time does not count toward a timed session."
+  - q: "Why did the pill change to \"Tap to resume\"?"
+    a: "The browser took the lock back because the tab was hidden: another tab in front, the window minimised, or a full-screen app on top. AwakeTab asks again as soon as you return, and the end time stays where it was."
 honestLimit: "Energy Saver throttles background tabs. It does not block a visible tab's wake lock, and neither do Windows Energy saver or Android Battery Saver, which may still dim the screen. A hidden tab has no lock at all."
 related:
   - "/learn/browser-support-matrix"
