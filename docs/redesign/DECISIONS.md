@@ -1,12 +1,29 @@
 # Design decisions
 
-AwakeTab's design is "Glance". Its brief is [`docs/plan/glance/AGENT_PROMPT.md`](../plan/glance/AGENT_PROMPT.md), the design system is [`DESIGN.md`](../../DESIGN.md) and the front-end specification is [`docs/05-frontend-spec.md`](../05-frontend-spec.md).
+AwakeTab's design is "Daylight". The design system is [`DESIGN.md`](../../DESIGN.md) and the front-end specification is [`docs/05-frontend-spec.md`](../05-frontend-spec.md).
 
-This page records the decisions that still govern the code, each with its date, what was decided and why. Most of them are places where the product deliberately differs from the brief: the brief wins everywhere else, so a difference that is not listed here is a bug. The boards and prototypes the brief names are not kept in this repository.
+This page records the decisions that still govern the code, each with its date, what was decided and why. Entries dated before 27 December 2026 were made for the earlier design, "Glance", and stay here where they still hold; "the brief" and "the board" in them mean that design. Where an older entry disagrees with the Daylight section, the Daylight section wins.
 
 To change a decision, open an issue that links the entry and says what is new ([GOVERNANCE.md](../../GOVERNANCE.md)). A decision that is replaced is removed from this page; the history is in git.
 
 ---
+
+## Daylight
+
+- **The light is the time left** · 27 Dec 2026. The screen is a wall with window light on it, and shade follows the light across as time passes. Why: it makes the time left visible as something calm, which suits a screen that people start in three seconds and look at for an hour.
+- **The light moves every 30 seconds** · 27 Dec 2026. It moves by a transform, stops in a hidden tab and jumps to the right place on return. Why: it runs for hours, so it has to cost almost nothing.
+- **The start animation waits for the browser** · 28 Dec 2026. The blinds open only after the lock is confirmed. Why: light flooding in while the browser is still deciding would claim something that is not yet true.
+- **Green means confirmed awake and nothing else** · 27 Dec 2026. A choice, a saved preset or a switch that is on is an ink fill with a tick. Signal colours go on signs, lines and edges, and the words stay in ink. Why: the one colour that says "it works" must never say anything else.
+- **One typeface** · 27 Dec 2026. Hanken Grotesk for the whole interface. The clock faces keep their own lettering. Why: one download, and the faces already bring plenty of character.
+- **Panels stand beside the clock** · 27 Dec 2026. The clock slides aside and is never covered. A dialog appears only for something that cannot be undone. Why: the timer keeps working while a panel is open, so it must stay in view.
+- **Faces, backgrounds and sound are one entry, Mood** · 27 Dec 2026. A mood sets all three at once, and each can then be changed. Why: they are chosen together.
+- **Stop acts at once and offers Undo** · 27 Dec 2026. Why: a question first would slow everyone down for the few who press it by mistake.
+- **One-key shortcuts can be switched off** · 27 Dec 2026. A switch in Settings, on by default. Why: speech control and some screen readers send single keys by accident.
+- **The website stands still** · 28 Dec 2026. Nothing enters with an animation and nothing is tied to scrolling. Why: the clock and the main button should be there at once, and articles are for reading.
+- **The legal wording did not change** · 28 Dec 2026. The privacy and terms pages took the new look and kept their text. Why: a shorter text needs its own approval.
+
+- **Closed blinds keep clear of the words** · 28 Dec 2026. Before a start the slats show only in a band beside the clock, on the timer, the mini clock and the popup, and phones leave them out on pages. The drawings run them behind the text too. Why: thin bright lines through small text make it harder to read.
+- **The first-session question** · 28 Dec 2026. "How did it go?" shows once, at the first Time's up, after the clock has moved aside. With Pro switched off, nothing on the timer mentions it.
 
 ## Sessions and honest status
 
@@ -22,18 +39,12 @@ To change a decision, open an issue that links the entry and says what is new ([
 ## The tool
 
 - **Keyboard** · 31 Oct 2026. Single-key shortcuts act only while focus is inside the tool, no panel is open and nothing is being typed, so Space scrolls the story below the tool when focus is on the page. `?` opens the command palette, which lists every command with its key, because the brief draws no shortcuts sheet. The palette shows only keys that are bound.
-- **Focus order** · 31 Oct 2026. Focus runs: skip link, status pill, length, Keep awake, Vibe, Faces, Recents, Settings, Search. Search stays first on screen. The pill is a focus stop with its live region off, because the tool's announcer already speaks each change once.
-- **Keep controls visible** · 13 Nov 2026. The brief rests the top bar and dock after 5 seconds while awake. A switch in Settings keeps them on screen, off by default. Why: some people want the buttons always in reach, and the choice costs nothing for everyone else.
-- **Panels** · 31 Oct 2026. Drawers keep the full height with the footer pinned. Sheets on phone and tablet portrait size to their content, up to 86 % or 70 % of the screen, so none is half empty. Panels open inside the tool itself, so they work in fullscreen.
+- **Focus order** · 31 Oct 2026. The status line is a focus stop with its live region off, because the tool's announcer already speaks each change once.
 - **Narrow screens** · 31 Oct 2026. Below 360 px the top bar drops the wordmark (the mark stays, named for screen readers), and the status pill and the toast wrap instead of truncating.
-- **The note under the start button** · 31 Oct 2026. It is 14 px in the secondary text colour. The board shows 16 px in the main text colour only because of a styling slip in the board itself.
 - **Share link** · 31 Oct 2026. The share panel's link is the tool's address with its options (`/?preset=p60&face=ring&vibe=aurora`, plus `autostart=1` for "Start straight away"), because the short `/s/` page cannot carry a background or the newer faces. It never carries a name, history, device or place.
 - **Face studio is free** · 31 Oct 2026. The accent and glow are saved on the device. Routing it through Pro sent people without Pro to a page that had nothing for them.
-- **Tags instead of "Free" badges** · 31 Oct 2026. Everything is free, so "Free" badges say nothing. New, Hot, Staff pick and Night take their place, one tag per tile, in violet, sky and neutral tints so that green stays reserved for "awake".
-- **The first-session card and the one nudge** · 31 Oct 2026. The feedback card shows once, at the first "Time's up". The Pro nudge needs 10 sessions, 2 presets or a second screen, never appears on the first day, and stays quiet for 30 days after either answer. The counts live on the device and are never sent.
 - **Feedback** · 31 Oct 2026. A note stores the rating, topics, text, browser family, device tier, session count and app version for two years. Anything in the text that looks like an email address or a phone number is replaced with "[removed]" before it is stored.
 - **Motion** · 31 Oct 2026. Motion drives the interface transitions, as the brief asks. The faces keep their GSAP loops, which already stop under reduced motion.
-- **Effects** · 31 Oct 2026. Border Beam, Meteors and Grid Pattern come from Magic UI (MIT). Its Particles and Bento Grid are not used: the night sky's 70 stars are the design's own seeded dots, and the faces gallery needs exact column maths.
 - **Living backgrounds** · 31 Oct 2026. They rest on Still, under reduced motion and when the battery is low and unplugged. Lively runs the same layers about 40 % faster; Calm is the drawn speed.
 - **The week chart is plain SVG** · 13 Nov 2026. The "This week" chart in Recents is seven bars drawn directly, with no chart library. Why: seven bars do not justify the weight of a library on the tool's page.
 - **Components are added when they are used** · 13 Nov 2026. Only the shadcn/ui components the product uses are kept in `apps/site/components/ui`; a new one is added when a screen needs it. Why: unused components and the packages only they needed were weight and upkeep for nothing.
@@ -57,16 +68,10 @@ To change a decision, open an issue that links the entry and says what is new ([
 
 ## Website
 
-- **Home story order** · 31 Oct 2026. Below the tool: faces marquee, vibes, bento, how it works, made for, questions, closing card. This is the home board's order; the brief's list leaves the vibes section out.
-- **Accent words on content pages** · 31 Oct 2026. Each content and system page headline ends on its serif accent word, as the brief's type rule asks; the page boards draw those headlines plain.
-- **"$0" in the bento** · 31 Oct 2026. It is drawn at 96 or 120 px in the serif accent. The board draws it at 17 px through a styling slip.
-- **Status dots in the bento** · 31 Oct 2026. The three dots keep different shapes (round, square, diamond), so status is never colour alone; the board draws three round dots.
 - **Targets** · 31 Oct 2026. Footer links keep 40 px rows and the theme and language pills their 28 and 32 px, each with an invisible hit area that reaches 44 px.
-- **The closing card** · 31 Oct 2026. Its light is a Border Beam, green to violet over 6 seconds, on a 1.5 px hairline, instead of the board's rotating gradient. The "How it works" beam is left out because the board hides that line.
 - **Page titles** · 31 Oct 2026. Every title is "{headline} · AwakeTab" under 60 characters. A longer headline drops the clause after a colon or question mark, then the suffix. The home page keeps "AwakeTab — Keep this screen awake" from the listing copy.
 - **Share images** · 31 Oct 2026. One default image for the home, tool and system pages, and one each for legal and about, Pro and sign-in, and the changelog. Use cases draw a light template; guides, devices, comparisons, docs, help and hubs a dark one; shared links a clock template with their length. A shared-link card leaves out the end time, which depends on when someone opens it.
 - **No email** · 31 Oct 2026. Every support line points to Settings → Send feedback (`/?open=feedback`) or to Settings → Account. No page has an email address or a `mailto:` link.
-- **The footer** · 13 Nov 2026. Always dark, whatever the page theme, as the brief says. Three things differ from it. The large wordmark is an outline that a spotlight under the pointer lights up, instead of a gradient fill. The bottom bar carries a hand-drawn heart. The status pill says what this browser can really do ("This browser can keep your screen awake", or that AwakeTab uses a video here) and links to the browser support page, instead of the brief's "All systems normal · wake lock API healthy". Why: the site cannot honestly report the health of something that happens in the visitor's own browser, but it can say what that browser supports.
 - **Footer theme switch** · 31 Oct 2026. System, Light and Dark set the shared theme. OLED shows as Dark there; the four-card choice stays in the tool's Settings.
 - **Footer links** · 31 Oct 2026. Faces and Vibes open the tool with `?open=faces` and `?open=vibes`. RSS is the changelog feed at `/rss.xml`.
 
@@ -105,25 +110,25 @@ To change a decision, open an issue that links the entry and says what is new ([
 - **The store listing says what the popup has** · 13 Nov 2026. The listing copy in the design says "15 min, 30 min, 1 hour, 2 hours or no end" and "five languages". The listing says "15 min, 30 min, 1 hour or no end" and "eight languages", names sign-in as Google, GitHub or a passkey, and has no paragraph about a paid plan. Why: a store listing must describe the package being reviewed.
 - **The end chime is off by default** · 13 Nov 2026. Options offers None, Two tones or Bell, and None is the default. A chosen chime plays once when a timed session completes. Why: a new install should make no sound until the person chooses one.
 - **The popup shows the website's own face** · 31 Oct 2026. It renders the same face component with the fonts bundled, so every face matches the tool. It shows the person's chosen face, Ring by default.
-- **Pause and Stop** · 31 Oct 2026. Pause releases the keep-awake and freezes the time. The paused popup, which the board does not draw, shows Resume with a round Stop button beside it, since nothing else could end a paused session.
-- **Blocked** · 31 Oct 2026. Chrome gives no battery-saver signal, so the pill says "Blocked" or "Not supported" instead of the board's "Battery saver". "See the fix" opens the help page.
+- **Pause and Stop** · 31 Oct 2026. Pause releases the keep-awake and freezes the time. Stop stands beside Pause and Resume.
+- **Blocked** · 31 Oct 2026. Chrome gives no reason and no battery-saver signal, so the popup says "Not awake · the browser said no" or "Not supported". The fix opens the help page.
 - **The badge** · 31 Oct 2026. Minutes left on green (`38`, `2h` from 100 minutes, `∞` with no end). With "Show time left on the icon" off it reads ON, so the awake badge always carries words. The toolbar icon does not change; the badge carries the state.
-- **Release when hidden** · 31 Oct 2026. Off by default, so the extension works in any tab. With it on, the session belongs to the tab it was started from: another tab in front, or a minimised window, pauses it ("Paused · tab hidden"), coming back resumes it, and closing that tab stops it. Here "paused" is right: the person asked for this by turning the option on, and the time really stops.
+- **Release when hidden** · 31 Oct 2026. Off by default, so the extension works in any tab. With it on, the session belongs to the tab it was started from: another tab in front, or a minimised window, pauses it ("Not awake · tab is hidden"), coming back resumes it, and closing that tab stops it.
 - **Add this site** · 31 Oct 2026. Chrome shows a site to the extension only after a toolbar click, so Options reads the most recent site it may see and asks for that one origin. With none, it says to click the AwakeTab icon on the site first.
-- **Theme** · 31 Oct 2026. The board draws dark only. The popup and options follow the theme setting, with the light and OLED tokens.
+- **Theme** · 31 Oct 2026. The popup and options follow the theme setting, with the light, dark and OLED tokens.
 - **Licence in the extension** · 31 Oct 2026. Everything is free, so nothing checks a licence. One stored by an earlier build is still revalidated and dropped when revoked.
 
 ## Mini clock, widgets, wall mode and embed
 
-- **Mini clock** · 31 Oct 2026. No +15 button: the board draws a status line and the face only. Esc or Space stops and P closes. The window is 236 × 196 and closes when the session ends or stops.
+- **Mini clock** · 28 Dec 2026. It has two sizes, Pause, Stop and +15, and asks before it stops, because a small window is easy to press by mistake. It closes when the session ends or stops.
 - **Widgets** · 31 Oct 2026. Large, small and quick start. The Windows widget tags stay `session`, `awake` and `presets`, so installed widgets keep working. The large tile's tap adds 15 minutes while a timed session runs.
 - **Wall mode** · 31 Oct 2026. Face and status pill only. Defaults are Bold on OLED; the screen shifts every 3 minutes and dims to 40 % from 10 PM to 6 AM. The board's bottom-left caption is an annotation; that corner holds the hold-to-exit control.
-- **Embed** · 31 Oct 2026. The compact frame's corner is 18 px, the design's row radius, instead of 16.
+- **Embed** · 28 Dec 2026. A flat card with a 12 px corner and no window light. Why: it is a guest on someone else's page.
 
 ## Brand and store files
 
 - **Icons as exported** · 31 Oct 2026. The page head, the web manifest and `favicon.ico` use the design's exported icon files unchanged. `favicon.svg` is the progress-ring mark, with ink and bead following the colour scheme.
-- **Store images** · 13 Nov 2026. The extension's store images are the design's exported files, used unchanged, and live in one place: `apps/extension/store/glance/chrome-web-store/`. The launch-post images and their copy are in `docs/launch/`. Why: with two copies, one goes stale.
+- **Store images** · 28 Dec 2026. The store, launch and link-preview images are drawn from the site's own components on the development page `/dev/assets`, light first, so they show the product as it is. The extension's live in one place: `apps/extension/store/glance/chrome-web-store/`. The launch-post images and their copy are in `docs/launch/`. Why: with two copies, one goes stale.
 
 ## Licence
 

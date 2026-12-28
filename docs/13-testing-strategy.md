@@ -1,12 +1,12 @@
 # 13 · Testing strategy
 
-Status: v1.5 · 2026-11-13 · Owner: Soubhik
+Status: v1.6 · 2026-12-28 · Owner: Soubhik
 
-**Purpose.** The product's one promise is "the pill never lies". This document defines the tests that prove it — from the state machine to real devices — plus the performance, accessibility and API checks that protect the other goals. Everything here is automated except the device matrix, whose results are published as `/learn/how-we-tested`, and the site's visible changes, which are checked by hand until the site has its own browser suite.
+**Purpose.** The product's one promise is "the pill never lies". This document defines the tests that prove it — from the state machine to real devices — plus the performance, accessibility and API checks that protect the other goals. Everything here is automated except the device matrix, whose results are published as `/learn/how-we-tested`.
 
 Related docs: `04-engine-spec.md` (what is being tested) · `08-data-storage.md` (fixtures) · `06-content-seo-spec.md` (SEO rules) · `09-monetization-impl.md` (licence/ads) · `14-devops.md` §2 (the workflows) · `00-conventions.md` §11 (budgets).
 
-> **Scope.** The site is the Next.js app in `apps/site`. §1 lists every suite that runs. The site has no browser end-to-end suite yet: the extension has one, and the site's pages are checked by hand against the design (`DESIGN.md`, `docs/plan/glance/AGENT_PROMPT.md` and the decisions in `docs/redesign/DECISIONS.md`; the design boards are kept outside this repository).
+> **Scope.** The site is the Next.js app in `apps/site`. §1 lists every suite that runs. The extension and the site each have a browser suite; how the site's pages look is checked by hand against the design (`DESIGN.md` and the decisions in `docs/redesign/DECISIONS.md`).
 
 ---
 
@@ -19,7 +19,7 @@ Related docs: `04-engine-spec.md` (what is being tested) · `08-data-storage.md`
 | Unit (`packages/*`, `scripts/`, `apps/extension/test`) | Vitest + fake timers + happy-dom (root `vitest.config.ts`, `pnpm test:unit`) | every PR | yes |
 | Site (`apps/site`) | Vitest + happy-dom (`apps/site/vitest.config.ts`, `pnpm test:site`): faces, the session machine, surfaces, embed, Pro plans, sign-in helpers, page metadata, deployment settings, API headers and checkout targets (§4) | every PR | yes |
 | E2E (extension, chromium) | Playwright (`pnpm test:e2e:ext`, `.github/workflows/e2e.yml`) with axe-core, plus `pnpm -F extension zip:check` | every PR | yes |
-| E2E (site) | None yet; check visible changes by hand against the design | — | — |
+| E2E (site, chromium) | Playwright (`pnpm -F site test:e2e`, `apps/site/e2e`, `.github/workflows/e2e.yml`) with a fake wake lock: sessions, a hidden tab, Undo, refusals, shortcuts, links, page loads and no paid-plan wording. Check how changes look by hand against the design | every PR | yes |
 | Accessibility | axe-core in the extension Playwright suite; `NEXT_PUBLIC_AXE=1` logs WCAG 2.2 AA violations in the site during development; manual SR checklist | every PR (extension axe) | yes (extension axe) |
 | Performance | Lighthouse CI (`lighthouserc.cjs`) + `size-limit` (packages, `pnpm size`) | every PR (size, and LHCI on a local build); a deployed origin by hand (LHCI) | yes (size) |
 | Dependencies | `pnpm audit --audit-level high` | nightly | — |
