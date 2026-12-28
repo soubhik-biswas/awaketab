@@ -165,12 +165,14 @@ export const tool = (page: Page): Locator => page.locator('[data-slot="tool"]');
 export const stage = (page: Page): Locator => tool(page).getByRole('main');
 export const face = (page: Page): Locator => stage(page).getByRole('timer');
 export const pill = (page: Page): Locator => tool(page).locator('[role="status"][aria-live="off"]');
-export const dock = (page: Page): Locator => tool(page).getByRole('toolbar');
+export const controls = (page: Page): Locator => stage(page).locator('.tm-run, .tm-why');
+export const length = (page: Page, name: string): Locator =>
+  stage(page).getByRole('group', { name: 'Common lengths' }).getByRole('button', { name, exact: true });
 export const startButton = (page: Page): Locator => tool(page).getByRole('button', { name: /^Keep awake · / });
 
-// The working tool has replaced the first paint once its length control or its dock is there, in any language.
+// The working tool has replaced the first paint once its length line or its controls are there, in any language.
 export async function toolReady(page: Page): Promise<void> {
-  await expect(tool(page).locator('[role="radiogroup"], [role="toolbar"]').first()).toBeVisible();
+  await expect(tool(page).locator('[data-slot="day-line"], .tm-run, .tm-why').first()).toBeVisible();
 }
 
 export async function openTool(page: Page, address = '/'): Promise<void> {
@@ -178,23 +180,24 @@ export async function openTool(page: Page, address = '/'): Promise<void> {
   await toolReady(page);
 }
 
-export async function startSession(page: Page, length = '30 min'): Promise<void> {
-  await tool(page).getByRole('radio', { name: length, exact: true }).click();
+export async function startSession(page: Page, minutes = '30 min'): Promise<void> {
+  await length(page, minutes).click();
   await startButton(page).click();
-  await expect(pill(page)).toHaveText(/^Awake · until /u);
+  await expect(pill(page)).toHaveText(/^Awake\s· until /u);
 }
 
 // The controls rest after five quiet seconds; a pointer move brings them back, as it does for a visitor.
 export async function showControls(page: Page): Promise<void> {
   await page.mouse.move(48, 132);
   await page.mouse.move(64, 148);
-  await expect(dock(page)).not.toHaveAttribute('inert');
+  await expect(tool(page).locator('.tm-frame')).not.toHaveAttribute('data-resting');
 }
 
-// The time left as the clock face draws it, in seconds.
-export async function secondsLeft(page: Page): Promise<number> {
-  const text = await face(page).innerText();
-  const found = /(?:(\d+):)?(\d{1,2}):(\d{2})/u.exec(text);
-  if (!found) throw new Error(`No time on the face: ${text}`);
-  return Number(found[1] ?? 0) * 3600 + Number(found[2]) * 60 + Number(found[3]);
+// The whole minutes left, as the timer's own name says them: the drawn digits roll, so their text holds two at a time.
+export async function minutesLeft(page: Page): Promise<number> {
+  const name = (await face(page).getAttribute('aria-label')) ?? '';
+  const hours = /(\d+) (?:hours?|h\b)/u.exec(name);
+  const minutes = /(\d+) min/u.exec(name);
+  if (!hours && !minutes) throw new Error(`No time left in the timer's name: ${name}`);
+  return Number(hours?.[1] ?? 0) * 60 + Number(minutes?.[1] ?? 0);
 }
