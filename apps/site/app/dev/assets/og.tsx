@@ -1,21 +1,18 @@
 'use client';
 
+import { Sign } from '@/components/daylight/sign';
 import type { TFaceId } from '@/components/face';
 import type { TVibe } from '@/lib/tool/settings';
-import { Accent, cardOf, dial, FaceAt, OgText, READY, type TTone, VibeTile } from './kit';
+import { cardOf, dial, FaceAt, OgText, READY, type TTone, VibeTile } from './kit';
 
 function RingOg({ tone }: { tone: TTone }) {
   return (
     <>
       <OgText
         tone={tone}
-        eyebrow="The screen-awake clock"
+        eyebrow="The clock that keeps your screen on"
         line1="Keep this"
-        line2={
-          <>
-            screen <Accent>awake.</Accent>
-          </>
-        }
+        line2="screen awake."
         footer="Free · no install · no account"
       />
       <FaceAt face="ring" theme={tone} cx={910} cy={310} size={dial(376)} />
@@ -23,8 +20,8 @@ function RingOg({ tone }: { tone: TTone }) {
   );
 }
 
-export const Og01 = () => <RingOg tone="dark" />;
-export const Og02 = () => <RingOg tone="light" />;
+export const Og01 = () => <RingOg tone="light" />;
+export const Og02 = () => <RingOg tone="dark" />;
 
 const OG03: readonly (readonly TFaceId[])[] = [
   ['aurora', 'flip', 'liquid'],
@@ -38,15 +35,15 @@ export function Og03() {
   return (
     <>
       <OgText
-        tone="dark"
-        eyebrow="75 faces · all free"
-        line1="Seventy-five clocks."
-        line2={<Accent>Zero paywalls.</Accent>}
+        tone="light"
+        eyebrow="Clock faces"
+        line1="75 clocks."
+        line2="All of them free."
         footer="Analog, digital, ambient"
       />
       {OG03.map((row, r) =>
         row.map((id, c) => (
-          <FaceAt key={id} face={id} theme="dark" cx={xs[c] ?? 0} cy={ys[r] ?? 0} size={cardOf(138)} />
+          <FaceAt key={id} face={id} theme="light" cx={xs[c] ?? 0} cy={ys[r] ?? 0} size={cardOf(138)} />
         )),
       )}
     </>
@@ -64,60 +61,23 @@ export function Og04() {
     <>
       <OgText
         tone="dark"
-        eyebrow="AwakeTab Pro · optional"
+        eyebrow="AwakeTab Pro, optional"
         line1="One setup."
-        line2={<Accent>Every screen.</Accent>}
+        line2="Every screen."
         footer="Keeping awake stays free"
       />
       {DEVICES.map((d, i) => (
         <div
           key={d.title}
-          style={{
-            position: 'absolute',
-            left: 720,
-            top: [110, 228, 346][i],
-            width: 420,
-            height: 104,
-            boxSizing: 'border-box',
-            borderRadius: 18,
-            background: '#0e1016',
-            border: '1px solid rgba(255,255,255,.1)',
-            boxShadow: '0 18px 40px -18px rgba(0,0,0,.7)',
-          }}
+          className="absolute left-[720px] h-[104px] w-[420px] rounded-panel border border-line bg-sheet shadow-e2"
+          style={{ top: [110, 228, 346][i] }}
         >
           <FaceAt face={d.face} theme="dark" cx={55} cy={51} size={64} />
-          <div style={{ position: 'absolute', left: 108, top: 30, display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <strong className="font-sans" style={{ fontSize: 18, fontWeight: 700, lineHeight: 1.1, color: '#f2f4fa' }}>
-              {d.title}
-            </strong>
-            <span className="font-sans" style={{ fontSize: 15, lineHeight: 1.2, color: '#a6afc2' }}>
-              {d.sub}
-            </span>
+          <div className="absolute top-7 left-[108px] flex flex-col gap-1">
+            <strong className="text-[19px] leading-tight font-semibold">{d.title}</strong>
+            <span className="text-[16px] leading-tight text-ink-2">{d.sub}</span>
           </div>
-          <span
-            className="font-sans"
-            style={{
-              position: 'absolute',
-              right: 20,
-              top: 34,
-              width: 64,
-              height: 36,
-              boxSizing: 'border-box',
-              borderRadius: 999,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 7,
-              fontSize: 14,
-              fontWeight: 600,
-              color: d.on ? '#3df58e' : '#a6afc2',
-              border: `1px solid ${d.on ? '#3df58e' : 'rgba(166,175,194,.4)'}`,
-              background: d.on ? 'rgba(61,245,142,.1)' : 'transparent',
-            }}
-          >
-            <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'currentColor' }} />
-            {d.on ? 'On' : 'Off'}
-          </span>
+          <Sign state={d.on ? 'running' : 'ended'} className="absolute top-10 right-6 size-6" />
         </div>
       ))}
     </>
@@ -128,17 +88,13 @@ export function Og07() {
   return (
     <>
       <OgText
-        tone="dark"
+        tone="light"
         eyebrow="A shared setup"
         line1="Someone sent"
-        line2={
-          <>
-            you <Accent>a ready clock.</Accent>
-          </>
-        }
-        footer="Opens ready to start. Nothing personal inside."
+        line2="you a ready clock."
+        footer="Opens ready to start"
       />
-      <FaceAt face="flip" theme="dark" {...READY} total={2700} remain={2700} cx={930} cy={302} size={400} />
+      <FaceAt face="flip" theme="light" {...READY} total={2700} remain={2700} cx={930} cy={302} size={400} />
     </>
   );
 }
@@ -156,15 +112,11 @@ export function Og08() {
   return (
     <>
       <OgText
-        tone="dark"
-        eyebrow="New · vibes"
-        line1={
-          <>
-            Set the mood. <Accent>Six</Accent>
-          </>
-        }
-        line2={<Accent>living backgrounds.</Accent>}
-        footer="Aurora, night sky, rain, sunset, lava, calm"
+        tone="light"
+        eyebrow="Mood"
+        line1="Set the mood."
+        line2="Six backgrounds."
+        footer="Free, like the clocks"
       />
       {OG08.map((v, i) => (
         <VibeTile
@@ -175,7 +127,6 @@ export function Og08() {
           y={i < 3 ? 80 : 325}
           w={148}
           h={228}
-          r={18}
           fs={15}
           inset={12}
         />

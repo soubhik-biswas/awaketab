@@ -2,7 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FACE_IDS, faceName } from '@/components/face';
-import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
+import { Toggle } from '@/components/ui/toggle';
 import type { TQaMessage } from '@/components/tool/qa-bridge';
 import { VIBES } from '@/lib/tool/settings';
 import { TOOL_LANGS, type TToolLang } from '@/lib/tool/strings';
@@ -32,6 +35,7 @@ const STATES: Array<[TWakeState, string]> = [
 
 const PANELS: Array<[TPanel, string]> = [
   ['none', 'None'],
+  ['moods', 'Mood'],
   ['faces', 'Faces'],
   ['recents', 'Recents'],
   ['settings', 'Settings'],
@@ -54,24 +58,16 @@ const REASONS: TBlockReason[] = ['battery', 'unknown', 'insecure', 'policy'];
 
 function Pill({ on, children, onClick }: { on?: boolean; children: React.ReactNode; onClick: () => void }) {
   return (
-    <button
-      type="button"
-      aria-pressed={on}
-      onClick={onClick}
-      className={cn(
-        'h-9 cursor-pointer rounded-full border px-3 text-[13px] font-semibold',
-        on ? 'border-lamp bg-accent text-lamp' : 'border-border bg-secondary text-foreground',
-      )}
-    >
+    <Toggle pressed={on ?? false} onPressedChange={onClick}>
       {children}
-    </button>
+    </Toggle>
   );
 }
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="font-mono text-[12px] tracking-[.1em] text-muted-foreground-strong">{label}</span>
+      <span className="type-small font-semibold">{label}</span>
       <div className="flex max-w-[760px] flex-wrap gap-1.5">{children}</div>
     </div>
   );
@@ -83,7 +79,7 @@ export function QaTray() {
   const [device, setDevice] = useState<(typeof DEVICES)[number][0]>('desktop');
   const [lang, setLang] = useState<TToolLang>('en');
   const [on, setOn] = useState<Record<string, string>>({});
-  const [flags, setFlags] = useState({ boardTime: true, samples: true, empty: false, first: false, nudge: false });
+  const [flags, setFlags] = useState({ boardTime: true, samples: true, empty: false, first: false });
   const [face, setFace] = useState('ring');
   const [ready, setReady] = useState(0);
 
@@ -104,7 +100,7 @@ export function QaTray() {
     send({ action: 'boardTime', on: flags.boardTime });
     send({
       action: 'qa',
-      patch: { samples: flags.samples, empty: flags.empty, first: flags.first, nudge: flags.nudge || undefined },
+      patch: { samples: flags.samples, empty: flags.empty, first: flags.first },
     });
   }, [ready, flags, send]);
 
@@ -116,41 +112,37 @@ export function QaTray() {
   const dv = DEVICES.find((d) => d[0] === device) ?? DEVICES[0];
 
   return (
-    <div className="dark flex min-h-dvh flex-col bg-background text-foreground">
+    <div className="flex min-h-dvh flex-col bg-wall text-ink">
       <div
         aria-label="Prototype controls (not part of the product)"
-        className="box-border flex flex-col gap-3.5 border-b-2 border-dashed border-border px-6 py-[18px] font-sans"
+        className="box-border flex flex-col gap-3.5 border-b border-line bg-sheet px-6 py-[18px] font-sans"
       >
         <div className="flex flex-wrap items-baseline gap-3">
-          <strong className="text-[16px]">Prototype controls</strong>
-          <span className="text-[13px] text-muted-foreground-strong">
+          <strong className="type-subhead">Prototype controls</strong>
+          <span className="type-small text-ink-2">
             Not part of the product. Jump to any state, panel, banner, theme, vibe and device; the clock ticks in real
             seconds.
           </span>
-          <button
-            type="button"
-            onClick={() => send({ action: 'reset' })}
-            className="ml-auto h-9 cursor-pointer rounded-full border border-input bg-transparent px-3.5 text-[13px] font-semibold text-foreground"
-          >
+          <Button variant="secondary" className="ms-auto" onClick={() => send({ action: 'reset' })}>
             Reset to first visit
-          </button>
+          </Button>
         </div>
         <div className="flex flex-wrap items-start gap-[18px]">
-          <Row label="DEVICE">
+          <Row label="Device">
             {DEVICES.map(([k, label]) => (
               <Pill key={k} on={device === k} onClick={() => setDevice(k)}>
                 {label}
               </Pill>
             ))}
           </Row>
-          <Row label="LANGUAGE">
+          <Row label="Language">
             {TOOL_LANGS.map((l) => (
               <Pill key={l} on={lang === l} onClick={() => setLang(l)}>
                 {l.toUpperCase()}
               </Pill>
             ))}
           </Row>
-          <Row label="STATE">
+          <Row label="State">
             {STATES.map(([k, label]) => (
               <Pill
                 key={k}
@@ -169,7 +161,7 @@ export function QaTray() {
               </Pill>
             ))}
           </Row>
-          <Row label="BLOCKED REASON">
+          <Row label="Blocked reason">
             {REASONS.map((r) => (
               <Pill
                 key={r}
@@ -180,7 +172,7 @@ export function QaTray() {
               </Pill>
             ))}
           </Row>
-          <Row label="BANNER">
+          <Row label="Banner">
             {(['none', 'conflict', 'offline', 'update'] as const).map((k) => (
               <Pill
                 key={k}
@@ -197,14 +189,14 @@ export function QaTray() {
               </Pill>
             ))}
           </Row>
-          <Row label="THEME">
+          <Row label="Theme">
             {(['system', 'light', 'dark', 'oled'] as const).map((k) => (
               <Pill key={k} on={on.theme === k} onClick={() => pick('theme', k, { action: 'theme', theme: k })}>
                 {k === 'system' ? 'System' : k === 'oled' ? 'OLED' : k.charAt(0).toUpperCase() + k.slice(1)}
               </Pill>
             ))}
           </Row>
-          <Row label="VIBE">
+          <Row label="Vibe">
             {VIBES.map((k) => (
               <Pill key={k} on={on.vibe === k} onClick={() => pick('vibe', k, { action: 'vibe', vibe: k })}>
                 {k}
@@ -216,14 +208,14 @@ export function QaTray() {
               </Pill>
             ))}
           </Row>
-          <Row label="PANEL">
+          <Row label="Panel">
             {PANELS.map(([k, label]) => (
               <Pill key={k} on={on.panel === k} onClick={() => pick('panel', k, { action: 'panel', panel: k })}>
                 {label}
               </Pill>
             ))}
           </Row>
-          <Row label="CONTROLS AND MOMENTS">
+          <Row label="Controls and moments">
             {(['shown', 'hidden'] as const).map((k) => (
               <Pill
                 key={k}
@@ -237,11 +229,8 @@ export function QaTray() {
             <Pill on={flags.first} onClick={() => flag('first')}>
               First session card
             </Pill>
-            <Pill on={flags.nudge} onClick={() => flag('nudge')}>
-              Pro nudge
-            </Pill>
           </Row>
-          <Row label="SAMPLE DATA">
+          <Row label="Sample data">
             <Pill on={flags.boardTime} onClick={() => flag('boardTime')}>
               Board time 11:23 AM
             </Pill>
@@ -251,23 +240,23 @@ export function QaTray() {
             <Pill on={flags.empty} onClick={() => flag('empty')}>
               No presets
             </Pill>
-            <label className="flex items-center gap-2 text-[13px]">
+            <Label>
               Face
-              <select
+              <NativeSelect
+                size="sm"
                 value={face}
                 onChange={(e) => {
                   setFace(e.target.value);
                   send({ action: 'face', face: e.target.value });
                 }}
-                className="h-9 rounded-full border border-border bg-secondary px-3 text-[13px] text-foreground"
               >
                 {FACE_IDS.map((id) => (
-                  <option key={id} value={id}>
+                  <NativeSelectOption key={id} value={id}>
                     {faceName(id)}
-                  </option>
+                  </NativeSelectOption>
                 ))}
-              </select>
-            </label>
+              </NativeSelect>
+            </Label>
           </Row>
         </div>
       </div>
@@ -278,7 +267,7 @@ export function QaTray() {
           title={`The tool at ${dv[1]}`}
           src={`/dev/tool?frame=1&lang=${lang}`}
           allow="screen-wake-lock; fullscreen"
-          className="block rounded-[18px] border-0 shadow-e3"
+          className="block rounded-panel border-0 shadow-e3"
           style={{ width: dv[2], height: dv[3] }}
         />
       </div>

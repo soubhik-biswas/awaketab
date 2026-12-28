@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { Check } from 'lucide-react';
 import type { TFaceId } from '@/components/face';
 import type { TVibe } from '@/lib/tool/settings';
-import { Accent, BrowserFrame, cardOf, CentredHeader, FaceAt, Logo, Text, ToolShot, VibeTile, VIOLET } from './kit';
+import { BrowserFrame, cardOf, CentredHeader, FaceAt, Logo, Text, ToolShot, VibeTile } from './kit';
 
 const PH_FRAME = { x: 202, y: 150, w: 866 } as const;
 
@@ -12,18 +12,13 @@ export function Ph01() {
   return (
     <>
       <CentredHeader
-        tone="dark"
         eyebrow="Free · no install · no account"
         eyebrowY={48}
-        headline={
-          <>
-            Keep this screen <Accent>awake.</Accent>
-          </>
-        }
+        headline="Keep this screen awake."
         headlineY={97}
       />
-      <Logo tone="dark" x={38} y={48} size={32} />
-      <BrowserFrame tone="dark" {...PH_FRAME}>
+      <Logo tone="light" x={38} y={48} size={32} />
+      <BrowserFrame tone="light" {...PH_FRAME}>
         <ToolShot w={PH_FRAME.w} />
       </BrowserFrame>
     </>
@@ -34,17 +29,12 @@ export function Ph02() {
   return (
     <>
       <CentredHeader
-        tone="light"
-        eyebrow="Glance mode"
+        eyebrow="While it runs"
         eyebrowY={48}
-        headline={
-          <>
-            Touch it for three seconds. <Accent>Trust it for an hour.</Accent>
-          </>
-        }
+        headline="Touch it for three seconds. Trust it for an hour."
         headlineY={97}
       />
-      <BrowserFrame tone="light" {...PH_FRAME}>
+      <BrowserFrame tone="dark" {...PH_FRAME}>
         <ToolShot w={PH_FRAME.w} />
       </BrowserFrame>
     </>
@@ -71,28 +61,23 @@ export function Ph03() {
   return (
     <>
       <CentredHeader
-        tone="dark"
-        eyebrow="75 faces · all free"
+        eyebrow="Clock faces"
         eyebrowY={98}
-        headline={
-          <>
-            Seventy-five clocks. <Accent>Zero paywalls.</Accent>
-          </>
-        }
+        headline="Seventy-five clocks. All of them free."
         headlineY={154}
       />
       {PH03.map((id, i) => (
-        <FaceAt key={id} face={id} theme="dark" cx={xs[i % 6] ?? 0} cy={i < 6 ? 336 : 542} size={cardOf(150)} />
+        <FaceAt key={id} face={id} theme="light" cx={xs[i % 6] ?? 0} cy={i < 6 ? 336 : 542} size={cardOf(150)} />
       ))}
     </>
   );
 }
 
-const PH04: readonly { vibe: TVibe; label: string; face: TFaceId; border?: string }[] = [
+const PH04: readonly { vibe: TVibe; label: string; face: TFaceId }[] = [
   { vibe: 'aurora', label: 'Aurora', face: 'aurora' },
   { vibe: 'night', label: 'Night sky', face: 'moon' },
   { vibe: 'rain', label: 'Rain on glass', face: 'liquid' },
-  { vibe: 'sunset', label: 'Sunset', face: 'halo', border: 'rgba(240,196,120,.45)' },
+  { vibe: 'sunset', label: 'Sunset', face: 'halo' },
   { vibe: 'lava', label: 'Lava lamp', face: 'blob' },
   { vibe: 'calm', label: 'Calm', face: 'ring' },
 ];
@@ -101,57 +86,21 @@ export function Ph04() {
   const xs = [69, 260, 452, 644, 836, 1029];
   return (
     <>
-      <CentredHeader
-        tone="dark"
-        eyebrow="New · vibes"
-        eyebrowY={98}
-        headline={
-          <>
-            Set the mood. <Accent>Six living backgrounds.</Accent>
-          </>
-        }
-        headlineY={152}
-      />
+      <CentredHeader eyebrow="Mood" eyebrowY={98} headline="Set the mood. Six backgrounds." headlineY={152} />
       {PH04.map((v, i) => (
-        <VibeTile
-          key={v.vibe}
-          vibe={v.vibe}
-          label={v.label}
-          x={xs[i] ?? 0}
-          y={256}
-          w={175}
-          h={380}
-          r={22}
-          fs={17}
-          inset={16}
-          {...(v.border ? { border: v.border } : {})}
-        >
-          <FaceAt face={v.face} theme="dark" cx={87.5} cy={190} size={cardOf(138)} />
+        <VibeTile key={v.vibe} vibe={v.vibe} label={v.label} x={xs[i] ?? 0} y={256} w={175} h={380} fs={17} inset={16}>
+          <FaceAt face={v.face} theme="light" cx={87.5} cy={190} size={cardOf(138)} />
         </VibeTile>
       ))}
     </>
   );
 }
 
-function Item({ y, colour, children }: { y: number; colour: string; children: ReactNode }) {
+function Item({ y, children }: { y: number; children: ReactNode }) {
   return (
-    <Text x={29} y={y} className="font-sans" style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-      <span
-        style={{
-          width: 22,
-          height: 22,
-          borderRadius: '50%',
-          background: colour,
-          color: '#ffffff',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          flex: 'none',
-        }}
-      >
-        <Check size={14} strokeWidth={3} aria-hidden="true" />
-      </span>
-      <span style={{ fontSize: 17, color: '#3a3f52' }}>{children}</span>
+    <Text x={29} y={y} style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 18 }}>
+      <Check size={20} strokeWidth={2} aria-hidden="true" />
+      {children}
     </Text>
   );
 }
@@ -169,45 +118,21 @@ interface IPlanProps {
 }
 
 function Plan({ x, y, w, h, pro = false, eyebrow, title, items, itemsY }: IPlanProps) {
-  const colour = pro ? VIOLET : '#117a3b';
   return (
     <div
-      style={{
-        position: 'absolute',
-        left: x,
-        top: y,
-        width: w,
-        height: h,
-        boxSizing: 'border-box',
-        borderRadius: 28,
-        background: '#ffffff',
-        border: pro ? `2px solid ${VIOLET}` : '1px solid #d4d4db',
-        boxShadow: pro
-          ? '0 34px 70px -30px rgba(102,51,245,.35), 0 10px 24px -14px rgba(40,44,90,.16)'
-          : '0 34px 70px -30px rgba(40,44,90,.28), 0 10px 24px -14px rgba(40,44,90,.14)',
-      }}
+      className={`absolute rounded-panel border bg-sheet shadow-e2 ${pro ? 'border-edge' : 'border-line'}`}
+      style={{ left: x, top: y, width: w, height: h }}
     >
-      <Text
-        x={29}
-        y={38}
-        className="font-mono uppercase"
-        style={{ fontSize: 14, fontWeight: 500, letterSpacing: '.18em', color: colour }}
-      >
+      <Text x={29} y={38} className="text-ink-2" style={{ fontSize: 17, fontWeight: 500 }}>
         {eyebrow}
       </Text>
       {title.map((line, i) => (
-        <Text
-          key={line}
-          x={29}
-          y={81 + i * 41}
-          className="font-display"
-          style={{ fontSize: 32, fontWeight: 800, letterSpacing: '-0.03em', color: '#0b1020' }}
-        >
+        <Text key={line} x={29} y={81 + i * 41} style={{ fontSize: 32, fontWeight: 600, letterSpacing: '-0.028em' }}>
           {line}
         </Text>
       ))}
       {items.map((it, i) => (
-        <Item key={it} y={itemsY[i] ?? 0} colour={colour}>
+        <Item key={it} y={itemsY[i] ?? 0}>
           {it}
         </Item>
       ))}
@@ -219,14 +144,9 @@ export function Ph05() {
   return (
     <>
       <CentredHeader
-        tone="light"
         eyebrow="Honest pricing"
         eyebrowY={110}
-        headline={
-          <>
-            Keeping awake <Accent>stays free.</Accent>
-          </>
-        }
+        headline="Keeping awake stays free."
         headlineY={165}
         size={58}
       />
@@ -238,7 +158,7 @@ export function Ph05() {
         eyebrow="Free · forever"
         title={['Everything on this', 'screen']}
         items={[
-          'All 75 faces and all six vibes',
+          'All 75 faces and all six moods',
           'Any length, or no end at all',
           'Presets, history, face studio, sounds',
           'No account, no ads, no tracking',
